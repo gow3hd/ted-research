@@ -1,0 +1,11 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.ckpt
+passport.yaml
+rejection_log.yaml
+References/zotero.json
+LATIC/
+synthetic_dataset/

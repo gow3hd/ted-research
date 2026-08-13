@@ -1,0 +1,6 @@
+pandas
+torch
+piper-tts
+seaborn
+matplotlib
+TTS

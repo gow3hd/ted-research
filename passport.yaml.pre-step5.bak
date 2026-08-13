@@ -1,0 +1,997 @@
+literature_corpus:
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Baevski
+    given: Alexei
+  - family: Zhou
+    given: Henry
+  - family: Mohamed
+    given: Abdelrahman
+  - family: Auli
+    given: Michael
+  citation_key: baevskiWav2vec20Framework2020
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/7SIRKWQ4/Baevski%20et%20al.%20-%202020%20-%20wav2vec%202.0%20A%20Framework%20for%20Self-Supervised%20Learning%20of%20Speech%20Representations.pdf
+  title: 'wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2020
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Bu
+    given: Hui
+  - family: Du
+    given: Jiayu
+  - family: Na
+    given: Xingyu
+  - family: Wu
+    given: Bengu
+  - family: Zheng
+    given: Hao
+  citation_key: buAISHELL1OpenSourceMandarin2017
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/XKMR7F23/Bu%20et%20al.%20-%202017%20-%20AISHELL-1%20An%20Open-Source%20Mandarin%20Speech%20Corpus%20and%20A%20Speech%20Recognition%20Baseline.pdf
+  title: 'AISHELL-1: An Open-Source Mandarin Speech Corpus and A Speech Recognition
+    Baseline'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2017
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Bu
+    given: Xiaolong
+  - family: Guo
+    given: Weitong
+  - family: Yang
+    given: Hongwu
+  - family: Lu
+    given: Xiaoyong
+  - family: He
+    given: Yanshan
+  - family: Xu
+    given: Hongwen
+  - family: Kong
+    given: Weining
+  citation_key: buEvaluatingMandarinTone2025
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/Y3RMUIE2/Bu%20et%20al.%20-%202025%20-%20Evaluating%20Mandarin%20tone%20pronunciation%20accuracy%20for%20second%20language%20learners%20using%20a%20ResNet-based%20Si.pdf
+  title: Evaluating Mandarin tone pronunciation accuracy for second language learners
+    using a ResNet-based Siamese network
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2025
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Chen
+    given: Nancy F.
+  - family: Wee
+    given: Darren
+  - family: Tong
+    given: Rong
+  - family: Ma
+    given: Bin
+  - family: Li
+    given: Haizhou
+  citation_key: chenLargescaleCharacterizationNonnative2016
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/7282ESFY/Chen%20et%20al.%20-%202016%20-%20Large-scale%20characterization%20of%20non-native%20Mandarin%20Chinese%20spoken%20by%20speakers%20of%20European%20origin%20A.pdf
+  title: 'Large-scale characterization of non-native Mandarin Chinese spoken by speakers
+    of European origin: Analysis on iCALL'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2016
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Chen
+    given: Matthew Y.
+  citation_key: chenToneSandhiPatterns2000
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/Q3J7R7U8/Tone%20Sandhi%20Patterns%20across%20Chinese%20Dialects.pdf
+  title: 'Tone Sandhi: Patterns across Chinese Dialects'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2000
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Conneau
+    given: Alexis
+  - family: Baevski
+    given: Alexei
+  - family: Collobert
+    given: Ronan
+  - family: Mohamed
+    given: Abdelrahman
+  - family: Auli
+    given: Michael
+  citation_key: conneauUnsupervisedCrossLingualRepresentation2021
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/SJGSPFXZ/Conneau%20et%20al.%20-%202021%20-%20Unsupervised%20Cross-Lingual%20Representation%20Learning%20for%20Speech%20Recognition.pdf
+  title: Unsupervised Cross-Lingual Representation Learning for Speech Recognition
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2021
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Ding
+    given: Kai
+  - family: Li
+    given: Ruixuan
+  - family: Xu
+    given: Yuelin
+  - family: Du
+    given: Xingyue
+  - family: Deng
+    given: Bin
+  citation_key: dingAdaptiveDataAugmentation2024
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/RCE7JSL5/Ding%20et%20al.%20-%202024%20-%20Adaptive%20data%20augmentation%20for%20mandarin%20automatic%20speech%20recognition.pdf
+  title: Adaptive data augmentation for mandarin automatic speech recognition
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2024
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Geirhos
+    given: Robert
+  - family: Jacobsen
+    given: Jörn-Henrik
+  - family: Michaelis
+    given: Claudio
+  - family: Zemel
+    given: Richard
+  - family: Brendel
+    given: Wieland
+  - family: Bethge
+    given: Matthias
+  - family: Wichmann
+    given: Felix A.
+  citation_key: geirhosShortcutLearningDeep2020
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/AFZWJWGZ/Geirhos%20et%20al.%20-%202020%20-%20Shortcut%20learning%20in%20deep%20neural%20networks.pdf
+  title: Shortcut learning in deep neural networks
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2020
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Guo
+    given: Shen
+  - family: Kadeer
+    given: Zaokere
+  - family: Wumaier
+    given: Aishan
+  - family: Wang
+    given: Liejun
+  - family: Fan
+    given: Cong
+  citation_key: guoMultiFeatureMultiModalMispronunciation2023
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/VJ7WAJF4/Guo%20et%20al.%20-%202023%20-%20Multi-Feature%20and%20Multi-Modal%20Mispronunciation%20Detection%20and%20Diagnosis%20Method%20Based%20on%20the%20Squeezefo.pdf
+  title: Multi-Feature and Multi-Modal Mispronunciation Detection and Diagnosis Method
+    Based on the Squeezeformer Encoder
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2023
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: He
+    given: Yunjuan
+  - family: Wang
+    given: Qian
+  - family: Wayland
+    given: Ratree
+  citation_key: heEffectsDifferentTeaching2016
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/4EZ5URZG/He%20et%20al.%20-%202016%20-%20Effects%20of%20different%20teaching%20methods%20on%20the%20production%20of%20Mandarin%20tone%203%20by%20English%20speaking%20learn.pdf
+  title: Effects of different teaching methods on the production of Mandarin tone
+    3 by English speaking learners
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2016
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Hsu
+    given: Wei-Ning
+  - family: Bolte
+    given: Benjamin
+  - family: Tsai
+    given: Yao-Hung Hubert
+  - family: Lakhotia
+    given: Kushal
+  - family: Salakhutdinov
+    given: Ruslan
+  - family: Mohamed
+    given: Abdelrahman
+  citation_key: hsuHuBERTSelfSupervisedSpeech2021
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/76ZTQLKT/Hsu%20et%20al.%20-%202021%20-%20HuBERT%20Self-Supervised%20Speech%20Representation%20Learning%20by%20Masked%20Prediction%20of%20Hidden%20Units.pdf
+  title: 'HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction
+    of Hidden Units'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2021
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Hu
+    given: Wenping
+  - family: Qian
+    given: Yao
+  - family: Soong
+    given: Frank K.
+  - family: Wang
+    given: Yong
+  citation_key: huImprovedMispronunciationDetection2015
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/CEUQ8GI6/Hu%20et%20al.%20-%202015%20-%20Improved%20mispronunciation%20detection%20with%20deep%20neural%20network%20trained%20acoustic%20models%20and%20transfer%20le.pdf
+  title: Improved mispronunciation detection with deep neural network trained acoustic
+    models and transfer learning based logistic regression classifiers
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2015
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Hu
+    given: Edward J.
+  - family: Shen
+    given: Yelong
+  - family: Wallis
+    given: Phillip
+  - family: Allen-Zhu
+    given: Zeyuan
+  - family: Li
+    given: Yuanzhi
+  - family: Wang
+    given: Shean
+  - family: Wang
+    given: Lu
+  - family: Chen
+    given: Weizhu
+  citation_key: huLoRALowRankAdaptation2021
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/G4S9R6HQ/Hu%20et%20al.%20-%202021%20-%20LoRA%20Low-Rank%20Adaptation%20of%20Large%20Language%20Models.pdf
+  title: 'LoRA: Low-Rank Adaptation of Large Language Models'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2021
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Chen
+    given: Jiang-Chun
+  - family: Jang
+    given: Jyh-Shing Roger
+  - family: Li
+    given: Jun-Yi
+  - family: Wu
+    given: Ming-Chun
+  citation_key: jiang-chunchenAutomaticPronunciationAssessment2004
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/G3RJXBHS/Chen%20et%20al.%20-%202004%20-%20Automatic%20pronunciation%20assessment%20for%20Mandarin%20Chinese.pdf
+  title: Automatic pronunciation assessment for Mandarin Chinese
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2004
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Laméris
+    given: Tim Joris
+  - family: Li
+    given: Katrina Kechun
+  - family: Post
+    given: Brechtje
+  citation_key: lamerisPhoneticPhonoLexicalAccuracy2023
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/VZ4AXHJU/Lam%C3%A9ris%20et%20al.%20-%202023%20-%20Phonetic%20and%20Phono-Lexical%20Accuracy%20of%20Non-Native%20Tone%20Production%20by%20English-L1%20and%20Mandarin-L1%20Spea.pdf
+  title: Phonetic and Phono-Lexical Accuracy of Non-Native Tone Production by English-L1
+    and Mandarin-L1 Speakers
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2023
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Li
+    given: Wei
+  - family: Chen
+    given: Nancy F.
+  - family: Siniscalchi
+    given: Sabato Marco
+  - family: Lee
+    given: Chin-Hui
+  citation_key: liImprovingMispronunciationDetection2019
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/832VVQMJ/Li%20et%20al.%20-%202019%20-%20Improving%20Mispronunciation%20Detection%20of%20Mandarin%20Tones%20for%20Non-Native%20Learners%20With%20Soft-Target%20Tone.pdf
+  title: Improving Mispronunciation Detection of Mandarin Tones for Non-Native Learners
+    With Soft-Target Tone Labels and BLSTM-Based Deep Tone Models
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2019
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Liu
+    given: Qingqing
+  - family: Wumaier
+    given: Aishan
+  - family: Shen
+    given: Yunfei
+  citation_key: liuBidirectionalAttentionBased2023
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/ZQA5BKMS/Liu%20et%20al.%20-%202023%20-%20A%20Bi-directional%20Attention%20Based%20End%20to%20End%20Mispronunciation%20Detection%20and%20Diagnosis%20of%20Mandarin.pdf
+  title: A Bi-directional Attention Based End to End Mispronunciation Detection and
+    Diagnosis of Mandarin
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2023
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Lugosch
+    given: Loren
+  - family: Tomar
+    given: Vikrant Singh
+  citation_key: lugoschToneRecognitionUsing2018
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/6WYVRXMM/Lugosch%20and%20Tomar%20-%202018%20-%20Tone%20Recognition%20Using%20Lifters%20and%20CTC.pdf
+  title: Tone Recognition Using Lifters and CTC
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2018
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Morise
+    given: Masanori
+  - family: Yokomori
+    given: Fumiya
+  - family: Ozawa
+    given: Kenji
+  citation_key: moriseWORLDVocoderBasedHighQuality2016
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/U5SD6VFT/Morise%20et%20al.%20-%202016%20-%20WORLD%20A%20Vocoder-Based%20High-Quality%20Speech%20Synthesis%20System%20for%20Real-Time%20Applications.pdf
+  title: 'WORLD: A Vocoder-Based High-Quality Speech Synthesis System for Real-Time
+    Applications'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2016
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Moslem
+    given: Yasmin
+  citation_key: moslemLeveragingSyntheticAudio2024
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/WYB4TEV2/Moslem%20-%202024%20-%20Leveraging%20Synthetic%20Audio%20Data%20for%20End-to-End%20Low-Resource%20Speech%20Translation.pdf
+  title: Leveraging Synthetic Audio Data for End-to-End Low-Resource Speech Translation
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2024
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Shen
+    given: Gaofei
+  - family: Watkins
+    given: Michaela
+  - family: Alishahi
+    given: Afra
+  - family: Bisazza
+    given: Arianna
+  - family: Chrupała
+    given: Grzegorz
+  citation_key: shenEncodingLexicalTone2024
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/6M6H6TM6/Shen%20et%20al.%20-%202024%20-%20Encoding%20of%20lexical%20tone%20in%20self-supervised%20models%20of%20spoken%20language.pdf
+  title: Encoding of lexical tone in self-supervised models of spoken language
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2024
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: So
+    given: Connie K.
+  - family: Best
+    given: Catherine T.
+  citation_key: soCrosslanguagePerceptionNonnative2010
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/YS4PNNUY/So%20and%20Best%20-%202010%20-%20Cross-language%20Perception%20of%20Non-native%20Tonal%20Contrasts%20Effects%20of%20Native%20Phonological%20and%20Phonetic.pdf
+  title: 'Cross-language Perception of Non-native Tonal Contrasts: Effects of Native
+    Phonological and Phonetic Influences'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2010
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Tao
+    given: Dehua
+  - family: Tan
+    given: Daxin
+  - family: Yeung
+    given: Yu Ting
+  - family: Chen
+    given: Xiao
+  - family: Lee
+    given: Tan
+  citation_key: taoToneUnitSpeechDiscretization2024
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/E98PM2D7/Tao%20et%20al.%20-%202024%20-%20ToneUnit%20A%20Speech%20Discretization%20Approach%20for%20Tonal%20Language%20Speech%20Synthesis.pdf
+  title: 'ToneUnit: A Speech Discretization Approach for Tonal Language Speech Synthesis'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2024
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Thai
+    given: Bao
+  - family: Jimerson
+    given: Robert
+  - family: Arcoraci
+    given: Dominic
+  - family: Prud'hommeaux
+    given: Emily
+  - family: Ptucha
+    given: Raymond
+  citation_key: thaiSyntheticDataAugmentation2019
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/78UYCNQV/Thai%20et%20al.%20-%202019%20-%20Synthetic%20Data%20Augmentation%20for%20Improving%20Low-Resource%20ASR.pdf
+  title: Synthetic Data Augmentation for Improving Low-Resource ASR
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2019
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Tran
+    given: Minh
+  - family: Pang
+    given: Yutong
+  - family: Paul
+    given: Debjyoti
+  - family: Pandey
+    given: Laxmi
+  - family: Jiang
+    given: Kevin
+  - family: Guo
+    given: Jinxi
+  - family: Li
+    given: Ke
+  - family: Zhang
+    given: Shun
+  - family: Zhang
+    given: Xuedong
+  - family: Lei
+    given: Xin
+  citation_key: tranDomainAdaptationFramework2025
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/AEAQTN24/Tran%20et%20al.%20-%202025%20-%20A%20Domain%20Adaptation%20Framework%20for%20Speech%20Recognition%20Systems%20with%20Only%20Synthetic%20data.pdf
+  title: A Domain Adaptation Framework for Speech Recognition Systems with Only Synthetic
+    data
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2025
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Wang
+    given: Xintong
+  - family: Shi
+    given: Mingqian
+  - family: Wang
+    given: Ye
+  citation_key: wangPitchAwareRNNTMandarin2024
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/WHJENP7L/Wang%20et%20al.%20-%202024%20-%20Pitch-Aware%20RNN-T%20for%20Mandarin%20Chinese%20Mispronunciation%20Detection%20and%20Diagnosis.pdf
+  title: Pitch-Aware RNN-T for Mandarin Chinese Mispronunciation Detection and Diagnosis
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2024
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Yang
+    given: Xing-Yao
+  - family: Zhang
+    given: Shao-Dong
+  - family: Xiao
+    given: Rui
+  - family: Yu
+    given: Jiong
+  - family: Li
+    given: Zi-Yang
+  citation_key: yangSpeechRecognitionAccented2023
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/HA4MSGLU/Yang%20et%20al.%20-%202023%20-%20Speech%20Recognition%20of%20Accented%20Mandarin%20Based%20on%20Improved%20Conformer.pdf
+  title: Speech Recognition of Accented Mandarin Based on Improved Conformer
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2023
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Zhang
+    given: Zhenyu
+  - family: Gu
+    given: Yewei
+  - family: Yi
+    given: Xiaowei
+  - family: Zhao
+    given: Xianfeng
+  citation_key: zhangFMFCCAChallengingMandarin2022
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: https://link.springer.com/10.1007/978-3-030-95398-0_9
+  title: 'FMFCC-A: A Challenging Mandarin Dataset for Synthetic Speech Detection'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2022
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: ZHANG
+    given: XIAO
+  citation_key: zhangLATICNonnativePrelabelled2021b
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: https://ieee-dataport.org/open-access/latic-non-native-pre-labelled-mandarin-chinese-validation-corpus-automatic-speech
+  title: 'LATIC: A Non-native Pre-labelled Mandarin Chinese Validation Corpus for
+    Automatic Speech Scoring and Evaluation Task'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2021
+
+experiment_intake_declaration:
+  status: experiments_declared
+  declared_at: '2026-08-13T00:00:00Z'
+  declared_by: scholar
+
+experiment_provenance:
+- experiment_id: STEP1-synthetic-corpus
+  title: Empirically guided synthetic Mandarin tone-error corpus construction
+  description: >-
+    Extracts a 5x5 tone confusion matrix from the real LATIC learner corpus (33,788
+    tone-bearing syllables, 2,579 utterances, 4 speakers), then generates a
+    12,895-utterance synthetic corpus via Piper TTS (zh_CN-huayan-medium, 22.05 kHz)
+    with per-syllable Bernoulli(0.30) error candidacy, confusion-matrix-weighted tone
+    substitution, WORLD/phase-vocoder pitch shifting (~8% F0 per register step), and
+    3 virtual speaker profiles. Validated against LATIC by chi-square goodness-of-fit.
+    Code: code/Step_1/00_extract_latic_tone_confusion.py, 01_generate_synthetic_audio.py,
+    02_validate_tone_distribution.py, 03_extract_baseline_features.py.
+  repro_lock:
+    schema_version: '1.0'
+    stochasticity_declaration: >-
+      random.seed(42) and np.random.seed(42) fixed at module import in
+      code/Step_1/01_generate_synthetic_audio.py. Error injection is stochastic
+      (Bernoulli(0.30) candidacy + confusion-row sampling); realized synthetic test
+      TER = 30.02% against injection lambda = 0.30. Split is 70/15/15 at SENTENCE
+      level (all 5 variations of a sentence stay in one split) — the anti-leakage
+      invariant. Not a deterministic replay guarantee across Piper/onnxruntime versions.
+    ars_version: 3.19.0
+    model:
+      family: piper-tts
+      id: zh_CN-huayan-medium
+      weight_stable: true
+    prompts:
+      hash_timing: skill-load
+      skill_md_hash: sha256:d6c8eb49048ec538
+      agents_bundle_hash: sha256:c3edd5f7e78d806b
+    materials:
+      list_hash: sha256:db886e96efc82cb6
+      count: 1
+    external_protocols:
+      s2_api_protocol_version: not-applicable-scholar-run
+      s2_snapshot_available: false
+    cross_model:
+      enabled: false
+      secondary_model_id: null
+  planned_vs_executed:
+  - planned: Extract 5x5 empirical tone confusion matrix from LATIC annotation pairs
+    executed: true
+    result_file: synthetic_dataset/tone_confusion_matrix.json
+    metric: tone-bearing syllables analysed
+    value: 33788
+  - planned: Generate synthetic corpus of 2,579 sentences x 5 variations
+    executed: true
+    result_file: synthetic_dataset/metadata/
+    metric: utterances generated
+    value: 12895
+  - planned: Chi-square goodness-of-fit validation of synthetic vs LATIC error distribution
+    executed: true
+    result_file: synthetic_dataset/validation_plots/
+    metric: >-
+      chi-square GoF p-value -- TWO tests, reported separately because they answer
+      different questions
+    value: >-
+      error-conditional test (diagonal dropped, rows renormalised -- the distribution
+      the injector samples from): chi2(3) = 2.26-3.69, p = 0.297-0.521, MATCH for all
+      five tone classes. Full-row test (diagonal included, as computed by
+      02_validate_tone_distribution.py): chi2(4) = 6,651-58,360, p < 1e-300, DIFFER for
+      all five -- expected, because lambda = 0.30 deliberately shifts ~23 pp of mass off
+      the diagonal. Neither test validates generalisability; together they confirm the
+      injection executed as designed.
+  - planned: Extract 252-dim per-syllable handcrafted features (MFCC+F0, segmental pooling)
+    executed: true
+    result_file: synthetic_dataset/features/
+    metric: feature dimensionality
+    value: 252
+  negative_results: []
+  known_limitations:
+  - description: >-
+      DISAMBIGUATED 2026-08-13 (ARS Stage 2.5, IL-MINOR-15; supersedes a withdrawn
+      IL-SERIOUS-5 finding). This unit previously declared only "p > 0.05 for most tone
+      classes", with no statement of WHICH chi-square test, which read as contradicting
+      manuscript section 6.3 ("p < 0.001 for all five"). Recomputation shows both records
+      were correct about different tests: error-conditional p = 0.297-0.521 (MATCH, all
+      five -- the prior entry understated this as "most"), full-row p < 1e-300 (DIFFER,
+      all five, by design). Both are now stated explicitly with their statistics. No
+      manuscript claim was contradicted; section 6.3 already names the full-row test.
+      Opportunity, not defect: section 6.3 asserts the off-diagonal match "by
+      construction" without quantifying it -- the error-conditional statistics above
+      would substantiate it.
+  - description: >-
+      Text-level overlap: the synthetic corpus is built from the transcripts of all
+      four LATIC speakers, so synthetic and real evaluation sets share sentence text.
+      This biases TOWARD finding a synthetic-pretraining benefit, making the Step_4
+      null result conservative rather than optimistic. Disclosed in the manuscript
+      Limitations section.
+  - description: >-
+      Only three pitch/speed virtual speaker profiles exist in code (Huayan_Orig,
+      Virtual_Male -4.5 st x0.9, Virtual_High +2.5 st x1.05). The manuscript's
+      "Noisy Channel" is additive Gaussian noise (NOISE_LEVEL=0.002) applied across
+      generated audio, not a fourth speaker profile.
+  - description: >-
+      A single TTS voice (zh_CN-huayan-medium) underlies the whole corpus, so
+      generative-signature diversity is bounded by one synthesiser.
+  - description: >-
+      No artifact-balanced control condition (vocoded-but-correct tokens) was
+      generated, so artifact-overfitting claims rest on indirect evidence.
+
+- experiment_id: STEP2-synthetic-training
+  title: Three-detector training and in-domain synthetic evaluation
+  description: >-
+    Trains and evaluates three detectors on the synthetic corpus for binary
+    per-syllable tone-error detection: (a) CNN-LSTM baseline on 252-dim handcrafted
+    features, (b) Wav2Vec2 XLSR-53-Chinese + LoRA with a CTC 5-tone head, (c) Tencent
+    chinese-hubert-base + LoRA with a per-syllable binary head. Includes McNemar
+    significance testing. Code: code/Step_2/01..06, code/08_aggregate_seeds.py.
+  repro_lock:
+    schema_version: '1.0'
+    stochasticity_declaration: >-
+      Canonical seed 42; multi-seed {42, 123, 456} for the baseline and
+      LoRA-HuBERT-Binary. Non-42 outputs carry _seed{S} suffixes. LoRA-Wav2Vec2-CTC
+      is SINGLE-SEED (42) only: two of three re-runs collapsed and are not reported
+      as a seed distribution. Mixed-precision BF16/FP16 selected automatically by
+      hardware, so bitwise replay is not guaranteed across GPUs.
+    ars_version: 3.19.0
+    model:
+      family: mixed-baseline-and-ssl
+      id: CNN-LSTM + wav2vec2-large-xlsr-53-chinese-zh-cn + TencentGameMate/chinese-hubert-base
+      weight_stable: true
+    prompts:
+      hash_timing: skill-load
+      skill_md_hash: sha256:d6c8eb49048ec538
+      agents_bundle_hash: sha256:c3edd5f7e78d806b
+    materials:
+      list_hash: sha256:21167e6afa912721
+      count: 22
+    external_protocols:
+      s2_api_protocol_version: not-applicable-scholar-run
+      s2_snapshot_available: false
+    cross_model:
+      enabled: false
+      secondary_model_id: null
+  planned_vs_executed:
+  - planned: CNN-LSTM baseline macro-F1 on synthetic test split, 3 seeds
+    executed: true
+    result_file: synthetic_dataset/results/multiseed/aggregate_summary.json
+    metric: macro-F1 (synthetic, mean +/- std over seeds 42/123/456)
+    value: 0.6106 +/- 0.0007
+  - planned: LoRA-HuBERT-Binary macro-F1 on synthetic test split, 3 seeds
+    executed: true
+    result_file: synthetic_dataset/results/multiseed/aggregate_summary.json
+    metric: macro-F1 (synthetic, mean +/- std over seeds 42/123/456)
+    value: 0.7023 +/- 0.0026
+  - planned: LoRA-Wav2Vec2-CTC macro-F1 on synthetic test split, 3 seeds
+    executed: true
+    result_file: synthetic_dataset/results/final_ted/results_ted_predicted_tones_lora.json
+    metric: macro-F1 (synthetic, seed 42 only)
+    value: 0.3877
+  - planned: McNemar paired significance test, baseline vs each SSL model
+    executed: true
+    result_file: synthetic_dataset/results/final_ted/
+    metric: McNemar chi-square p-value
+    value: p << 0.001
+  negative_results:
+  - description: >-
+      LoRA-Wav2Vec2-CTC did NOT outperform the handcrafted-feature baseline on
+      synthetic data — it collapsed to macro-F1 0.3877 versus the baseline's 0.6106,
+      exhibiting a recall trap (error precision ~0.30, recall ~0.74) consistent with
+      artifact overfitting: the model flags pitch-shifted virtual-speaker tokens as
+      errors regardless of linguistic content. The original v1 hypothesis that SSL
+      foundation models + LoRA would beat feature engineering is refuted for this model.
+    result_file: synthetic_dataset/results/final_ted/results_ted_predicted_tones_lora.json
+  - description: >-
+      Wav2Vec2 CTC decoding shows a systematic tone-2 failure: 71.1% of DECODED
+      intended-T2 syllables (1,102/1,549) decode as T4, with 1,298 of 2,847 intended-T2
+      tokens lost entirely to CTC blank collapse. The dominance far exceeds any
+      empirically observed learner confusion rate, but the mechanism was not directly
+      probed and the manuscript states it as a plausible mechanism only.
+    result_file: synthetic_dataset/results/final_ted/results_ted_predicted_tones_lora.json
+  - description: >-
+      Two of three LoRA-Wav2Vec2-CTC training re-runs collapsed, so no stable seed
+      distribution exists for that model; only seed 42 is reported.
+  known_limitations:
+  - description: >-
+      LoRA-Wav2Vec2-CTC is reported single-seed (42); its number carries no variance
+      estimate and must not be compared to the 3-seed models as if it did.
+  - description: >-
+      The HuBERT checkpoint is TencentGameMate/chinese-hubert-base — a BASE model of
+      roughly 95M parameters, 12 layers. Any manuscript wording implying a
+      "massive" or "gigant-scale" model overstates it.
+  - description: >-
+      The three model paradigms are deliberately asymmetric (different input rates,
+      heads, and losses), so the comparison is between complete detection pipelines,
+      not a controlled architecture ablation.
+  - description: >-
+      Code uses gradient_accumulation_steps=1 for the Wav2Vec2 run; the manuscript
+      text states 2. Code is ground truth.
+  - description: >-
+      Synthetic test token counts appear inconsistently in the manuscript (25,350 vs
+      24,965); 24,965 is canonical per the Table 1 footnote.
+
+- experiment_id: STEP3-zeroshot-real
+  title: Zero-shot sim-to-real evaluation on real LATIC learner speech
+  description: >-
+    Evaluates the synthetically trained detectors directly on real LATIC learner
+    audio with no adaptation, measuring whether synthetic-domain model rankings
+    transfer to real speech. Code: code/Step_3/07_evaluate_real_latic.py.
+  repro_lock:
+    schema_version: '1.0'
+    stochasticity_declaration: >-
+      Evaluation is deterministic given a fixed checkpoint; the reported spread comes
+      from the three training seeds {42, 123, 456} of the upstream Step_2 models, not
+      from evaluation randomness. Wav2Vec2 is single-seed (42).
+    ars_version: 3.19.0
+    model:
+      family: mixed-baseline-and-ssl
+      id: Step_2 checkpoints evaluated zero-shot on real LATIC
+      weight_stable: true
+    prompts:
+      hash_timing: skill-load
+      skill_md_hash: sha256:d6c8eb49048ec538
+      agents_bundle_hash: sha256:c3edd5f7e78d806b
+    materials:
+      list_hash: sha256:a4e045376cc85c4b
+      count: 4
+    external_protocols:
+      s2_api_protocol_version: not-applicable-scholar-run
+      s2_snapshot_available: false
+    cross_model:
+      enabled: false
+      secondary_model_id: null
+  planned_vs_executed:
+  - planned: CNN-LSTM baseline pooled macro-F1 on real LATIC, zero-shot
+    executed: true
+    result_file: synthetic_dataset/results/multiseed/aggregate_summary.json
+    metric: macro-F1 (real, pooled, mean +/- std over 3 seeds)
+    value: 0.4219 +/- 0.0027
+  - planned: LoRA-HuBERT-Binary pooled macro-F1 on real LATIC, zero-shot
+    executed: true
+    result_file: synthetic_dataset/results/multiseed/aggregate_summary.json
+    metric: macro-F1 (real, pooled, mean +/- std over 3 seeds)
+    value: 0.4586 +/- 0.0188
+  - planned: LoRA-Wav2Vec2-CTC pooled macro-F1 on real LATIC, zero-shot
+    executed: true
+    result_file: synthetic_dataset/results/real_latic/results_real_latic.json
+    metric: macro-F1 (real, pooled, seed 42 only)
+    value: 0.2864
+  - planned: Real-corpus tone error rate, pooled and per speaker
+    executed: true
+    result_file: synthetic_dataset/results/real_latic/results_real_latic.json
+    metric: tone error rate
+    value: 7.62% pooled; 2.86/3.54/5.14/18.96% per speaker
+  negative_results:
+  - description: >-
+      Zero-shot sim-to-real transfer FAILED for every model, BELOW the majority-class
+      null of approximately 0.48. No model beats trivially predicting the majority
+      class. Baseline 0.4219 +/- 0.0027 and HuBERT-Binary 0.4586 +/- 0.0188 fall to a
+      0.42-0.46 band; LoRA-Wav2Vec2-CTC collapses much further, to 0.2864 (corrected
+      2026-08-13 -- see the planned_vs_executed correction_note; the previously
+      declared 0.42-0.46 band wrongly included Wav2Vec2).
+    result_file: synthetic_dataset/results/multiseed/aggregate_summary.json
+  - description: >-
+      Synthetic-domain model rankings do NOT transfer. HuBERT-Binary's decisive
+      in-domain win over the baseline (0.7023 vs 0.6106) narrows to 0.4586 vs 0.4219
+      on real speech, within overlapping variance. In-domain synthetic performance is
+      not predictive of real-speech performance, so synthetic benchmarking cannot be
+      used to select a detector.
+    result_file: synthetic_dataset/results/multiseed/aggregate_summary.json
+  - description: >-
+      Error-detection precision collapses on real speech: baseline error-F1 falls to
+      0.1366 (precision 0.0804) and HuBERT to 0.1504 (precision 0.0919), against
+      synthetic-domain error-F1 of 0.4865 and 0.5981 respectively.
+    result_file: synthetic_dataset/results/multiseed/aggregate_summary.json
+  known_limitations:
+  - description: >-
+      CORRECTION 2026-08-13 (ARS Stage 2.5, IL-SERIOUS-3). The Wav2Vec2 unit in
+      planned_vs_executed previously declared macro-F1 0.4236 at 99.8% token coverage
+      -- the value printed in manuscript Table 3. No checkpoint in this repository
+      produces it. The default run (models/lora_unfrozen/final_best) and an independent
+      re-run against models/lora_unfrozen_seed42/final_best BOTH yield macro-F1 0.2864,
+      accuracy 0.3238, error-F1 0.1229, error-precision 0.0670, error-recall 0.7426,
+      n = 24,969 tokens, decoded coverage 73.9% -- identical to four decimal places.
+      The pre-existing results_real_latic_seed42.json contained no LoRA-Wav2Vec2 entry,
+      so Wav2Vec2 was never measured at seed 42 before this verification. The declared
+      value is now 0.2864. Manuscript Table 3 and the "0.42-0.46 narrow band" framing
+      must be revised: that band is Baseline 0.4194 and HuBERT-Binary 0.4452 only.
+  - description: >-
+      Step_3 deliberately applies the SYNTHETIC-fitted feature scaler to real audio.
+      This is the sim-to-real question under test, not a bug; refitting the scaler on
+      real data would answer a different question.
+  - description: >-
+      The real corpus has only 4 speakers (Russian/Korean/French/Arabic L1), one of
+      whom (0011) carries a 18.96% error rate against 2.86-5.14% for the others, so
+      pooled real-domain statistics are dominated by inter-speaker heterogeneity.
+  - description: >-
+      Real LATIC label prior is 7.62% errors against the synthetic corpus's 30%, so
+      raw zero-shot numbers confound distribution shift with discrimination failure —
+      this is what STEP4-calibration decomposes.
+
+- experiment_id: STEP4-calibration-efficiency
+  title: Calibration decomposition and LOSO label-efficiency ablation
+  description: >-
+    Decomposes the zero-shot collapse into a fixable label-prior component and a
+    residual discrimination component (raw vs pool-prior-corrected vs oracle
+    threshold), then runs a leave-one-speaker-out label-efficiency grid comparing
+    synthetic-pretrained fine-tuning against from-scratch training on the same real
+    utterances, to isolate the value of synthetic pretraining. Code:
+    code/Step_4/01_ft_baseline.py, 02_ft_hubert.py, 03_calibrate_floor.py,
+    04_aggregate_efficiency.py, latic_split.py.
+  repro_lock:
+    schema_version: '1.0'
+    stochasticity_declaration: >-
+      Seeds {42, 123, 456} for the baseline (4 folds x 3 seeds x 5 budgets); HuBERT
+      runs a REDUCED grid (3 seeds on folds 0010/0011, seed 42 only on folds
+      0012/0013), so HuBERT aggregate n is 8 at most budgets and 6 at n=680, versus
+      12 for the baseline. Leave-one-speaker-out over 4 LATIC speakers; fine-tune pool
+      is always the other 3. Prior correction uses POOL-speaker priors only, never the
+      test speaker.
+    ars_version: 3.19.0
+    model:
+      family: mixed-baseline-and-ssl
+      id: CNN-LSTM + TencentGameMate/chinese-hubert-base under LOSO fine-tuning
+      weight_stable: true
+    prompts:
+      hash_timing: skill-load
+      skill_md_hash: sha256:d6c8eb49048ec538
+      agents_bundle_hash: sha256:c3edd5f7e78d806b
+    materials:
+      list_hash: sha256:25f22fe041a3f806
+      count: 447
+    external_protocols:
+      s2_api_protocol_version: not-applicable-scholar-run
+      s2_snapshot_available: false
+    cross_model:
+      enabled: false
+      secondary_model_id: null
+  planned_vs_executed:
+  - planned: Raw vs pool-prior-corrected vs oracle-threshold macro-F1, LOSO fold means
+    executed: true
+    result_file: synthetic_dataset/results/efficiency/calibration/
+    metric: macro-F1 (baseline / HuBERT, LOSO fold means)
+    value: raw 0.413/0.436 -> prior-corrected 0.486/0.487 -> oracle 0.505/0.511
+  - planned: Baseline label-efficiency grid, finetune vs scratch, n in {0,42,85,170,340,680}
+    executed: true
+    result_file: synthetic_dataset/results/efficiency/aggregate_efficiency.json
+    metric: macro-F1 at n=680 (finetune vs scratch)
+    value: 0.5175 +/- 0.0265 vs 0.5284 +/- 0.0274
+  - planned: HuBERT label-efficiency grid, finetune vs scratch
+    executed: true
+    result_file: synthetic_dataset/results/efficiency/aggregate_efficiency.json
+    metric: macro-F1 at n=680 (finetune vs scratch)
+    value: 0.4774 +/- 0.0475 vs 0.5013 +/- 0.0315
+  - planned: Zero-shot LOSO fold-mean reference (n=0)
+    executed: true
+    result_file: synthetic_dataset/results/efficiency/aggregate_efficiency.json
+    metric: macro-F1 (synthetic_only_n0, baseline / HuBERT)
+    value: 0.4131 +/- 0.041 / 0.4359 +/- 0.0387
+  - planned: Artifact-balanced control condition (vocoded-but-correct tokens) to isolate
+      the artifact-overfitting mechanism directly
+    executed: false
+    skip_reason: >-
+      CORRECTED 2026-08-13 (ARS Stage 2.5). The previous reason -- "out of scope for
+      this study's compute budget" -- is FALSIFIED and must not be restored.
+      Benchmarked on the project machine: WORLD analysis/synthesis round-trip
+      0.14 s/utterance and baseline MFCC+piptrack extraction 0.144 s/utterance over the
+      1,935-utterance test split, against a measured SSL inference cost of 3m20s for
+      2,579 utterances. A three-variant evaluation-only control is therefore ~45 minutes
+      and ~790 MB on existing hardware; it needs NO Piper TTS (it re-vocodes audio
+      already on disk, so the broken scripts/piper_zh-cn_model path is irrelevant) and
+      NO retraining. The accurate reason this was never run is that the control was not
+      designed during the original study -- not that it was unaffordable. It is now
+      pre-registered as experiment STEP5-artifact-control and is pending execution.
+      Until it runs, every artifact-overfitting claim rests on indirect evidence (the
+      recall trap and the tone-2 decode pattern) and must be hedged accordingly
+      throughout the manuscript, including in the Contributions list.
+  negative_results:
+  - description: >-
+      The synthetic-pretraining hypothesis was REFUTED. From-scratch models trained on
+      the same real utterances match or exceed synthetic-pretrained fine-tuning at
+      EVERY aggregate budget, for both architectures. Synthetic pretraining confers no
+      head start in the low-label regime. Matched-pair counts favour scratch: 32/60 and
+      22/38.
+    result_file: synthetic_dataset/results/efficiency/aggregate_efficiency.json
+  - description: >-
+      Even an ORACLE threshold — selected using the test labels, therefore an
+      unattainable upper bound — reaches only about 0.505/0.511 macro-F1. After the
+      label-prior shift is fully removed, residual transferable discrimination is
+      near zero. The collapse is only partly a calibration artifact; the remainder is
+      genuine absence of transferable signal.
+    result_file: synthetic_dataset/results/efficiency/calibration/
+  - description: >-
+      Pool-prior correction is not uniformly beneficial: on fold 0011 (the error-dense
+      speaker) correction HURTS, moving macro-F1 from 0.483 to 0.453.
+    result_file: synthetic_dataset/results/efficiency/calibration/calibration_baseline_spk0011.json
+  known_limitations:
+  - description: >-
+      The HuBERT efficiency grid is reduced (seed 42 only on folds 0012/0013), so
+      HuBERT aggregates rest on n=8 runs at most budgets and n=6 at n=680, against
+      n=12 for the baseline. HuBERT comparisons are correspondingly less precise.
+  - description: >-
+      The one exception to the scratch-wins pattern is the error-dense speaker 0011
+      under HuBERT (finetune wins 12/13), so the null is an aggregate statement and is
+      fold-dependent, not universal.
+  - description: >-
+      Step_4 refits the feature scaler on real fine-tuning data whereas Step_3 keeps
+      the synthetic-fitted scaler. This asymmetry is deliberate and documented, but it
+      means Step_3 and Step_4 numbers are not drop-in comparable.
+  - description: >-
+      The oracle threshold is a diagnostic upper bound selected with test labels. It
+      is not an achievable operating point and must never be reported as attainable
+      performance.
+  - description: >-
+      With only 4 LATIC speakers, LOSO yields 4 folds; fold-level variance is large
+      (std up to 0.09 for HuBERT) relative to the effects being measured.

@@ -1,0 +1,45 @@
+# ─────────────────────────────────────────────────────────────
+# Mandarin Tone Error Detection – Requirements
+# Python 3.9+ recommended (tested on 3.10)
+# Install: pip install -r requirements.txt
+# For GPU training, install the CUDA build of PyTorch separately:
+#   https://pytorch.org/get-started/locally/
+# ─────────────────────────────────────────────────────────────
+
+# ── Core ML / Deep Learning ───────────────────────────────────
+torch>=2.1.0
+torchaudio>=2.1.0
+
+# ── HuggingFace ecosystem ─────────────────────────────────────
+transformers>=4.38.0
+datasets>=2.18.0
+peft>=0.10.0          # LoRA adapters (PEFT)
+
+# ── Audio processing ──────────────────────────────────────────
+librosa>=0.10.1
+soundfile>=0.12.1
+# WORLD vocoder (for synthetic corpus generation in Step 1):
+#   pip install pyworld
+pyworld>=0.3.4
+
+# ── Scientific / data ─────────────────────────────────────────
+numpy>=1.24.0
+scipy>=1.11.0
+scikit-learn>=1.3.0
+pandas>=2.0.0
+
+# ── Visualisation ─────────────────────────────────────────────
+matplotlib>=3.8.0
+seaborn>=0.13.0
+
+# ── Progress / utilities ──────────────────────────────────────
+tqdm>=4.66.0
+
+# ── PDF utilities (script_X/pdf.py only) ─────────────────────
+PyMuPDF>=1.23.0       # imported as `fitz`
+
+# ── Text-to-speech backend (Step 1 synthetic generation) ──────
+# Piper TTS is used as a CLI tool; install separately from:
+#   https://github.com/rhasspy/piper
+# The Mandarin model (zh_CN) must be placed in:
+#   scripts/piper_zh-cn_model/

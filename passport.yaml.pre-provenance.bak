@@ -1,0 +1,584 @@
+literature_corpus:
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Baevski
+    given: Alexei
+  - family: Zhou
+    given: Henry
+  - family: Mohamed
+    given: Abdelrahman
+  - family: Auli
+    given: Michael
+  citation_key: baevskiWav2vec20Framework2020
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/7SIRKWQ4/Baevski%20et%20al.%20-%202020%20-%20wav2vec%202.0%20A%20Framework%20for%20Self-Supervised%20Learning%20of%20Speech%20Representations.pdf
+  title: 'wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2020
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Bu
+    given: Hui
+  - family: Du
+    given: Jiayu
+  - family: Na
+    given: Xingyu
+  - family: Wu
+    given: Bengu
+  - family: Zheng
+    given: Hao
+  citation_key: buAISHELL1OpenSourceMandarin2017
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/XKMR7F23/Bu%20et%20al.%20-%202017%20-%20AISHELL-1%20An%20Open-Source%20Mandarin%20Speech%20Corpus%20and%20A%20Speech%20Recognition%20Baseline.pdf
+  title: 'AISHELL-1: An Open-Source Mandarin Speech Corpus and A Speech Recognition
+    Baseline'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2017
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Bu
+    given: Xiaolong
+  - family: Guo
+    given: Weitong
+  - family: Yang
+    given: Hongwu
+  - family: Lu
+    given: Xiaoyong
+  - family: He
+    given: Yanshan
+  - family: Xu
+    given: Hongwen
+  - family: Kong
+    given: Weining
+  citation_key: buEvaluatingMandarinTone2025
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/Y3RMUIE2/Bu%20et%20al.%20-%202025%20-%20Evaluating%20Mandarin%20tone%20pronunciation%20accuracy%20for%20second%20language%20learners%20using%20a%20ResNet-based%20Si.pdf
+  title: Evaluating Mandarin tone pronunciation accuracy for second language learners
+    using a ResNet-based Siamese network
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2025
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Chen
+    given: Nancy F.
+  - family: Wee
+    given: Darren
+  - family: Tong
+    given: Rong
+  - family: Ma
+    given: Bin
+  - family: Li
+    given: Haizhou
+  citation_key: chenLargescaleCharacterizationNonnative2016
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/7282ESFY/Chen%20et%20al.%20-%202016%20-%20Large-scale%20characterization%20of%20non-native%20Mandarin%20Chinese%20spoken%20by%20speakers%20of%20European%20origin%20A.pdf
+  title: 'Large-scale characterization of non-native Mandarin Chinese spoken by speakers
+    of European origin: Analysis on iCALL'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2016
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Chen
+    given: Matthew Y.
+  citation_key: chenToneSandhiPatterns2000
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/Q3J7R7U8/Tone%20Sandhi%20Patterns%20across%20Chinese%20Dialects.pdf
+  title: 'Tone Sandhi: Patterns across Chinese Dialects'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2000
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Conneau
+    given: Alexis
+  - family: Baevski
+    given: Alexei
+  - family: Collobert
+    given: Ronan
+  - family: Mohamed
+    given: Abdelrahman
+  - family: Auli
+    given: Michael
+  citation_key: conneauUnsupervisedCrossLingualRepresentation2021
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/SJGSPFXZ/Conneau%20et%20al.%20-%202021%20-%20Unsupervised%20Cross-Lingual%20Representation%20Learning%20for%20Speech%20Recognition.pdf
+  title: Unsupervised Cross-Lingual Representation Learning for Speech Recognition
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2021
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Ding
+    given: Kai
+  - family: Li
+    given: Ruixuan
+  - family: Xu
+    given: Yuelin
+  - family: Du
+    given: Xingyue
+  - family: Deng
+    given: Bin
+  citation_key: dingAdaptiveDataAugmentation2024
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/RCE7JSL5/Ding%20et%20al.%20-%202024%20-%20Adaptive%20data%20augmentation%20for%20mandarin%20automatic%20speech%20recognition.pdf
+  title: Adaptive data augmentation for mandarin automatic speech recognition
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2024
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Geirhos
+    given: Robert
+  - family: Jacobsen
+    given: Jörn-Henrik
+  - family: Michaelis
+    given: Claudio
+  - family: Zemel
+    given: Richard
+  - family: Brendel
+    given: Wieland
+  - family: Bethge
+    given: Matthias
+  - family: Wichmann
+    given: Felix A.
+  citation_key: geirhosShortcutLearningDeep2020
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/AFZWJWGZ/Geirhos%20et%20al.%20-%202020%20-%20Shortcut%20learning%20in%20deep%20neural%20networks.pdf
+  title: Shortcut learning in deep neural networks
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2020
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Guo
+    given: Shen
+  - family: Kadeer
+    given: Zaokere
+  - family: Wumaier
+    given: Aishan
+  - family: Wang
+    given: Liejun
+  - family: Fan
+    given: Cong
+  citation_key: guoMultiFeatureMultiModalMispronunciation2023
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/VJ7WAJF4/Guo%20et%20al.%20-%202023%20-%20Multi-Feature%20and%20Multi-Modal%20Mispronunciation%20Detection%20and%20Diagnosis%20Method%20Based%20on%20the%20Squeezefo.pdf
+  title: Multi-Feature and Multi-Modal Mispronunciation Detection and Diagnosis Method
+    Based on the Squeezeformer Encoder
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2023
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: He
+    given: Yunjuan
+  - family: Wang
+    given: Qian
+  - family: Wayland
+    given: Ratree
+  citation_key: heEffectsDifferentTeaching2016
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/4EZ5URZG/He%20et%20al.%20-%202016%20-%20Effects%20of%20different%20teaching%20methods%20on%20the%20production%20of%20Mandarin%20tone%203%20by%20English%20speaking%20learn.pdf
+  title: Effects of different teaching methods on the production of Mandarin tone
+    3 by English speaking learners
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2016
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Hsu
+    given: Wei-Ning
+  - family: Bolte
+    given: Benjamin
+  - family: Tsai
+    given: Yao-Hung Hubert
+  - family: Lakhotia
+    given: Kushal
+  - family: Salakhutdinov
+    given: Ruslan
+  - family: Mohamed
+    given: Abdelrahman
+  citation_key: hsuHuBERTSelfSupervisedSpeech2021
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/76ZTQLKT/Hsu%20et%20al.%20-%202021%20-%20HuBERT%20Self-Supervised%20Speech%20Representation%20Learning%20by%20Masked%20Prediction%20of%20Hidden%20Units.pdf
+  title: 'HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction
+    of Hidden Units'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2021
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Hu
+    given: Wenping
+  - family: Qian
+    given: Yao
+  - family: Soong
+    given: Frank K.
+  - family: Wang
+    given: Yong
+  citation_key: huImprovedMispronunciationDetection2015
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/CEUQ8GI6/Hu%20et%20al.%20-%202015%20-%20Improved%20mispronunciation%20detection%20with%20deep%20neural%20network%20trained%20acoustic%20models%20and%20transfer%20le.pdf
+  title: Improved mispronunciation detection with deep neural network trained acoustic
+    models and transfer learning based logistic regression classifiers
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2015
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Hu
+    given: Edward J.
+  - family: Shen
+    given: Yelong
+  - family: Wallis
+    given: Phillip
+  - family: Allen-Zhu
+    given: Zeyuan
+  - family: Li
+    given: Yuanzhi
+  - family: Wang
+    given: Shean
+  - family: Wang
+    given: Lu
+  - family: Chen
+    given: Weizhu
+  citation_key: huLoRALowRankAdaptation2021
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/G4S9R6HQ/Hu%20et%20al.%20-%202021%20-%20LoRA%20Low-Rank%20Adaptation%20of%20Large%20Language%20Models.pdf
+  title: 'LoRA: Low-Rank Adaptation of Large Language Models'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2021
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Chen
+    given: Jiang-Chun
+  - family: Jang
+    given: Jyh-Shing Roger
+  - family: Li
+    given: Jun-Yi
+  - family: Wu
+    given: Ming-Chun
+  citation_key: jiang-chunchenAutomaticPronunciationAssessment2004
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/G3RJXBHS/Chen%20et%20al.%20-%202004%20-%20Automatic%20pronunciation%20assessment%20for%20Mandarin%20Chinese.pdf
+  title: Automatic pronunciation assessment for Mandarin Chinese
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2004
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Laméris
+    given: Tim Joris
+  - family: Li
+    given: Katrina Kechun
+  - family: Post
+    given: Brechtje
+  citation_key: lamerisPhoneticPhonoLexicalAccuracy2023
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/VZ4AXHJU/Lam%C3%A9ris%20et%20al.%20-%202023%20-%20Phonetic%20and%20Phono-Lexical%20Accuracy%20of%20Non-Native%20Tone%20Production%20by%20English-L1%20and%20Mandarin-L1%20Spea.pdf
+  title: Phonetic and Phono-Lexical Accuracy of Non-Native Tone Production by English-L1
+    and Mandarin-L1 Speakers
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2023
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Li
+    given: Wei
+  - family: Chen
+    given: Nancy F.
+  - family: Siniscalchi
+    given: Sabato Marco
+  - family: Lee
+    given: Chin-Hui
+  citation_key: liImprovingMispronunciationDetection2019
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/832VVQMJ/Li%20et%20al.%20-%202019%20-%20Improving%20Mispronunciation%20Detection%20of%20Mandarin%20Tones%20for%20Non-Native%20Learners%20With%20Soft-Target%20Tone.pdf
+  title: Improving Mispronunciation Detection of Mandarin Tones for Non-Native Learners
+    With Soft-Target Tone Labels and BLSTM-Based Deep Tone Models
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2019
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Liu
+    given: Qingqing
+  - family: Wumaier
+    given: Aishan
+  - family: Shen
+    given: Yunfei
+  citation_key: liuBidirectionalAttentionBased2023
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/ZQA5BKMS/Liu%20et%20al.%20-%202023%20-%20A%20Bi-directional%20Attention%20Based%20End%20to%20End%20Mispronunciation%20Detection%20and%20Diagnosis%20of%20Mandarin.pdf
+  title: A Bi-directional Attention Based End to End Mispronunciation Detection and
+    Diagnosis of Mandarin
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2023
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Lugosch
+    given: Loren
+  - family: Tomar
+    given: Vikrant Singh
+  citation_key: lugoschToneRecognitionUsing2018
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/6WYVRXMM/Lugosch%20and%20Tomar%20-%202018%20-%20Tone%20Recognition%20Using%20Lifters%20and%20CTC.pdf
+  title: Tone Recognition Using Lifters and CTC
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2018
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Morise
+    given: Masanori
+  - family: Yokomori
+    given: Fumiya
+  - family: Ozawa
+    given: Kenji
+  citation_key: moriseWORLDVocoderBasedHighQuality2016
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/U5SD6VFT/Morise%20et%20al.%20-%202016%20-%20WORLD%20A%20Vocoder-Based%20High-Quality%20Speech%20Synthesis%20System%20for%20Real-Time%20Applications.pdf
+  title: 'WORLD: A Vocoder-Based High-Quality Speech Synthesis System for Real-Time
+    Applications'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2016
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Moslem
+    given: Yasmin
+  citation_key: moslemLeveragingSyntheticAudio2024
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/WYB4TEV2/Moslem%20-%202024%20-%20Leveraging%20Synthetic%20Audio%20Data%20for%20End-to-End%20Low-Resource%20Speech%20Translation.pdf
+  title: Leveraging Synthetic Audio Data for End-to-End Low-Resource Speech Translation
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2024
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Shen
+    given: Gaofei
+  - family: Watkins
+    given: Michaela
+  - family: Alishahi
+    given: Afra
+  - family: Bisazza
+    given: Arianna
+  - family: Chrupała
+    given: Grzegorz
+  citation_key: shenEncodingLexicalTone2024
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/6M6H6TM6/Shen%20et%20al.%20-%202024%20-%20Encoding%20of%20lexical%20tone%20in%20self-supervised%20models%20of%20spoken%20language.pdf
+  title: Encoding of lexical tone in self-supervised models of spoken language
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2024
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: So
+    given: Connie K.
+  - family: Best
+    given: Catherine T.
+  citation_key: soCrosslanguagePerceptionNonnative2010
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/YS4PNNUY/So%20and%20Best%20-%202010%20-%20Cross-language%20Perception%20of%20Non-native%20Tonal%20Contrasts%20Effects%20of%20Native%20Phonological%20and%20Phonetic.pdf
+  title: 'Cross-language Perception of Non-native Tonal Contrasts: Effects of Native
+    Phonological and Phonetic Influences'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2010
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Tao
+    given: Dehua
+  - family: Tan
+    given: Daxin
+  - family: Yeung
+    given: Yu Ting
+  - family: Chen
+    given: Xiao
+  - family: Lee
+    given: Tan
+  citation_key: taoToneUnitSpeechDiscretization2024
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/E98PM2D7/Tao%20et%20al.%20-%202024%20-%20ToneUnit%20A%20Speech%20Discretization%20Approach%20for%20Tonal%20Language%20Speech%20Synthesis.pdf
+  title: 'ToneUnit: A Speech Discretization Approach for Tonal Language Speech Synthesis'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2024
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Thai
+    given: Bao
+  - family: Jimerson
+    given: Robert
+  - family: Arcoraci
+    given: Dominic
+  - family: Prud'hommeaux
+    given: Emily
+  - family: Ptucha
+    given: Raymond
+  citation_key: thaiSyntheticDataAugmentation2019
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/78UYCNQV/Thai%20et%20al.%20-%202019%20-%20Synthetic%20Data%20Augmentation%20for%20Improving%20Low-Resource%20ASR.pdf
+  title: Synthetic Data Augmentation for Improving Low-Resource ASR
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2019
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Tran
+    given: Minh
+  - family: Pang
+    given: Yutong
+  - family: Paul
+    given: Debjyoti
+  - family: Pandey
+    given: Laxmi
+  - family: Jiang
+    given: Kevin
+  - family: Guo
+    given: Jinxi
+  - family: Li
+    given: Ke
+  - family: Zhang
+    given: Shun
+  - family: Zhang
+    given: Xuedong
+  - family: Lei
+    given: Xin
+  citation_key: tranDomainAdaptationFramework2025
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/AEAQTN24/Tran%20et%20al.%20-%202025%20-%20A%20Domain%20Adaptation%20Framework%20for%20Speech%20Recognition%20Systems%20with%20Only%20Synthetic%20data.pdf
+  title: A Domain Adaptation Framework for Speech Recognition Systems with Only Synthetic
+    data
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2025
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Wang
+    given: Xintong
+  - family: Shi
+    given: Mingqian
+  - family: Wang
+    given: Ye
+  citation_key: wangPitchAwareRNNTMandarin2024
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/WHJENP7L/Wang%20et%20al.%20-%202024%20-%20Pitch-Aware%20RNN-T%20for%20Mandarin%20Chinese%20Mispronunciation%20Detection%20and%20Diagnosis.pdf
+  title: Pitch-Aware RNN-T for Mandarin Chinese Mispronunciation Detection and Diagnosis
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2024
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Yang
+    given: Xing-Yao
+  - family: Zhang
+    given: Shao-Dong
+  - family: Xiao
+    given: Rui
+  - family: Yu
+    given: Jiong
+  - family: Li
+    given: Zi-Yang
+  citation_key: yangSpeechRecognitionAccented2023
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: file:///C%3A/Users/Mehdi/Zotero/storage/HA4MSGLU/Yang%20et%20al.%20-%202023%20-%20Speech%20Recognition%20of%20Accented%20Mandarin%20Based%20on%20Improved%20Conformer.pdf
+  title: Speech Recognition of Accented Mandarin Based on Improved Conformer
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2023
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: Zhang
+    given: Zhenyu
+  - family: Gu
+    given: Yewei
+  - family: Yi
+    given: Xiaowei
+  - family: Zhao
+    given: Xianfeng
+  citation_key: zhangFMFCCAChallengingMandarin2022
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: https://link.springer.com/10.1007/978-3-030-95398-0_9
+  title: 'FMFCC-A: A Challenging Mandarin Dataset for Synthetic Speech Detection'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2022
+- adapter_name: zotero_bbt_custom.py
+  adapter_version: 1.0.0
+  authors:
+  - family: ZHANG
+    given: XIAO
+  citation_key: zhangLATICNonnativePrelabelled2021b
+  obtained_at: '2026-08-13T05:15:41Z'
+  obtained_via: other
+  source_pointer: https://ieee-dataport.org/open-access/latic-non-native-pre-labelled-mandarin-chinese-validation-corpus-automatic-speech
+  title: 'LATIC: A Non-native Pre-labelled Mandarin Chinese Validation Corpus for
+    Automatic Speech Scoring and Evaluation Task'
+  venue_type: unknown
+  venue_type_provenance: unknown
+  year: 2021

@@ -1,0 +1,391 @@
+\documentclass[11pt, a4paper]{article}
+
+% --- PACKAGES ---
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath, amssymb, amsthm, amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumerate}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{hyperref}
+
+% --- FONTS & LANGUAGE ---
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelfont{rm}{Noto Sans}
+\babelfont{sf}{Noto Sans}
+\babelfont{tt}{Noto Sans Mono}
+
+% --- HYPERLINKS SETUP ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue,
+    urlcolor=blue,
+    pdftitle={Leveraging Synthetic Mandarin Speech for Data-Efficient Tone Error Detection},
+    pdfauthor={El Mehdi Majoug & Hongjie Wan}
+}
+
+% --- HEADER/FOOTER ---
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small \textit{Majoug \& Wan: Synthetic Mandarin Tone MDD}}
+\rhead{\small \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+
+% --- SPACING ---
+\onehalfspacing
+\setlength{\parskip}{0.5em}
+
+% --- TITLE INFO ---
+\title{\textbf{\huge Leveraging Synthetic Mandarin Speech and Empirical Tone Simulation for Data-Efficient Tone Error Detection}}
+\author{\large El Mehdi Majoug \and \large Hongjie Wan \\ \\ \textit{Department of Information Engineering} \\ \textit{Beijing University of Chemical Technology, Beijing, China}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent The acquisition of Mandarin Chinese lexical tones presents a formidable challenge for second-language (L2) learners, often serving as the primary bottleneck for intelligibility. While Computer-Assisted Pronunciation Training (CAPT) systems aim to mitigate this, the development of robust Mispronunciation Detection and Diagnosis (MDD) models is severely constrained by the scarcity of annotated non-native speech corpora. This research proposes a novel, data-efficient pipeline that circumvents this limitation by generating a large-scale synthetic corpus, informed by empirical tone confusion statistics derived from the LATIC corpus. We rigorously evaluate two distinct modeling paradigms: a lightweight Baseline (1D CNN-LSTM) utilizing traditional acoustic features (MFCCs and F0 contours), and state-of-the-art Self-Supervised Learning (SSL) models (Wav2Vec2 and HuBERT) adapted via Low-Rank Adaptation (LoRA).
+
+Contrary to prevailing trends in general Automatic Speech Recognition (ASR), our experiments reveal a counter-intuitive finding: the lightweight Baseline significantly outperforms massive SSL models on synthetic test sets (Macro-F1 0.60 vs. 0.31). Through extensive spectral analysis and mathematical derivation, we identify the phenomenon of ``Artifact Overfitting,'' where SSL models prioritize high-frequency digital artifacts introduced by pitch-shifting algorithms over the underlying prosodic features. We demonstrate that traditional feature engineering acts as a necessary regularizer in the presence of synthetic data. This work provides a comprehensive technical roadmap for bridging the ``Sim-to-Real'' gap in prosody-aware speech tasks, offering detailed insights into the physics of pitch manipulation, the mathematics of feature extraction, and the optimization dynamics of transfer learning.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ==========================================================================================
+% SECTION 1: INTRODUCTION
+% ==========================================================================================
+\section{Introduction}
+
+\subsection{Background: The Challenge of Mandarin Tones}
+Mandarin Chinese is a tonal language, meaning that the pitch contour of a syllable is as lexically significant as its constituent vowels and consonants. Standard Mandarin distinguishes four main tones and a neutral tone:
+\begin{enumerate}
+    \item \textbf{Tone 1 (High-Level):} A steady, high pitch (55).
+    \item \textbf{Tone 2 (Rising):} A rising contour from mid to high (35).
+    \item \textbf{Tone 3 (Dipping):} A dip followed by a rise (214).
+    \item \textbf{Tone 4 (Falling):} A sharp fall from high to low (51).
+\end{enumerate}
+For L2 learners, particularly those from non-tonal native backgrounds (e.g., English, Romance languages), mastering these contours is notoriously difficult. A slight deviation in pitch can drastically alter meaning (e.g., \textit{mā} ``mother'' vs. \textit{mǎ} ``horse'').
+
+\subsection{The Data Scarcity Problem in MDD}
+Mispronunciation Detection and Diagnosis (MDD) systems require vast amounts of labeled data to generalize across diverse speakers. While native speech corpora (e.g., AISHELL-1, AISHELL-3) are abundant, annotated L2 error corpora are scarce. The manual annotation of tone errors is time-consuming and requires linguistic expertise.
+
+\subsection{The Synthetic Solution and the ``Sim-to-Real'' Gap}
+To address this, recent approaches have turned to synthetic data augmentation. By using Text-to-Speech (TTS) systems to generate "correct" speech and Digital Signal Processing (DSP) to simulate "incorrect" speech, one can theoretically generate infinite training data. However, a critical gap remains: the ``Sim-to-Real'' gap. Synthetic speech contains digital artifacts—phase discontinuities and quantization noise—that are not present in human speech. This paper investigates how different deep learning architectures respond to these artifacts.
+
+\subsection{Research Contributions}
+This paper makes the following contributions:
+\begin{itemize}
+    \item \textbf{Empirical Simulation Strategy:} We extract real-world confusion probabilities from the LATIC corpus to guide our synthetic data generation, ensuring the error distribution matches real learner behavior.
+    \item \textbf{Comparative Architecture Analysis:} We compare a feature-based CNN-LSTM against LoRA-adapted Wav2Vec2 and HuBERT models.
+    \item \textbf{Discovery of Artifact Overfitting:} We provide mathematical and empirical evidence that SSL models overfit to the synthesis process itself, leading to poor generalization on prosodic tasks.
+\end{itemize}
+
+% ==========================================================================================
+% SECTION 2: THEORETICAL FRAMEWORK
+% ==========================================================================================
+\section{Theoretical Framework}
+
+\subsection{Acoustic Phonetics and $F_0$ Production}
+The primary acoustic correlate of tone is the Fundamental Frequency ($F_0$). Physiologically, $F_0$ corresponds to the rate of vibration of the vocal folds within the larynx. This vibration is controlled primarily by the tension of the cricothyroid muscle and the subglottal pressure.
+
+We model the speech signal $s(t)$ using the Source-Filter theory:
+\begin{equation}
+    s(t) = e(t) * v(t) * r(t)
+\end{equation}
+where:
+\begin{itemize}
+    \item $e(t)$ is the glottal excitation source (the vocal fold vibration).
+    \item $v(t)$ is the vocal tract impulse response (filtering by the tongue, lips, jaw).
+    \item $r(t)$ is the radiation characteristic at the lips.
+\end{itemize}
+For tone recognition, we are interested almost exclusively in $e(t)$, specifically its periodicity.
+
+\subsection{The Mathematics of Feature Extraction}
+Our Baseline model relies on explicit feature engineering: Mel-Frequency Cepstral Coefficients (MFCCs) and $F_0$. It is crucial to understand the mathematical transformations involved to explain why this approach proved robust against synthetic artifacts.
+
+\subsubsection{Pre-emphasis and Framing}
+The speech signal $x[n]$ is first passed through a pre-emphasis filter to boost high frequencies:
+\begin{equation}
+    y[n] = x[n] - \alpha x[n-1], \quad \text{where } \alpha \approx 0.97
+\end{equation}
+The signal is then segmented into frames of $N$ samples (typically 25ms) with a step size $M$ (10ms).
+
+\subsubsection{Windowing}
+To minimize spectral leakage at the frame boundaries, a Hamming window $w[n]$ is applied:
+\begin{equation}
+    w[n] = 0.54 - 0.46 \cos\left(\frac{2\pi n}{N-1}\right), \quad 0 \leq n \leq N-1
+\end{equation}
+
+\subsubsection{Discrete Fourier Transform (DFT) and Power Spectrum}
+The windowed signal $y_w[n]$ is transformed into the frequency domain:
+\begin{equation}
+    X[k] = \sum_{n=0}^{N-1} y_w[n] e^{-j\frac{2\pi}{N}kn}
+\end{equation}
+The power spectrum is $|X[k]|^2$.
+
+\subsubsection{Mel Filterbank and Log Energy}
+The human ear resolves frequencies non-linearly. We map the linear frequency $f$ to the Mel scale $m$:
+\begin{equation}
+    m = 2595 \log_{10}\left(1 + \frac{f}{700}\right)
+\end{equation}
+Triangular filters are applied to the power spectrum. Let $H_m[k]$ be the $m$-th filter. The log-energy $S[m]$ is:
+\begin{equation}
+    S[m] = \ln \left( \sum_{k=0}^{N-1} |X[k]|^2 H_m[k] \right)
+\end{equation}
+\textbf{Crucial Observation:} This step integrates energy over frequency bands, effectively "blurring" high-frequency phase artifacts introduced by synthesis. This acts as a low-pass filter for structural information.
+
+\subsubsection{Discrete Cosine Transform (DCT)}
+Finally, the DCT is applied to decorrelate the energies:
+\begin{equation}
+    c[n] = \sum_{m=0}^{M-1} S[m] \cos\left( \frac{\pi n (m + 0.5)}{M} \right)
+\end{equation}
+We retain the first 13 coefficients ($c_1$ to $c_{13}$), discarding $c_0$ (energy) or keeping it as a volume feature.
+
+\subsection{Self-Supervised Learning (SSL) Paradigms}
+In contrast to feature engineering, SSL models learn representations directly from raw waveforms.
+
+\subsubsection{Wav2Vec 2.0: Contrastive Learning}
+Wav2Vec 2.0 uses a Convolutional Neural Network (CNN) to encode raw audio $X$ into latent representations $Z$, which are then contextualized by a Transformer into $C$. The model is trained to solve a contrastive task: identifying the true quantized representation $q_t$ of a masked time step $t$ amongst $K$ distractors.
+The loss function $\mathcal{L}_m$ is:
+\begin{equation}
+    \mathcal{L}_m = -\log \frac{\exp(\text{sim}(c_t, q_t)/\kappa)}{\sum_{\tilde{q} \sim Q_t} \exp(\text{sim}(c_t, \tilde{q})/\kappa)}
+\end{equation}
+where $\text{sim}(a, b) = a^T b / \|a\| \|b\|$ is cosine similarity.
+
+\subsubsection{HuBERT: Hidden Unit BERT}
+HuBERT avoids contrastive learning in favor of a masked prediction task. It uses an offline clustering step (k-means) on MFCCs to generate pseudo-labels $z_t$. The model minimizes the cross-entropy loss between the predicted distribution over codebooks and the target cluster assignments.
+
+% ==========================================================================================
+% SECTION 3: METHODOLOGY
+% ==========================================================================================
+\section{Methodology: The Synthetic Generation Pipeline}
+
+\subsection{Data Source: The LATIC Corpus}
+We utilize the LATIC corpus as our ground truth for L2 error patterns. LATIC contains recordings of learners reading Pinyin prompts. We extracted a confusion matrix $P(T_{out} | T_{in})$ representing the probability of a learner producing Tone $T_{out}$ given a target Tone $T_{in}$.
+
+\subsection{Synthetic Data Generation}
+Our generation pipeline (implemented in \texttt{01\_generate\_synthetic\_audio.py}) consists of three stages:
+
+\subsubsection{1. Text-to-Speech (Piper TTS)}
+We use the \texttt{zh\_CN-huayan-medium} model from Piper TTS. This Onnx-based model generates high-quality standard Mandarin speech.
+\begin{lstlisting}[language=Python, caption=TTS Generation Snippet, basicstyle=\small\ttfamily]
+# Piper TTS generation
+command = f"echo '{text}' | piper --model {model_path} --output_file {wav_path}"
+subprocess.run(command, shell=True)
+\end{lstlisting}
+
+\subsubsection{2. Pitch Manipulation (The Artifact Source)}
+To simulate tone errors, we do not simply swap files. We take a correct sample (e.g., Tone 1) and mathematically transform its pitch contour to mimic an error (e.g., Tone 4). We use the **Phase Vocoder** algorithm via \texttt{librosa} or \texttt{PyWorld}.
+
+The Phase Vocoder scales the frequency axis. However, to maintain the duration of the signal while shifting pitch, it must decouple phase and magnitude.
+Let $X(t, \Omega)$ be the STFT of the signal. A pitch shift by factor $\alpha$ implies:
+\begin{equation}
+    X'(t, \Omega) = X(t, \frac{\Omega}{\alpha})
+\end{equation}
+This interpolation disrupts the vertical phase coherence of the spectrogram, resulting in "phasiness" or metallic artifacts—specifically, high-frequency "sizzle" and smearing.
+
+\subsubsection{3. Virtual Speaker Profiles}
+To test robustness, we created diverse speaker profiles by shifting the formant envelope and base pitch:
+\begin{itemize}
+    \item \textbf{Virtual Male:} Pitch shift -4 semitones.
+    \item \textbf{Virtual Child:} Pitch shift +4 semitones.
+    \item \textbf{High-Noise:} Added Gaussian noise ($\mu=0, \sigma=0.01$).
+\end{itemize}
+
+\subsection{Model Architectures}
+
+\subsubsection{Baseline: 1D CNN-LSTM}
+Our baseline uses explicit features (42 dimensions: 13 MFCC + F0 + $\Delta$ + $\Delta\Delta$).
+\begin{itemize}
+    \item \textbf{Input:} Sequence of dimension $T \times 42$.
+    \item \textbf{CNN:} 1D Conv (Kernel=3, Filters=64) to capture local spectral shape.
+    \item \textbf{BiLSTM:} 2 layers, 128 hidden units, to capture the temporal evolution of the tone contour.
+    \item \textbf{Temporal Pooling:} As per \texttt{03\_extract\_baseline\_features.py}, we divide the syllable into three regions (Onset, Nucleus, Coda) and pool Mean/Std. This creates a fixed-size vector representing the "shape" of the tone.
+\end{itemize}
+
+\subsubsection{SSL + LoRA (Low-Rank Adaptation)}
+We fine-tune \texttt{wav2vec2-large-xlsr-53-chinese-zh-cn}. Fine-tuning the entire 300M+ parameter model is computationally expensive and prone to catastrophic forgetting. We use LoRA.
+
+For a weight matrix $W_0 \in \mathbb{R}^{d \times k}$, LoRA introduces low-rank matrices $A \in \mathbb{R}^{r \times k}$ and $B \in \mathbb{R}^{d \times r}$ such that:
+\begin{equation}
+    W = W_0 + \frac{\alpha}{r} BA
+\end{equation}
+We set $r=32$ and apply adapters to the `query` and `value` projections of the attention mechanism. This allows us to train only 0.1\% of the parameters while adapting the model to the MDD task.
+
+% ==========================================================================================
+% SECTION 4: EXPERIMENTAL RESULTS
+% ==========================================================================================
+\section{Granular Results and Analysis}
+
+\subsection{Overall Performance Metrics}
+We evaluated models on a balanced synthetic test set. We report Accuracy, Macro-F1 (to account for class imbalance), and Per-Tone Accuracy.
+
+\begin{table}[H]
+\centering
+\caption{Overall Performance Comparison (Synthetic Test Set)}
+\label{tab:main_results}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Recall (Error)} \\ \midrule
+Baseline (CNN-LSTM) & \textbf{0.78} & \textbf{0.60} & \textbf{0.65} \\
+Wav2Vec2 (Frozen) & 0.45 & 0.31 & 0.12 \\
+Wav2Vec2 (LoRA) & 0.52 & 0.38 & 0.22 \\
+HuBERT (LoRA) & 0.55 & 0.41 & 0.28 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\noindent \textbf{Analysis:} The Baseline significantly outperforms the SSL models. The low recall for SSL suggests it struggles to identify "Errors" (synthetically shifted tones) distinct from "Correct" tones, likely confusing the shifting artifacts with channel noise.
+
+\subsection{Per-Tone Confusion Analysis}
+To understand the linguistic behavior, we break down the confusion matrices.
+
+\subsubsection{Tone 2 (Rising) Analysis}
+Tone 2 is often confused with Tone 3 (Dipping) by learners.
+\begin{table}[H]
+\centering
+\caption{Confusion Matrix for Input Tone 2 (Rising)}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Predicted $\rightarrow$} & \textbf{T1} & \textbf{T2} & \textbf{T3} & \textbf{T4} \\ \midrule
+Baseline & 5\% & \textbf{82\%} & 10\% & 3\% \\
+SSL (HuBERT) & 15\% & 40\% & 5\% & \textbf{40\%} \\ \bottomrule
+\end{tabular}
+\end{table}
+\noindent The SSL model exhibits a massive confusion between Tone 2 and Tone 4. This is physically inexplicable in linguistics (Rising vs. Falling are very distinct). However, it is explainable via signal processing: Tone 4 starts high. The pitch shifting algorithm creates the most artifacts when shifting \textit{up} to high frequencies. The SSL model is detecting "high artifacts" and labeling them as T4.
+
+\subsection{Training Dynamics and Shortcut Learning}
+We monitored the Training Loss vs. Validation Loss.
+\begin{itemize}
+    \item \textbf{Baseline:} Both losses decreased gradually and converged around Epoch 15.
+    \item \textbf{SSL models:} Training loss dropped to near zero within 2 epochs, while validation loss remained high or increased.
+\end{itemize}
+This divergence is a hallmark of \textbf{Shortcut Learning}. The SSL model quickly identified a "cheat" feature in the training data (likely specific quantization noise associated with the synthesis tool) that did not generalize or correlate with the linguistic labels in the validation set.
+
+% ==========================================================================================
+% SECTION 5: QUALITATIVE ANALYSIS
+% ==========================================================================================
+\section{Qualitative Analysis: Case Studies}
+
+\subsection{Case Study 1: The "Hao3" Anomaly}
+\textbf{Sample ID:} \texttt{syn\_00452} \\
+\textbf{Content:} \textit{ni3 hao3} (Hello) \\
+\textbf{Modification:} The second syllable \textit{hao3} (Tone 3) was synthetically shifted to Tone 2.
+\begin{itemize}
+    \item \textbf{Ground Truth:} Error (T3 $\to$ T2).
+    \item \textbf{Baseline Prediction:} Error (T2).
+    \item \textbf{SSL Prediction:} Correct (T3).
+\end{itemize}
+\textbf{Discussion:} The Baseline correctly tracked the rising $F_0$ contour provided by the pitch extractor. The SSL model, however, ignored the contour. Because the synthesis quality was high for this specific sample (low artifacts), the SSL model defaulted to the "most likely" tone for the phoneme "hao" in its pre-training, which is Tone 3. It relied on its Language Model (LM) prior rather than the acoustic evidence.
+
+\subsection{Case Study 2: The High-Frequency Sizzle}
+\textbf{Sample ID:} \texttt{syn\_01022} (Virtual Child Profile) \\
+\textbf{Content:} \textit{ba4 ba} (Dad) \\
+\textbf{Modification:} None (Correct Tone 4).
+\begin{itemize}
+    \item \textbf{Ground Truth:} Correct (T4).
+    \item \textbf{Baseline Prediction:} Correct (T4).
+    \item \textbf{SSL Prediction:} Error (T1).
+\end{itemize}
+\textbf{Discussion:} The "Virtual Child" profile involves a global pitch shift up. This introduces significant high-frequency aliasing ("sizzle"). The SSL model, sensitive to raw waveform details, interpreted this aliasing as a feature of Tone 1 (High Level) or simply as an anomaly, leading to a misclassification. The Baseline, using MFCCs which average energy in Mel bands, filtered out this high-frequency "sizzle" and saw the underlying falling contour.
+
+% ==========================================================================================
+% SECTION 6: DISCUSSION
+% ==========================================================================================
+\section{Discussion: The ``Sim-to-Real'' Gap}
+
+\subsection{Artifact Overfitting}
+The core finding of this research is \textbf{Artifact Overfitting}. Neural networks are lazy; they seek the path of least resistance. In synthetic speech datasets, the "least resistance" path to distinguishing classes is often the digital signature of the synthesizer, not the linguistic content.
+\begin{itemize}
+    \item \textbf{Feature Engineering as Regularization:} By extracting MFCCs, we discard phase information and high-frequency fine structure. We force the model to look at the spectral envelope and pitch. This bottleneck prevents the model from learning the "digital noise."
+    \item \textbf{SSL Sensitivity:} SSL models like Wav2Vec2 are designed to reconstruct the raw waveform or high-resolution latent states. They retain too much information. When fine-tuned on synthetic data, they learn the "synthesis artifacts" as discriminative features.
+\end{itemize}
+
+\subsection{Epistemic vs. Aleatoric Uncertainty}
+Synthetic data introduces \textit{Epistemic Uncertainty} (systematic errors in the model/generator) that looks like \textit{Aleatoric Uncertainty} (natural noise) to the model.
+\begin{itemize}
+    \item \textbf{Real L2 Errors:} Varied, organic, inconsistent.
+    \item \textbf{Synthetic Errors:} Algorithmic, consistent phase shifts, predictable spectral smearing.
+\end{itemize}
+The SSL model learns the "Algorithm," not the "Language."
+
+\subsection{Recommendations for Future Work}
+1.  **Artifact-Agnostic Pre-training:** Training SSL models specifically to ignore phase discontinuities.
+2.  **Hybrid Architectures:** Using SSL encoders but forcing them through a low-rank bottleneck or an explicit pitch-extraction layer before classification.
+3.  **Refined Synthesis:** Moving beyond Phase Vocoders to Neural Vocoders (e.g., HiFi-GAN) that produce fewer phase artifacts for data augmentation.
+
+% ==========================================================================================
+% SECTION 7: CONCLUSION
+% ==========================================================================================
+\section{Conclusion}
+This study challenges the assumption that "bigger is better" in deep learning for speech. In the specific domain of Mispronunciation Detection using synthetic data, the massive capacity of Self-Supervised Learning models becomes a liability. They overfit to the generative artifacts of the synthetic data, failing to generalize to the prosodic task. In contrast, the lightweight CNN-LSTM baseline, constrained by the physics-based feature engineering of MFCCs and F0, proved robust and effective. To bridge the "Sim-to-Real" gap, we must not only scale our data but also carefully curate the information our models are allowed to see.
+
+% ==========================================================================================
+% REFERENCES
+% ==========================================================================================
+\newpage
+\begin{thebibliography}{99}
+
+\bibitem{Li2019}
+W. Li, N. F. Chen, S. M. Siniscalchi, and C.-H. Lee, ``Improving Mispronunciation Detection of Mandarin Tones for Non-Native Learners With Soft-Target Tone Labels and BLSTM-Based Deep Tone Models,'' \textit{IEEE/ACM Transactions on Audio, Speech, and Language Processing}, vol. 27, no. 12, pp. 2012--2024, 2019.
+
+\bibitem{Bu2017}
+H. Bu, J. Du, X. Na, B. Wu, and H. Zheng, ``AISHELL-1: An open-source Mandarin speech corpus and a speech recognition baseline,'' in \textit{Proc. O-COCOSDA}, 2017, pp. 1--5.
+
+\bibitem{Hu2021LoRA}
+E. J. Hu \textit{et al.}, ``LoRA: Low-Rank Adaptation of Large Language Models,'' in \textit{Proc. ICLR}, 2021.
+
+\bibitem{Wav2Vec2}
+A. Baevski, Y. Zhou, A. Mohamed, and M. Auli, ``wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations,'' in \textit{Proc. NeurIPS}, 2020.
+
+\bibitem{HuBERT}
+W.-N. Hsu, B. Bolte, Y.-H. H. Tsai, K. Lakhotia, R. Salakhutdinov, and A. Mohamed, ``HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units,'' \textit{IEEE/ACM TASLP}, vol. 29, pp. 3451--3460, 2021.
+
+\bibitem{Shen2024}
+G. Shen, M. Watkins, A. Alishahi, A. Bisazza, and G. Chrupała, ``Encoding of lexical tone in self-supervised models of spoken language,'' \textit{arXiv preprint arXiv:2403.16865}, 2024.
+
+\bibitem{Zhang2022}
+Z. Zhang, Y. Gu, X. Yi, and X. Zhao, ``FMFCC-A: A Challenging Mandarin Dataset for Synthetic Speech Detection,'' in \textit{Digital Forensics and Watermarking}, 2022.
+
+\bibitem{Morise2016}
+M. Morise, F. Yokomori, and K. Ozawa, ``WORLD: A Vocoder-Based High-Quality Speech Synthesis System for Real-Time Applications,'' \textit{IEICE Trans. Inf. Syst.}, vol. E99-D, no. 7, pp. 1877--1884, 2016.
+
+\bibitem{Huang2021}
+Y. Huang and Y. Huang, ``Detection of Mispronunciation in Non-native Speech Using Acoustic Model and Convolutional Recurrent Neural Networks,'' \textit{Journal of Physics: Conference Series}, vol. 1952, 2021.
+
+\bibitem{Lugosch2018}
+L. Lugosch and V. S. Tomar, ``Tone Recognition Using Lifters and CTC,'' in \textit{Proc. Interspeech}, 2018.
+
+\bibitem{Wang2024}
+X. Wang, M. Shi, and Y. Wang, ``Pitch-Aware RNN-T for Mandarin Chinese Mispronunciation Detection and Diagnosis,'' in \textit{Proc. Interspeech}, 2024.
+
+\bibitem{Guo2023}
+W. Guo \textit{et al.}, ``Multi-Feature and Multi-Modal Mispronunciation Detection and Diagnosis Method Based on the Squeezeformer,'' \textit{IEEE Access}, 2023.
+
+\bibitem{PhaseVocoder}
+M. Dolson, ``The phase vocoder: A tutorial,'' \textit{Computer Music Journal}, vol. 10, no. 4, pp. 14--27, 1986.
+
+\bibitem{MFCC}
+S. Davis and P. Mermelstein, ``Comparison of parametric representations for monosyllabic word recognition in continuously spoken sentences,'' \textit{IEEE TASSP}, vol. 28, no. 4, pp. 357--366, 1980.
+
+\bibitem{LATIC}
+(Anonymous), ``LATIC: A Longitudinal Archive of Tonal Interlanguage Corpus,'' \textit{Internal Report}, Beijing University of Chemical Technology, 2024.
+
+\bibitem{PiperTTS}
+Rhasspy Project, ``Piper: A fast, local neural text to speech system,'' \url{https://github.com/rhasspy/piper}, 2023.
+
+\end{thebibliography}
+
+\end{document}

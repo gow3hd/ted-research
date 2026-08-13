@@ -1,0 +1,96 @@
+========================================================================
+DOCX FIX REPORT
+========================================================================
+
+── CLAIM: 'balanced' test set (2 occurrence(s)) ──
+  [1] ...his research explores a synthetic data pipeline as a scalable alternative. Theoretically, combining high-fidelity Text-to-Speech (TTS) generation with Digital Signal Processing (DSP) allows for the creation of infinite, balanced error corpora [8,9]. By mathematically manipulating the pitch contours of synthesized speech to mimic learner errors, we can generate a training set with any desired distribution of errors. However, this solution introd...
+  [2] ...s by nearly double in Macro F1 (0.60 vs 0.31). While the Error F1 (performance on the error class) is comparable ( ≈ 0.45), the Accuracy of the SSL models ( ≈ 34%) indicates a catastrophic failure. Since the test set is balanced, an accuracy of 34% implies the model is performing worse than random chance in some aspects, or more accurately, is collapsing into a single class prediction. Statistical Significance (McNemar’s Test) To confirm robust...
+
+── TERMINOLOGY: Onset/Nucleus/Coda (3 occurrence(s)) ──
+  [1] ...rst ( Δ ) and second ( ΔΔ ) order derivatives. Segmental Statistical Pooling: To resolve the variable-length frame sequence into a fixed-size token representation, we partition each syllable into three temporal regions: Onset, Nucleus, and Coda. We compute the Mean and Standard Deviation for all 42 features within each region. Input Dimension: This results in a dense input vector x ∈ R 252 ( 42 features × 3 segments × 2 stats ). Normalizatio...
+  [2] ...) and second ( ΔΔ ) order derivatives. Segmental Statistical Pooling: To resolve the variable-length frame sequence into a fixed-size token representation, we partition each syllable into three temporal regions: Onset, Nucleus, and Coda. We compute the Mean and Standard Deviation for all 42 features within each region. Input Dimension: This results in a dense input vector x ∈ R 252 ( 42 features × 3 segments × 2 stats ). Normalization: We app...
+  [3] ...( ΔΔ ) order derivatives. Segmental Statistical Pooling: To resolve the variable-length frame sequence into a fixed-size token representation, we partition each syllable into three temporal regions: Onset, Nucleus, and Coda. We compute the Mean and Standard Deviation for all 42 features within each region. Input Dimension: This results in a dense input vector x ∈ R 252 ( 42 features × 3 segments × 2 stats ). Normalization: We apply Global...
+
+── MISSING TABLE: Table 3 / Table III (1 occurrence(s)) ──
+  [1] ...tests yielded extreme values ( χ 2 &gt; 3800 , p &lt; 0.001 ), confirming that the Baseline and SSL models are learning fundamentally different decision boundaries. Furthermore, the breakdown of tone-specific confusion (Table 3) provides a forensic proof of the artifact hypothesis. The massive confusion between Tone 2 (Rising) and Tone 4 (Falling) by the SSL models is linguistically impossible but signal-processing inevitable: Tone 4 involves...
+
+── ATTRIBUTION: Phase Vocoder (6 occurrence(s)) ──
+  [1] ...set with any desired distribution of errors. However, this solution introduces a critical challenge: the “Sim-to-Real” domain gap . Synthetic speech, particularly when manipulated via pitch-shifting algorithms (like the Phase Vocoder), introduces digital artifacts—phase discontinuities, spectral smearing, and quantization noise—that are absent in organic human speech [10]. This paper investigates a crucial hypothesis: that high-capacity Self-Supervi...
+  [2] ...Signal Processing and Synthetic Artifacts To generate synthetic tone errors, we manipulate the pitch ( F 0 ) of a base waveform without altering its duration or phonetic content. This decoupling requires the use of the Phase Vocoder algorithm, which operates in the frequency domain . Figure SEQ Figure \* ARABIC 1 . Spectrogram Analysis of the “Sim-to-Real” Gap. The right panel shows a natural speech spectrogram with clear harmonic striations. The l...
+  [3] ...ase Incoherence Pitch shifting by a factor α involves scaling the frequency axis: ω ' = αω . However, simply moving magnitude bins destroys the phase relationship between adjacent frames, leading to discontinuities. The Phase Vocoder attempts to preserve phase consistency by updating the phase ϕ at each step: ϕ k [ m ]= ϕ k [ m - 1 ]+Δ ϕ k + Ω k H where Δ ϕ k is the instantaneous frequency deviation. The Artifact: Despite these corrections, phase es...
+  [4] ...Rising tone (T2) and a Falling tone (T4) are maximally distinct. This confusion is impossible to explain linguistically but trivial to explain via Signal Processing: Tone 4 starts at the highest pitch register (5). The Phase Vocoder algorithm creates the most severe aliasing/imaging artifacts when shifting frequencies upward to this high register. The SSL model is effectively detecting “maximum aliasing” and labeling it as “Tone 4,” ignoring the ac...
+  [5] ...ains phase discontinuities or quantization noise, label it as an Error." Because our synthetic pipeline utilized pitch shifting to generate both "Tone Errors" and "Virtual Speaker Profiles," the digital artifacts of the Phase Vocoder were ubiquitous. The SSL models, which ingest raw waveforms at 16kHz resolution, are sensitive to fine-grained phase coherence that is invisible to the human ear but mathematically distinct from natural speech. Conseque...
+  [6] ...ayer (GRL) to train the model to be invariant to the synthesis method (e.g., indistinguishable predictions for TTS vs. Vocoded audio) while maintaining sensitivity to tone class. Neural Vocoding: Replacing the DSP-based Phase Vocoder with advanced Neural Vocoders (e.g., HiFi-GAN, BigVGAN) that are capable of pitch manipulation without introducing phase incoherence, thereby raising the "artifact floor" above the detection threshold of SSL models. Hyb...
+
+── ATTRIBUTION: WORLD vocoder / pyworld (2 occurrence(s)) ──
+  [1] ...ve, these methods decouple the learning process from the raw acoustic signal. Signal-Space Perturbation: A more direct approach involves manipulating the raw waveform or its spectral components. Techniques involving the WORLD Vocoder [25] allow for the decomposition of speech into F 0 , spectral envelope, and aperiodicity components. By mathematically manipulating the F 0 contour (e.g., applying Local Weighted Regression smoothing or direct pitch sh...
+  [2] ...ers the duration and formant structure too drastically. To better simulate pronunciation errors (where the speaker attempts the correct phoneme but fails the pitch), we employed Digital Signal Processing (DSP) using the WORLD vocoder and Phase Vocoding techniques. For every syllable flagged as an error, we applied a fundamental frequency ( F 0 ) perturbation factor δ . The pitch shift is calculated deterministically based on the interval between the...
+
+── Speaker profile values (15 occurrence(s)) ──
+  [1] ...racy (Macro-F1 0.60 vs 0.31) compared to the LoRA-SSL models. Analysis revealed that the SSL models suffered from "Artifact Overfitting," learning to detect the digital noise and quantization artifacts introduced by the pitch-shifting algorithm used to generate tonal errors, leading to high recall but near-zero precision. The Baseline model, leveraging explicit acoustic features that effectively filtered these artifacts, proved more robust. This s...
+  [2] ...errors, we can generate a training set with any desired distribution of errors. However, this solution introduces a critical challenge: the “Sim-to-Real” domain gap . Synthetic speech, particularly when manipulated via pitch-shifting algorithms (like the Phase Vocoder), introduces digital artifacts—phase discontinuities, spectral smearing, and quantization noise—that are absent in organic human speech [10]. This paper investigates a crucial hypot...
+  [3] ...Vocoder [25] allow for the decomposition of speech into F 0 , spectral envelope, and aperiodicity components. By mathematically manipulating the F 0 contour (e.g., applying Local Weighted Regression smoothing or direct pitch shifting) and resynthesizing the waveform, researchers can simulate specific error types [10]. This parallels "anti-phone modeling" in segmental ASR [13], extending the concept to the supra-segmental domain of tone. Self-Supe...
+  [4] ...re SEQ Figure \* ARABIC 1 . Spectrogram Analysis of the “Sim-to-Real” Gap. The right panel shows a natural speech spectrogram with clear harmonic striations. The left panel displays the same utterance after applying the pitch-shifting algorithm used for error generation. Note the introduction of vertical phase discontinuities and high-frequency spectral smearing (highlighted), which act as inadvertent discriminative features for the SSL models. Sh...
+  [5] ...pectral leakage. The STFT X [ m , k ] at frame m and frequency bin k is: X [ m , k ]= n =0 N -1 x [ n + mH ] w [ n ] e - j 2 π N kn where H is the hop size and N is the frame length. Phase Vocoding and Phase Incoherence Pitch shifting by a factor α involves scaling the frequency axis: ω ' = αω . However, simply moving magnitude bins destroys the phase relationship between adjacent frames, leading to discontinuities. The Phase Vocoder attempts to p...
+  [6] ...over codebooks p ( z | X ) and the target cluster assignments: L= t ∈ M ​ - log p ( z t | X t ) While HuBERT targets cluster labels, the input is still the raw waveform. If the "Virtual Speaker" profiles (generated via pitch shifting) have a consistent artifact signature ϵ speaker , the model can minimize loss by simply detecting ϵ speaker rather than modeling the linguistic content. Methodology To address the critical scarcity of annotated L2 Ma...
+  [7] ...e pitch), we employed Digital Signal Processing (DSP) using the WORLD vocoder and Phase Vocoding techniques. For every syllable flagged as an error, we applied a fundamental frequency ( F 0 ) perturbation factor δ . The pitch shift is calculated deterministically based on the interval between the intended and produced tones: δ =1.0+(0.08×( T produced - T intended )) This formula assumes an approximate 8% frequency difference per tone register step...
+  [8] ...ing. Virtual Speaker Profiling To prevent the models from overfitting to the single voice of the Piper TTS model, we applied global spectral augmentations to create "Virtual Speakers": Virtual Male: F 0 shifted by - 4.5 semitones; Time-stretch factor 0.9x . Virtual Child: F 0 shifted by + 4.0 semitones; Time-stretch factor 1.05x . Noisy Channel: Additive Gaussian white noise ( μ = 0 , σ = 0.01 ) to simulate recording conditions. Phase III: Mode...
+  [9] ...he single voice of the Piper TTS model, we applied global spectral augmentations to create "Virtual Speakers": Virtual Male: F 0 shifted by - 4.5 semitones; Time-stretch factor 0.9x . Virtual Child: F 0 shifted by + 4.0 semitones; Time-stretch factor 1.05x . Noisy Channel: Additive Gaussian white noise ( μ = 0 , σ = 0.01 ) to simulate recording conditions. Phase III: Model Architectures Baseline Model: 1D CNN-LSTM with Explicit Features Our bas...
+  [10] .... Baseline: Precision ≈ 33%, Recall ≈ 88%. SSL Models: Precision ≈ 2.3%, Recall ≈ 88%. The SSL models achieve high recall because they classify almost everything as an error. Specifically, they flag any token containing pitch-shifting artifacts as an error. Since the “Virtual Speaker” profiles (which constitute a large portion of the dataset) were generated using global pitch shifting, the SSL models incorrectly label all “Virtual Speaker” utteran...
+  [11] ...erything as an error. Specifically, they flag any token containing pitch-shifting artifacts as an error. Since the “Virtual Speaker” profiles (which constitute a large portion of the dataset) were generated using global pitch shifting, the SSL models incorrectly label all “Virtual Speaker” utterances as tone errors, regardless of the linguistic content. This results in the disastrous Precision score. Figure SEQ Figure \* ARABIC 4 . Binary Confusio...
+  [12] ...second syllable hao3 (Tone 3) was synthetically modified to Tone 2 via the pipeline. Ground Truth: Error (T3 → T2). Baseline Prediction: Error (T2). SSL Prediction: Correct (T3). Mechanism: In this specific sample, the pitch shift was small, resulting in very few phase artifacts. The Baseline model, relying on F0 extraction, clearly “saw” the rising contour of Tone 2 and flagged the error. The SSL model, finding no digital artifacts to latch onto...
+  [13] ...(Dad) spoken by the “Virtual Child” profile. Ground Truth: Correct (T4). Baseline Prediction: Correct (T4). SSL Prediction: Error (T1). Mechanism: The “Virtual Child” profile is generated by shifting the pitch up by +4 semitones. This massive shift generates significant high-frequency aliasing (“sizzle”) in the spectrogram. The SSL model detects this high-frequency energy. Since Tone 1 (High Level) also contains sustained high-frequency energy...
+  [14] ...tistical signature indicates that the models effectively learned a simple, robust rule: "If the signal contains phase discontinuities or quantization noise, label it as an Error." Because our synthetic pipeline utilized pitch shifting to generate both "Tone Errors" and "Virtual Speaker Profiles," the digital artifacts of the Phase Vocoder were ubiquitous. The SSL models, which ingest raw waveforms at 16kHz resolution, are sensitive to fine-grained...
+  [15] ..., slight pitch jitter, co-articulation). This is what we want the model to learn to generalize to new speakers. Epistemic Uncertainty: The systematic errors introduced by the data generation process itself (e.g., the 8% pitch shift algorithm, the specific vocoder artifacts). This is what the SSL models learned. Our results suggest that current neural TTS and DSP pipelines introduce a high degree of Epistemic Uncertainty that is highly correlated w...
+
+
+========================================================================
+AUTOMATIC FIXES APPLIED
+========================================================================
+
+  ✅ Pooling terminology: replaced 1× 'Onset, Nucleus, and Coda' → 'Initial, Medial, and Final Thirds'
+
+========================================================================
+BIBLIOGRAPHY NOTES
+========================================================================
+
+  No obvious duplicate venue strings detected in footnotes/endnotes.
+
+========================================================================
+MANUAL ACTION ITEMS — these cannot be fixed automatically
+========================================================================
+
+  1. TABLE 3: If 'Table 3' is referenced in the text but does not appear
+     in the document, either add the table or remove all references to it.
+     (Found 1 reference(s) — check whether the actual table exists.)
+
+  2. BIBLIOGRAPHY DUPLICATES: Open the fixed docx and scan the reference
+     list for the same paper or conference cited twice. Remove duplicates.
+
+  3. MFCC PARAMETERS: Verify the paper states exactly:
+     SAMPLE_RATE=22050 Hz, N_MFCC=13, N_FFT=2048, HOP_LENGTH=512,
+     F_MIN=80 Hz, F_MAX=400 Hz.
+     Note: SSL models use 16000 Hz — this difference must be disclosed.
+
+  4. SPEAKER PROFILES: Verify the paper states exactly:
+     - Original (Huayan): pitch_shift=0.0, speed_factor=1.0
+     - Virtual Male:      pitch_shift=-4.5 semitones, speed_factor=0.9
+     - Virtual High:      pitch_shift=+2.5 semitones, speed_factor=1.05
+
+  5. GREEDY CTC: Add a sentence to the SSL section stating:
+     'Tone sequences are decoded from CTC logits using greedy decoding
+      (argmax per frame, collapse consecutive duplicates, remove blanks).'
+
+  6. SENTENCE-LEVEL SPLIT: Add a sentence to the dataset section stating:
+     'The train/validation/test split (70/15/15) is performed at the
+      sentence level so that all variations of a sentence appear in
+      only one partition, preventing data leakage.'
+
+  7. RANDOM SEED: Add: 'Dataset generation used random seed 42 for
+     reproducibility.'
+
+  8. FIGURE REGENERATION: Run these scripts to update PNG figures:
+     python scripts/script_X/regenerate_architecture_figure.py
+     python scripts/script_X/regenerate_pooling_figure.py
+     python scripts/script_X/gen_plot.py
+     python scripts/script_X/99_plot_comparison.py  (after re-running models)
