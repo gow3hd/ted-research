@@ -247,8 +247,29 @@ def main():
                "thresholds_pp": {"elevated": ELEVATED_PP, "flat": FLAT_PP},
                "primary_outcome": "false-positive rate on tone-correct tokens"}
     out = OUT_DIR / "artifact_control_results.json"
-    with open(out, "w", encoding="utf-8") as f:
-        json.dump(payload, f, indent=2)
+    import sys as _sys, pathlib as _pl
+    _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+    from provenance import write_results, checkpoint_fingerprint
+    # Inference is Step_3's, verbatim (load_step3), so the weights are Step_3's
+    # module-level constants — hashed here so this file stands on its own rather
+    # than pointing at "whatever Step_3 happened to resolve".
+    write_results(out, payload, script=__file__,
+                  checkpoint=(s3.W2V2_CKPT if "w2v2" in args.models else None),
+                  batch_size=1, group_by_length=False,
+                  models_evaluated=args.models,
+                  variants=args.variants,
+                  limit=args.limit,
+                  baseline_ckpt=(checkpoint_fingerprint(s3.BASELINE_CKPT)
+                                 if "baseline" in args.models else None),
+                  hubert_binary_ckpt=(checkpoint_fingerprint(s3.HUBERT_BINARY_CKPT)
+                                      if "hubert_binary" in args.models else None),
+                  sampler_note='Step_3 evaluators run one utterance at a time; no '
+                               'padding, no length grouping.',
+                  seed_note='no seed field: inference only. The seed that shaped these '
+                            'conditions is in the control metadata written by '
+                            '01_make_artifact_control.py — see the control_*_params.json '
+                            'stamps for it.',
+                  note='thresholds pre-registered before any control code existed')
     print(f"\nSaved: {out}")
 
 

@@ -286,17 +286,28 @@ def greedy_ctc_decode(logits_2d, blank_id=0):
     return [t for t in collapsed if t != blank_id]
 
 
-def eval_ssl(items, which="w2v2"):
-    import librosa
+def build_ssl_model(which="w2v2", ckpt=None, to_device=True):
+    """
+    Construct a CTC SSL base model, neutralize PEFT's gradient-checkpointing prep
+    path, and attach the saved adapter.
+
+    Factored out of eval_ssl so Step_2/07_redecode_predictions.py loads these
+    checkpoints through EXACTLY this code path rather than a second reimplementation
+    (a divergent copy is what produced the NotImplementedError on 2026-08-14).
+
+    Returns (model, feature_extractor, device).
+    """
+    import types
     import torch
     from transformers import (Wav2Vec2ForCTC, HubertForCTC, Wav2Vec2FeatureExtractor)
     from peft import PeftModel
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     if which == "w2v2":
-        base_name, ckpt, cls = W2V2_BASE, W2V2_CKPT, Wav2Vec2ForCTC
+        base_name, default_ckpt, cls = W2V2_BASE, W2V2_CKPT, Wav2Vec2ForCTC
     else:
-        base_name, ckpt, cls = HUBERT_BASE, HUBERT_CKPT, HubertForCTC
+        base_name, default_ckpt, cls = HUBERT_BASE, HUBERT_CKPT, HubertForCTC
+    ckpt = default_ckpt if ckpt is None else ckpt
 
     fe = Wav2Vec2FeatureExtractor.from_pretrained(base_name)
     base = cls.from_pretrained(base_name, vocab_size=len(VOCAB_DICT),
@@ -307,7 +318,6 @@ def eval_ssl(items, which="w2v2"):
     # embeddings, but PEFT calls enable_input_require_grads() when the saved
     # adapter config has gradient checkpointing enabled. Neutralize both
     # (irrelevant for inference).
-    import types
     inner = base.wav2vec2 if which == "w2v2" else base.hubert
     base.get_input_embeddings = lambda: inner.feature_projection
     inner.get_input_embeddings = lambda: inner.feature_projection
@@ -315,8 +325,18 @@ def eval_ssl(items, which="w2v2"):
     if getattr(base.config, "gradient_checkpointing", False):
         base.config.gradient_checkpointing = False
 
-    model = PeftModel.from_pretrained(base, str(ckpt)).to(device)
+    model = PeftModel.from_pretrained(base, str(ckpt))
+    if to_device:
+        model = model.to(device)
     model.eval()
+    return model, fe, device
+
+
+def eval_ssl(items, which="w2v2"):
+    import librosa
+    import torch
+
+    model, fe, device = build_ssl_model(which)
 
     try:
         from tqdm import tqdm
@@ -476,7 +496,19 @@ def main():
     ap.add_argument("--seed", type=int, default=None,
                     help="If set, load seed-specific checkpoints (best_model_seed{N}.pt, "
                          "lora_hubert_binary_seed{N}, lora_unfrozen_seed{N}) and write "
-                         "seed-tagged real-LATIC outputs for multi-seed aggregation (issue #3).")
+                         "seed-tagged real-LATIC outputs for multi-seed aggregation (issue #3). "
+                         "NOTE the asymmetry: at seed 42 the baseline and HuBERT resolve to the "
+                         "UNSUFFIXED default checkpoints, but W2V2 resolves to "
+                         "lora_unfrozen_seed42 — a different model from the default "
+                         "lora_unfrozen. Use --w2v2-ckpt to pin W2V2 explicitly.")
+    ap.add_argument("--w2v2-ckpt", default=None,
+                    help="Explicit path to a Wav2Vec2 final_best dir. Overrides both the "
+                         "default and any --seed resolution. Use this whenever the W2V2 "
+                         "checkpoint identity matters to the claim being tested.")
+    ap.add_argument("--tag", default=None,
+                    help="Suffix for the output filename, e.g. --tag _default_ckpt. Lets two "
+                         "runs that differ ONLY in checkpoint be compared without overwriting "
+                         "each other.")
     args = ap.parse_args()
 
     seed = args.seed
@@ -487,6 +519,20 @@ def main():
         W2V2_CKPT          = SYN_DIR / "models" / f"lora_unfrozen_seed{seed}" / "final_best"
         print(f"🌱 Seed {seed}: using checkpoints\n   {BASELINE_CKPT}\n"
               f"   {HUBERT_BINARY_CKPT}\n   {W2V2_CKPT}")
+
+    if args.w2v2_ckpt:
+        W2V2_CKPT = Path(args.w2v2_ckpt)
+        if not W2V2_CKPT.exists():
+            sys.exit(f"❌ --w2v2-ckpt does not exist: {W2V2_CKPT}")
+
+    # Provenance stamp: which weights actually produced this run's numbers.
+    # Printed unconditionally because a checkpoint mismatch here silently turns a
+    # comparison into a comparison of two different models (2026-08-14).
+    import hashlib
+    _adapter = W2V2_CKPT / "adapter_model.safetensors"
+    if "w2v2" in args.models and _adapter.exists():
+        _md5 = hashlib.md5(_adapter.read_bytes()).hexdigest()
+        print(f"🔎 W2V2 checkpoint: {W2V2_CKPT}\n   adapter md5: {_md5}")
 
     if args.inspect:
         print(f"LATIC dir: {LATIC_DIR}  (exists: {LATIC_DIR.exists()})")
@@ -532,10 +578,39 @@ def main():
         results["McNemar_Baseline_vs_W2V2"] = mcnemar_test(
             preds["baseline"][0][:n], preds["baseline"][1][:n], preds["w2v2"][1][:n])
 
-    _osuf = "" if seed is None else f"_seed{seed}"
+    # Record which weights produced these numbers, so a future reader never has to
+    # infer the checkpoint from a filename again.
+    _osuf = args.tag if args.tag else ("" if seed is None else f"_seed{seed}")
     out = OUT_DIR / f"results_real_latic{_osuf}.json"
-    with open(out, "w") as f:
-        json.dump(results, f, indent=2)
+    if out.exists():
+        print(f"⚠️  Overwriting existing {out.name} (this script does not merge).")
+
+    import sys as _sys, pathlib as _pl
+    _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+    from provenance import write_results, checkpoint_fingerprint
+    # Every model evaluated gets a HASHED checkpoint, not a bare path string. A path
+    # only says which file was opened; the md5 says which weights were in it. That
+    # distinction is the whole reason this block exists (see provenance.py header) —
+    # recording two of the three as plain strings would leave exactly the gap that
+    # let a "regenerated" number silently come from a different model.
+    write_results(out, results, script=__file__,
+                  checkpoint=(W2V2_CKPT if "w2v2" in args.models else None),
+                  decode_seed=seed, batch_size=1, group_by_length=False,
+                  models_evaluated=args.models,
+                  baseline_ckpt=(checkpoint_fingerprint(BASELINE_CKPT)
+                                 if "baseline" in args.models else None),
+                  hubert_ckpt=(checkpoint_fingerprint(HUBERT_CKPT)
+                               if "hubert" in args.models else None),
+                  hubert_binary_ckpt=(checkpoint_fingerprint(HUBERT_BINARY_CKPT)
+                                      if "hubert_binary" in args.models else None),
+                  scaler='synthetic-fitted scaler applied to real audio (deliberate: '
+                         'that IS the sim-to-real question, not a bug)',
+                  sampler_note='batch_size=1: every evaluator loops one utterance at a '
+                               'time, so there is no padding and no length grouping, and '
+                               'batch composition cannot move these numbers.',
+                  seed_flag_note=("--seed resolves W2V2 to lora_unfrozen_seed{N} but the "
+                                  "baseline/HuBERT to their UNSUFFIXED defaults at seed 42; "
+                                  "use --w2v2-ckpt to pin explicitly"))
     print(f"\n✅ Results saved: {out}")
 
     # Standardized per-seed real-domain metrics for the multi-seed aggregator (08).
@@ -552,18 +627,37 @@ def main():
                    "accuracy": r["accuracy"], "macro_f1": r["macro_f1"],
                    "error_f1": r["error_f1"], "error_precision": r["error_precision"],
                    "error_recall": r["error_recall"]}
-            with open(ms_dir / f"{short[nm]}_seed{seed}.json", "w") as f:
-                json.dump(rec, f, indent=2)
+            import sys as _sys, pathlib as _pl
+            _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+            from provenance import write_results as _wr
+            # `--seed` resolves ASYMMETRICALLY here: baseline and HuBERT take the
+            # `_seed{S}` checkpoints, but W2V2 takes `lora_unfrozen_seed{S}`
+            # unconditionally, so `--seed 42` gives the other two their DEFAULT
+            # weights and W2V2 a different run. That asymmetry produced the Mode 3
+            # false finding. Recording `decode_seed` separately and letting
+            # `training_seed` be derived from each model's own checkpoint path makes
+            # the mismatch visible in the stamp instead of hidden behind one number.
+            _wr(ms_dir / f"{short[nm]}_seed{seed}.json", rec, script=__file__,
+                decode_seed=seed, batch_size=1, group_by_length=False,
+                checkpoint=(W2V2_CKPT if nm == "LoRA-Wav2Vec2" else
+                            BASELINE_CKPT if nm.startswith("Baseline") else
+                            HUBERT_BINARY_CKPT),
+                sampler_note='per-utterance evaluation loop; no padding, no length '
+                             'grouping. Same run as the sibling results_real_latic file.')
         print(f"✅ Multi-seed real metrics saved under {ms_dir}")
+
+    # Select model rows by SHAPE, not by name — the results dict also carries
+    # non-metric entries (McNemar_*, _provenance), and a name-prefix filter has to
+    # be updated every time one is added.
+    model_rows = {k: v for k, v in results.items()
+                  if isinstance(v, dict) and "accuracy" in v}
 
     print("\n================ REAL LATIC RESULTS (paste into paper) ================")
     print(f"{'Model':<22}{'Acc':>8}{'MacroF1':>9}{'ErrF1':>8}{'P_err':>8}{'R_err':>8}{'n':>9}")
-    for nm, r in results.items():
-        if not nm.startswith("McNemar"):
-            print(f"{nm:<22}{r['accuracy']:>8.4f}{r['macro_f1']:>9.4f}{r['error_f1']:>8.4f}"
-                  f"{r['error_precision']:>8.4f}{r['error_recall']:>8.4f}{r['n_tokens']:>9,}")
-    make_figure({k: v for k, v in results.items() if not k.startswith("McNemar")},
-                OUT_DIR / "figure_real_latic.png")
+    for nm, r in model_rows.items():
+        print(f"{nm:<22}{r['accuracy']:>8.4f}{r['macro_f1']:>9.4f}{r['error_f1']:>8.4f}"
+              f"{r['error_precision']:>8.4f}{r['error_recall']:>8.4f}{r['n_tokens']:>9,}")
+    make_figure(model_rows, OUT_DIR / "figure_real_latic.png")
 
 
 if __name__ == "__main__":

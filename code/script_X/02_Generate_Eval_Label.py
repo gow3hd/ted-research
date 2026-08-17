@@ -107,22 +107,45 @@ def generate_evaluation_labels():
 
 
     # --- 4. Save the Files ---
-    
+    # These three are the ground truth every TED metric is scored against, so they
+    # are stamped like any result. They are lists, so each stamp lands in a sibling
+    # <name>.provenance.json. No model is involved — the only thing that can change
+    # them is the test metadata, which is hashed below.
+    import sys as _sys, pathlib as _pl
+    _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+    from provenance import write_results, input_fingerprint
+
+    _prov = dict(
+        script=__file__,
+        source_metadata=input_fingerprint(TEST_METADATA_PATH),
+        n_utterances=len(test_metadata),
+        n_syllables=int(len(reference_tones_Y)),
+        n_errors=int(true_error_labels_binary.sum()),
+        error_rate=float(true_error_labels_binary.mean()),
+        checkpoint_note='no model loaded: these are ground-truth labels derived '
+                        'arithmetically from the test metadata hashed above.',
+        seed_note='no seed field: the derivation is deterministic (a ref != prod '
+                  'comparison over a fixed metadata file); nothing is sampled.',
+        ordering='flat concatenation in test_metadata order — the SAME global-position '
+                 'convention Step_2/05 scores against, and equally invalid for any '
+                 'length-grouped prediction dump.',
+    )
+
     # 4a. REFERENCE TONES
-    with open(REF_TONES_PATH, 'w', encoding='utf-8') as f:
-        json.dump(reference_tones_Y.tolist(), f)
+    write_results(REF_TONES_PATH, reference_tones_Y.tolist(),
+                  content='reference (target) tone per syllable', **_prov)
     print(f"\n✅ Saved Reference Tones (Y_ref) to: {REF_TONES_PATH}")
 
 
     # 4b. PRODUCED TONES
-    with open(PROD_TONES_PATH, 'w', encoding='utf-8') as f:
-        json.dump(produced_tones_ERROR.tolist(), f)
+    write_results(PROD_TONES_PATH, produced_tones_ERROR.tolist(),
+                  content='produced (synthesized) tone per syllable', **_prov)
     print(f"✅ Saved Produced Tones (Y_prod) to: {PROD_TONES_PATH}")
 
 
     # 4c. TRUE ERROR LABELS
-    with open(TRUE_ERROR_LABELS_PATH, 'w', encoding='utf-8') as f:
-        json.dump(true_error_labels_binary.tolist(), f)
+    write_results(TRUE_ERROR_LABELS_PATH, true_error_labels_binary.tolist(),
+                  content='binary error label per syllable (1 = ref != prod)', **_prov)
     print(f"✅ Saved True Binary Error Labels (Y_true) to: {TRUE_ERROR_LABELS_PATH}")
     
     print(f"\n{'='*70}")

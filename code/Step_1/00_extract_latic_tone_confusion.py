@@ -119,8 +119,20 @@ def build_latic_confusion_matrix(orig_dir, test_dir, output_json="tone_confusion
         for k, v in sorted(confusion_matrix.items())
     }
     
-    with open(output_path, 'w', encoding='utf-8') as f:
-        json.dump(confusion_matrix_json, f, indent=2, ensure_ascii=False)
+    import sys as _sys, pathlib as _pl
+    _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+    from provenance import write_results
+    write_results(output_path, confusion_matrix_json, script=__file__,
+                  batch_size=1, group_by_length=False,
+                  source='LATIC Original_Notations vs Testing_Notations',
+                  checkpoint_note='no checkpoint: this is a tally over the LATIC '
+                                  'annotation columns, not a model output. Nothing was '
+                                  'inferred, so there are no weights to fingerprint.',
+                  seed_note='no seed field: counting is deterministic, nothing is '
+                            'sampled or shuffled. Absence is determinism, not omission.',
+                  sampler_note='sequential pass over annotation rows; batch_size=1 and '
+                               'group_by_length=False are structural — there is no '
+                               'batching in this script.')
     
     # Print summary statistics
     print("\n" + "="*70)

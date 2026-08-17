@@ -325,5 +325,12 @@ if __name__ == "__main__":
 
         print(f"Total Tokens Predicted: {len(final_tone_predictions)}")
         PREDICTION_OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-        with open(PREDICTION_OUTPUT_PATH, 'w') as f: json.dump(final_tone_predictions, f)
+        import sys as _sys, pathlib as _pl
+        _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+        from provenance import write_results
+        write_results(PREDICTION_OUTPUT_PATH, final_tone_predictions, script=__file__,
+                      training_seed=args.seed, checkpoint=OUTPUT_DIR / 'final_best',
+                      batch_size=training_args.per_device_eval_batch_size,
+                      group_by_length=training_args.group_by_length,
+                      token_order='trainer.predict order — NOT metadata order when\n        group_by_length=True. Consumers aligning by global position are INVALID.')
         print(f"✅ Saved to: {PREDICTION_OUTPUT_PATH}")

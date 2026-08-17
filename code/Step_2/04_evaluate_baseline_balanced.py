@@ -302,8 +302,24 @@ def main():
         'test_f1_error': float(results['class_1']['f1']),
         'confusion_matrix': cm.tolist()
     }
-    with open(RESULTS_DIR / "metrics_final_weighted.json", 'w') as f:
-        json.dump(save_results, f, indent=2)
+    import sys as _sys, pathlib as _pl
+    _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+    from provenance import write_results
+    write_results(RESULTS_DIR / "metrics_final_weighted.json", save_results,
+                  script=__file__, checkpoint=model_path,
+                  batch_size=BATCH_SIZE, group_by_length=False,
+                  shuffle=False,
+                  scaler='fitted on train features, applied to test',
+                  sampler_note='BATCH COMPOSITION IS LOAD-BEARING HERE. collate_fn_pad '
+                               'zero-pads to the longest item in the batch and the LSTM '
+                               'is bidirectional with no length mask, so the backward '
+                               'pass enters real timesteps from padding: change '
+                               'batch_size and these numbers move. shuffle=False plus a '
+                               'fixed BATCH_SIZE is what makes the run reproducible — '
+                               'record both or the file is not comparable to any other.',
+                  seed_note='no seed field: evaluation only, shuffle=False and dropout '
+                            'disabled by model.eval(), so the run is deterministic given '
+                            'the checkpoint and batch_size above.')
 
     print(f"\n✅ Results saved to {RESULTS_DIR}")
 

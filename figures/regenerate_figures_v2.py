@@ -9,13 +9,66 @@ import numpy as np
 ORANGE, BLUE, PURPLE, GREEN = "#C0504D", "#2E75B6", "#7030A0", "#1E7145"
 ORANGE = "#C55A11"
 
-# ================= FIG 4: performance =================
+# NOTE (2026-08-16): figure numbering shifted when the pitch-contour figure was moved
+# into Section 3 and became Figure 1. Old F1-F5 are now F2-F6; F7 is unchanged.
+# Output filenames below match the CURRENT manuscript numbering.
+# ---------------------------------------------------------------------------
+# DATA SOURCES (rewired 2026-08-15).
+# This script previously HARD-CODED every metric and confusion matrix, so
+# "regenerating" it reproduced whatever numbers were typed in — it was a
+# hand-drawn figure wearing a script's clothes, in violation of the project rule
+# that figures come from code/data. All values below are now READ from the
+# canonical results JSONs. If a number is wrong, fix the experiment, not this file.
+# ---------------------------------------------------------------------------
+import json, statistics
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent.parent
+RES  = BASE / "synthetic_dataset" / "results"
+OUT  = Path(__file__).resolve().parent          # write into figures/, not /tmp
+
+def _mean(paths, key):
+    vals = []
+    for fp in paths:
+        with open(fp) as f:
+            vals.append(json.load(f)[key])
+    return statistics.mean(vals)
+
+_base_seeds = sorted((RES / "multiseed" / "baseline").glob("metrics_seed*.json"))
+_hub_seeds  = sorted((RES / "multiseed" / "hubert_batch1").glob("metrics_seed*.json"))
+if not _hub_seeds:
+    raise SystemExit(
+        "FATAL: results/multiseed/hubert_batch1/ is empty.\n"
+        "       The legacy results/multiseed/hubert/ files are SUPERSEDED (they carry the\n"
+        "       group_by_length padding bias). Run:\n"
+        "         python code/Step_2/08_recompute_tables.py --emit-multiseed\n")
+
+with open(RES / "final_ted" / "recomputed_tables.json") as f:
+    _rt = json.load(f)
+_w2v2 = _rt["table1"]["wav2vec2"]
+with open(RES / "baseline_sequence_tagger" / "metrics_final_weighted.json") as f:
+    _base_cm = json.load(f)["confusion_matrix"]
+with open(RES / "multiseed" / "hubert_batch1" / "metrics_seed42.json") as f:
+    _hub_cm = json.load(f)["confusion_matrix"]
+
+BASE_ACC = _mean(_base_seeds, "accuracy");  BASE_F1 = _mean(_base_seeds, "macro_f1")
+BASE_EF1 = _mean(_base_seeds, "error_f1")
+HUB_ACC  = _mean(_hub_seeds,  "accuracy");  HUB_F1  = _mean(_hub_seeds,  "macro_f1")
+HUB_EF1  = _mean(_hub_seeds,  "error_f1")
+W2_ACC, W2_F1, W2_EF1 = _w2v2["accuracy"], _w2v2["macro_f1"], _w2v2["error_f1"]
+W2_CM = _w2v2["confusion_matrix"]
+
+def _pr(cm):
+    tn, fp = cm[0]; fn, tp = cm[1]
+    return tp / (tp + fp), tp / (tp + fn)
+
+# ================= FIG 5: performance =================
 fig, ax = plt.subplots(figsize=(13.61, 5.88), dpi=100)
 metrics = ["Accuracy", "Macro F1", "Error-class F1"]
 vals = {
-    "CNN-LSTM Baseline": ([0.650, 0.611, 0.486], ORANGE),
-    "Wav2Vec2 (XLSR-53, CTC)": ([0.390, 0.388, 0.423], BLUE),
-    "LoRA-HuBERT-Binary": ([0.739, 0.702, 0.598], PURPLE),
+    "CNN-LSTM Baseline": ([BASE_ACC, BASE_F1, BASE_EF1], ORANGE),
+    "Wav2Vec2 (XLSR-53, CTC)": ([W2_ACC, W2_F1, W2_EF1], BLUE),
+    "LoRA-HuBERT-Binary": ([HUB_ACC, HUB_F1, HUB_EF1], PURPLE),
 }
 x = np.arange(3); w = 0.25
 for i, (name, (v, c)) in enumerate(vals.items()):
@@ -23,27 +76,27 @@ for i, (name, (v, c)) in enumerate(vals.items()):
     for b, val in zip(bars, v):
         ax.text(b.get_x()+b.get_width()/2, val+0.012, f"{val:.3f}", ha="center",
                 fontsize=10, fontweight="bold", color=c)
-ax.annotate("Artifact-overfitting\ncollapse (CTC)", xy=(1, 0.395), xytext=(1.45, 0.18),
-            fontsize=10, color="crimson", ha="center",
-            arrowprops=dict(arrowstyle="->", color="crimson"))
+# (annotation removed 2026-08-15: it read "Artifact-overfitting collapse (CTC)" and
+#  pointed at Wav2Vec2's 0.388 bar. That collapse was a prediction-alignment
+#  artifact, not a result — Wav2Vec2 is the strongest synthetic model at 0.766.)
 ax.set_xticks(x); ax.set_xticklabels(metrics, fontsize=12)
 ax.set_ylim(0, 0.85); ax.set_ylabel("Score", fontsize=12)
 ax.set_title("Performance Comparison on the Synthetic Test Set (24,965 tokens, TER 30.0%)",
              fontsize=13, fontweight="bold")
 ax.legend(fontsize=10, loc="upper left"); ax.grid(axis="y", alpha=0.3, zorder=0)
 ax.spines[["top","right"]].set_visible(False)
-plt.tight_layout(); plt.savefig("/tmp/figs/fig4_performance.png", dpi=100); plt.close()
+plt.tight_layout(); plt.savefig(OUT / "fig5_performance_v2.png", dpi=100); plt.close()
 
-# ================= FIG 5: confusion matrices =================
+# ================= FIG 6: confusion matrices =================
 fig = plt.figure(figsize=(9.89, 7.37), dpi=100)
 gs = fig.add_gridspec(2, 3, height_ratios=[1, 1.35], hspace=0.5, wspace=0.35)
 cms = [
-    ("CNN-LSTM\nBaseline", [[12060, 5410], [3355, 4140]], ORANGE,
-     "Acc=0.649 · F1=0.486 · P=0.434 · R=0.552"),
-    ("Wav2Vec2\n(XLSR-53, CTC)", [[4150, 13309], [1918, 5573]], BLUE,
-     "Acc=0.390 · F1=0.423 · P=0.295 · R=0.744"),
-    ("LoRA-HuBERT-\nBinary", [[13630, 3840], [2655, 4840]], PURPLE,
-     "Acc=0.740 · F1=0.598 · P=0.558 · R=0.646"),
+    ("CNN-LSTM\nBaseline", _base_cm, ORANGE,
+     f"Acc={BASE_ACC:.3f} · F1={BASE_EF1:.3f} · P={_pr(_base_cm)[0]:.3f} · R={_pr(_base_cm)[1]:.3f}"),
+    ("Wav2Vec2\n(XLSR-53, CTC)", W2_CM, BLUE,
+     f"Acc={W2_ACC:.3f} · F1={W2_EF1:.3f} · P={_pr(W2_CM)[0]:.3f} · R={_pr(W2_CM)[1]:.3f}"),
+    ("LoRA-HuBERT-\nBinary", _hub_cm, PURPLE,
+     f"Acc={HUB_ACC:.3f} · F1={HUB_EF1:.3f} · P={_pr(_hub_cm)[0]:.3f} · R={_pr(_hub_cm)[1]:.3f}"),
 ]
 for k, (name, cm, color, foot) in enumerate(cms):
     ax = fig.add_subplot(gs[0, k])
@@ -60,7 +113,7 @@ for k, (name, cm, color, foot) in enumerate(cms):
     ax.set_yticks([0,1]); ax.set_yticklabels(["Actual\nCorrect","Actual\nError"], fontsize=8)
     ax.set_xlabel(foot, fontsize=7)
 ax5 = fig.add_subplot(gs[1, :])
-M = json.load(open("/sessions/vibrant-magical-dirac/mnt/TED_Project_Submission/synthetic_dataset/tone_confusion_matrix.json"))
+M = json.load(open(BASE / "synthetic_dataset" / "tone_confusion_matrix.json"))
 lab = ["T1\n(Flat)","T2\n(Rising)","T3\n(Dipping)","T4\n(Falling)","Neutral"]
 mat = np.array([[M[str(i)][str(j)] for j in range(1,6)] for i in range(1,6)])
 off = mat.copy(); np.fill_diagonal(off, np.nan)
@@ -79,9 +132,9 @@ ax5.set_xlabel("Produced Tone", fontsize=10); ax5.set_ylabel("Intended Tone", fo
 ax5.set_title("Tone-Class Confusion Matrix (LATIC Empirical · 5×5)", fontsize=11, fontweight="bold")
 fig.suptitle("Binary Confusion Matrices — Tone Error Detection (Synthetic Test Set)",
              fontsize=12, fontweight="bold", y=0.99)
-plt.savefig("/tmp/figs/fig5_confusion.png", dpi=100, bbox_inches="tight"); plt.close()
+plt.savefig(OUT / "fig6_confusion_v2.png", dpi=100, bbox_inches="tight"); plt.close()
 
-# ================= FIG 3: architecture =================
+# ================= FIG 4: architecture =================
 fig, ax = plt.subplots(figsize=(14.25, 7.95), dpi=100)
 ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
 
@@ -141,5 +194,5 @@ ax.text(50, 4.6, "Baseline & HuBERT-Binary: direct per-syllable binary output   
         ha="center", fontsize=9.5, color="#333333")
 for xc in (17, 50, 83):
     arrow(xc, 13.2, 11.6)
-plt.savefig("/tmp/figs/fig3_architecture.png", dpi=100, bbox_inches="tight"); plt.close()
+plt.savefig(OUT / "fig4_architecture_v2.png", dpi=100, bbox_inches="tight"); plt.close()
 print("figures written")

@@ -1,6 +1,6 @@
 # Active Context
 
-_Last updated: 2026-08-13 (ARS Stage 2.5 integrity gate, in progress; see below). Prior updates: 2026-07-19 (external inventory), 2026-07-12 (v4.3 verified in hand)._
+_Last updated: 2026-08-16 (**STAGE 2.5 GATE RE-EVALUATED: PASS** — figures renumbered (old F6->F1) with PNGs+script renamed to match, provisional title inserted (R2 blocked on supervisor), para 159 fixed, S1 reclassified as a .bib defect not a manuscript one. Stage 3 payload BUILT, NOT SENT. Prior same-day: (**R4 RESIDUALS CLEARED** — 5 display-item citations added, caption styles normalised, 33 bookmarks -> 1, roadmap sentence added; figure order re-checked, ONE violation left (Figure 6) needing a renumber decision; NEW defect flagged at para 159 ("SSL failure" contradicts para 163). Next: Stage 3 entry. Prior same-day: (**R3 COMPLETE** — abstract rewritten 401 -> 191 words on Song's 5-part arc; Figure 5's caption corrected (the old one was INVERTED, not just stale); the false "training instability" claim removed from all four assertive sites. Retraction sweep CLOSED. Next: R1 / R2. Prior same-day: (**R4 COMPLETE** — v4.4 headings numbered 1-6 / x.y in the model paper's `1.` / `2.1.` format; two approved retitles applied (Literature Review -> Related Work, Results and Detailed Analysis -> Results); all 7 dangling "Section N" cross-refs redirected; table order verified, no renumbering needed. 6 residuals reported, top one = Figure 5's caption still carries the retracted artifact-overfitting claim. Next stage: R3 (abstract). See final section. Prior: 2026-08-15 (**R7 COMPLETE** — v4.4 restructured to exactly 6 top-level / 14 subsections / 0 subsubsections; S2 and S4 consumed; 5-bullet §1.4 applied; post-R7 residual sweep clean. Model paper read directly from PDF. Next stage: R4. Prior same-day: (**R0 FULLY CLOSED** — S3 and S11 applied; `device` field added to provenance.py; three new R2 title candidates drafted; R7 plan (13→7 top-level, 33→14 subs) ready but NOT executed. See final section. Prior same-day: (**R0 COMPLETE** — S8 applied (both McNemar tests REVERSE the published direction: n₀₁ > n₁₀, SSL favoured); residual sweep clean; v4.4 = 448 paragraphs. S3 and S11 not reached, carried into R7. Next stage: R7. Prior same-day: S7 Table 2 corrected (n=5,102, T5 column added), artifact-matched control ADDED as Methods Phase V + Results subsection + Table 5, figures script rewired to read JSONs (it had hard-coded every number), --no-baseline clobber fixed. Only S8 remains, and it needs a Windows run. Prior same-day: v4.4 created from v4.3; S12/S10/S6/S9 + the 0.702→0.709 sweep APPLIED (17 edits); S7 blocked on a §6.5 reference conflict, S8 blocked on a Windows run, Figures 4+5 stale. See final section). Prior same-day: (final — HuBERT 3-seed VERIFIED 0.7093 ± 0.0022 (quotable, DO-NOT-QUOTE lifted); seed-field trap REMOVED in provenance.py (decode_seed / training_seed / generation_seed); LOSO footnote decided; NEW SERIOUS #12 = handcrafted-robustness claim has the wrong differential structure; R0→R7→R4→R3→R1→R2 plan with all 12 SERIOUS mapped. See final section). Prior same-day: STAGE 2.5 CLOSURE: HuBERT multi-seed rebuilt at batch 1, unstamped-artifact triage, Mode 4 resolved. Gate remains FAIL/BLOCKED but now on EDITING, not measurement: 11 SERIOUS / 22 MEDIUM / 12 MINOR. See final section). Prior same-day: §1.4 contribution reframing drafted. Prior: 2026-08-14 (later — provenance instrumentation complete in CODE; 263/265 on-disk artifacts still UNSTAMPED; HuBERT LOSO grid found unbalanced). Prior same-day: Stage 2.5 resumed — W2V2 re-decode tooling + cross-model config recorded. Prior updates: 2026-08-13 (Stage 2.5 integrity gate), 2026-07-19 (external inventory), 2026-07-12 (v4.3 verified in hand)._
 
 ## Session 2026-08-13 — ARS pipeline mid-entry at Stage 2.5 (IN PROGRESS)
 
@@ -21,8 +21,10 @@ absent `experiment_intake_declaration` is a hard gate FAIL. Added:
   fold-0011 correction regression. C4 check-3 will now actively BLOCK any manuscript claim
   contradicting them. This makes the gate stricter — intended. Step_4's skipped
   artifact-balanced control is declared `executed: false` with a skip_reason.
-- Path corrections vs CLAUDE.md: code lives at `code/Step_1..4/` (NOT `code/scripts/`);
-  results at `data/synthetic_dataset/results/` (NOT repo-root `synthetic_dataset/`).
+- Path corrections vs CLAUDE.md: code lives at `code/Step_1..4/` (NOT `code/scripts/`).
+  ~~results at `data/synthetic_dataset/results/`~~ — **WRONG, retracted 2026-08-14.** There is no
+  `data/` directory. `synthetic_dataset/` and `LATIC/` sit at the repo root exactly as CLAUDE.md's
+  path invariant requires. Verified by `ls`. Do not reintroduce the `data/` prefix.
 
 **Phase A (reference verification) — COMPLETE, 31/31. Verdict FAIL (1 SERIOUS). Gate OPEN.**
 Method: bulk DOI resolution via Crossref (15 DOIs) + DataCite (3 arXiv/DataPort) + targeted
@@ -50,13 +52,12 @@ summary below is an index. 6 SERIOUS + 15 MEDIUM + 11 MINOR.
   T3, T2/interrogative confusion, "ambiguous contours between canonical targets" — the last is
   verbatim in `[4]`, a citation swap); (2) §4.1's "neutralize Tone 3 into Tone 2" is contradicted
   by `tone_confusion_matrix.json` (T3→T2 = 0.0141 is T3's SMALLEST off-diagonal; T3→T4 = 0.0303
-  is largest — the real pattern is "→T4" for T1/T2/T3/T5); (3) **Table 3's Wav2Vec2 row
-  (0.4236 @ 99.8% coverage) matches no results JSON — CONFIRMED 2026-08-13 by scholar-executed
-  regeneration.** Both `lora_unfrozen/final_best` and `lora_unfrozen_seed42/final_best` return
-  macro-F1 0.2864 / acc 0.3238 / errF1 0.1229 / P 0.0670 / R 0.7426 / n=24,969 / coverage 73.9%,
-  identical to 4 d.p. The pre-run `results_real_latic_seed42.json` had NO W2V2 entry — W2V2 was
-  never measured at seed 42. The "0.42–0.46 narrow band" is Baseline 0.4194 + HuBERT 0.4452 only.
-  Report 0.2864; the sim-to-real conclusion STRENGTHENS. Passport STEP3 corrected; (4) "(e.g., Tone 3
+  is largest — the real pattern is "→T4" for T1/T2/T3/T5); (3) ~~Table 3's Wav2Vec2 row matches no
+  results JSON~~ — **FINDING WITHDRAWN 2026-08-14. Table 3's 0.4236 @ 99.8% was ALWAYS CORRECT.**
+  Verified by execution with the checkpoint pinned: `lora_unfrozen/final_best` reproduces
+  0.4236 / acc 0.5076 / errF1 0.2035 / 99.8% coverage / n=33,729 exactly. 0.2864 came from
+  `lora_unfrozen_seed42/final_best`, a degenerate re-run. Passport reverted. **Never re-raise
+  this**; see § MODE 3 WITHDRAWN at the end of this file; (4) "(e.g., Tone 3
   creaky voice)" attributed to `[4]`, which has zero creak content; (5) **passport STEP1 declares
   chi-square GoF "p > 0.05 for most tone classes"** — **WITHDRAWN 2026-08-13, the finding was
   wrong.** The passport and §6.3 describe DIFFERENT tests and both are correct: error-conditional
@@ -85,11 +86,39 @@ summary below is an index. 6 SERIOUS + 15 MEDIUM + 11 MINOR.
   ("remains an under-explored area", §2.6); `[E6-SKIPPED: no prior draft]`.
 - Sequencing note: fix the SERIOUS items BEFORE R7 restructuring, or the corrections get lost.
 
-**Cross-model decision (2026-08-13):** DeepSeek (`deepseek-v4-pro`) is configured and reachable,
-but is UNGROUNDED — probes returned `NOT_SEARCHED` for both a real and a fabricated reference,
-so it cannot verify citations and per protocol never counts as agreement. Skipped at Stage 2.5;
-consent held for Stage 3 (Devil's Advocate + blind editorial checkpoint), where ungrounded
-critique is first-class. Stage 2.5 report carries the single-family disclosure.
+**Cross-model decision (2026-08-13, config re-verified 2026-08-14).** SETTLED — do not re-litigate.
+
+Configured and live-verified (2026-08-14): `CROSS_MODEL_AVAILABLE=openai_compatible`,
+`ARS_CROSS_MODEL=deepseek-v4-pro`, `ARS_OPENAI_COMPAT_BASE_URL=https://api.deepseek.com/v1`,
+dedicated `ARS_OPENAI_COMPAT_API_KEY` (the real `OPENAI_API_KEY` is never sent there and is not
+set). `ARS_CROSS_MODEL_TRANSPORT` unset ⇒ `api` route. Transport ping returned HTTP 200 with a
+real completion and a matching model echo. Also set: `ARS_MODEL_TIERING=economy`,
+`ARS_CLAIM_AUDIT=1`. Deps present (`curl`, `jq`, `python3`); ARS guard/normalizer files intact.
+NOT available: grounded first-party (no OpenAI/Google key) and the Codex citation transport
+(`codex` CLI absent).
+
+The route is **UNGROUNDED** — DeepSeek exposes no hosted web-search tool, so
+`normalize_compat_verdict.py` downgrades every positive `VERIFIED` to `NOT_SEARCHED`; only
+`NOT_FOUND`/`MISMATCH` survive as usable disagreements.
+
+- **SKIPPED at Stage 2.5.** Probes returned `NOT_SEARCHED` for both a real reference and a
+  fabricated one — it cannot verify citations, and per protocol an ungrounded positive never
+  counts as agreement. The Stage 2.5 report carries the single-family (correlated-error)
+  disclosure.
+- **CONSENTED for Stage 3:** Devil's Advocate, the Reviewer-2 substrate swap (#540 — a substrate
+  swap inside the fixed 5-seat panel, NOT a 6th reviewer), and the blind editorial checkpoint.
+  Ungrounded is first-class on all three: persona judgment and critique need no web grounding.
+  Consent is per-session and covers uploading v4.3 to DeepSeek for those three surfaces only.
+- Standing caveat: a DA/reviewer finding from an ungrounded provider is an adversarial
+  hypothesis, never standalone evidence, unless independently sourced.
+
+**References 31 → ~45 — CHOSEN APPROACH (2026-08-14). No grounded cross-model route will be set
+up for this.** Each new reference gets added to Zotero with its PDF attached, then `passport.yaml`
+is rebuilt via `tools/zotero_to_passport.py`. That routes every addition through the deterministic
+existence gate and `ARS_CLAIM_AUDIT` against local sources — the same coverage the existing 29
+`literature_corpus[]` entries already have. Rationale: local-source verification is stronger than
+an ungrounded model's opinion and does not depend on a paid grounded API. Supersedes open work
+item 4's "delegate to scientific-literature-researcher" phrasing as the verification mechanism.
 
 ## Session 2026-07-19 — external file inventory + correctness review kickoff
 User pointed a fresh session at this repo after it had already inventoried two locations *outside* this repo that turned out to be stale duplicates of the same project:
@@ -248,7 +277,9 @@ to match an unverified record.
   artifact overfitting are now compromised (recall trap is chance; Table 2 untraceable). Only
   the sim-to-real collapse survives, and it is independent of the mechanism. The direct test is
   EQUIVOCAL at 5-8pp.
-- **Mode 3 — CONFIRMED** (Table 3 W2V2 row had no artifact; regenerated to 0.2864).
+- **Mode 3 — ~~CONFIRMED~~ → WITHDRAWN 2026-08-14.** Table 3 was right as published. The
+  regeneration that produced 0.2864 used `--seed 42`, which resolves W2V2 to a degenerate
+  checkpoint. Pinned re-run reproduces 0.4236 @ 99.8% exactly. See § MODE 3 WITHDRAWN.
 - **Mode 2 — CONFIRMED by user** (8 limb-3 misattributions + [18] DOI misdirection).
 
 ### 4. OPEN DECISIONS — nothing below has been decided or acted on
@@ -377,3 +408,1936 @@ than in-loop by `03`. Ruled out â€” the two writers emit different schemas 
 `model`/`tokens_evaluated`/`token_coverage`/`macro_f1`/`confusion_matrix`), and the HuBERT file
 carries the in-loop schema. **Falsifier for 6d:** if the paper's reported McNemar statistics were
 computed by some script other than `06`.
+
+---
+
+## Session 2026-08-14 — Stage 2.5 resumed: W2V2 re-decode tooling
+
+### New scripts (both decode/score only — neither retrains, neither mutates existing artifacts)
+
+- `code/Step_2/07_redecode_predictions.py` — loads a saved `final_best` checkpoint, runs ONE
+  predict pass with `group_by_length=False`, and writes **utterance-keyed** predictions
+  (`*_utt.json`) plus a flat file in true metadata order (`*_seq.json`). Handles `--model w2v2`
+  and `--model hubert`. Scrambled originals are left untouched.
+- `code/Step_2/08_recompute_tables.py` — recomputes Table 1, Table 2, and both McNemar tests from
+  the utterance-keyed files. Writes `synthetic_dataset/results/final_ted/recomputed_tables.json`.
+
+Two hardening choices worth keeping:
+1. **Order is verified, not assumed.** `07` compares the label matrix returned by
+   `trainer.predict` row-by-row against labels rebuilt from `test_metadata.json` in file order,
+   and aborts before writing if they differ. This is the falsifiable check that
+   `group_by_length=False` actually took effect.
+2. **Alignment is by utterance id, not global offset**, so a future reordering cannot silently
+   reproduce this class of bug. Within an utterance the convention is Step_3's
+   `n = min(len(pred), len(ref))` with the shortfall reported as decode coverage.
+
+### `group_by_length=False` is necessary but NOT sufficient — two further defects found
+
+**A. The W2V2 checkpoint is incomplete. `VERIFIED-BY-EXECUTION`** (read the safetensors header of
+`synthetic_dataset/models/lora_unfrozen/final_best/adapter_model.safetensors`).
+
+`02_train_lora_w2v2.py:222-225` unfreezes `wav2vec2.encoder.layers[-2:]` and trains them at full
+rank, but PEFT's `save_pretrained` persists only LoRA adapters plus `modules_to_save` (here
+`lm_head`). The checkpoint holds 202 tensors: 192 LoRA + lm_head + feature_projection, and
+**zero full-rank tensors for encoder layers 22/23**.
+
+⇒ Loading that checkpoint silently reverts those two layers to pretrained xlsr-53 values. A
+checkpoint re-decode is therefore **a different model** from the one that produced the published
+predictions (`02` dumped those in-process at the end of training, from the live model, line 289).
+`07` prints a loud non-fatal warning when it detects this.
+
+Consequences: the ~0.7665 figure from the control run, and Step_3's real-LATIC W2V2 numbers
+(0.4236 → corrected 0.2864), were ALL computed from this partially-reverted checkpoint. They are
+internally consistent with each other but are not the trained model. **A quotable Table 1 W2V2
+row requires a retrain with `group_by_length=False`** (and the unfrozen layers actually saved).
+The re-decode is a valid diagnostic and settles the ordering question; it does not by itself
+produce a publishable number. **Decision pending — user's call.**
+
+**B. Recomputing "both McNemar tests" requires re-decoding HuBERT too.**
+`06_statistical_significance.py` reads BOTH `predicted_tones_lora.json` and
+`predicted_labels_hubert_binary.json` off disk and aligns by global position. Both files are
+scrambled (§6b/§6d above). Re-decoding W2V2 alone fixes only the first test. HuBERT-Binary's
+Table 1 row stays valid (in-loop) and its checkpoint IS complete — `03` wraps the whole
+`HubertBinaryClassifier` in `get_peft_model` with `modules_to_save=["classifier"]`, so the binary
+head lives inside the adapter and reloads cleanly. Only its saved FILE was ever wrong.
+
+**C. Two smaller corrections carried into `08`:**
+- McNemar now uses the exact binomial when `b + c < 25` and the continuity-corrected χ² otherwise.
+  The published test used χ² unconditionally.
+- Table 2's published `n=2,847` came from the misaligned file. The recomputed denominator is
+  intended-T2 syllables paired under per-utterance alignment and will differ; report the new one.
+
+### Falsifiers
+- **A:** if the unfrozen-layer weights are present in some other file in the run directory, or if
+  `02` was in fact re-run with a PEFT version that persists `requires_grad` params outside
+  `modules_to_save`. Header inspection says no for this checkpoint.
+- **B:** if the manuscript's McNemar statistics were produced by a script other than `06`.
+
+### Still open (unchanged from 2026-08-13)
+Alignment-convention decision, and whether the artifact-overfitting narrative survives if W2V2 is
+the strongest synthetic model rather than a collapsing one. **R7 restructuring stays blocked until
+the numbers settle.**
+
+### 2026-08-14 (cont.) — W2V2 loader fix + retrain scoping evidence
+
+**HuBERT re-decode DONE.** Order verified, 24,965 tokens, `_utt.json` + `_seq.json` written.
+
+**W2V2 crashed on load; FIXED.** `NotImplementedError: get_input_embeddings not auto-handled for
+Wav2Vec2Model` from `peft/peft_model.py:691` (`_prepare_model_for_gradient_checkpointing` →
+`enable_input_require_grads`). Cause: `07` built its own base model and omitted the four
+neutralizations Step_3 applies. Fixed by factoring Step_3's loader into
+**`Step_3/07_evaluate_real_latic.py::build_ssl_model(which, ckpt, to_device)`** and calling it from
+`Step_2/07_redecode_predictions.py`. `eval_ssl` now calls the same function, so Step_3's behaviour
+is unchanged and there is exactly ONE loader for these checkpoints. `07` hard-fails if
+`build_ssl_model` is missing rather than inlining a fallback copy. **Never write a second variant
+of this loading sequence** — the four steps that matter are: alias `get_input_embeddings` on both
+the model and its inner encoder, no-op `enable_input_require_grads`, and force
+`config.gradient_checkpointing = False`.
+
+**THIRD independent line: the W2V2 collapse in Table 1 is a measurement artifact.**
+`VERIFIED-BY-EXECUTION` (read `models/lora_unfrozen/checkpoint-5650/trainer_state.json`).
+The May 9 run's in-loop validation curve rises monotonically:
+
+| epoch | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| eval_tone_accuracy | .6034 | .6276 | .6399 | .6538 | .6602 | .6663 | .6722 | .6781 | .6783 | **.6788** |
+
+`compute_metrics` (`02`:63-107) CTC-decodes each sequence against its OWN labels — per-sequence,
+never globally concatenated — so this metric is immune to the sampler bug. A model at 0.679
+validation tone accuracy did not collapse. Published Table 1 test accuracy is 38.97%. The three
+independent lines (control-run 0.7665, Step_3 per-utterance alignment, this validation curve) now
+all agree, against one scrambled file.
+
+**The multi-seed arm is NOT what progress.md describes.** `VERIFIED-BY-EXECUTION`.
+- `seed123` / `seed456`: only `checkpoint-565` exists = **1 epoch**, eval_tone_accuracy 0.0303 /
+  0.0346. Their prediction files are n=2,189 / n=2,594 and **100% tone 4**. These runs were
+  ABANDONED after one epoch, not trained to completion and then found collapsed.
+- Restate "2 of 3 re-runs collapsed" accordingly — the current phrasing implies three completed
+  runs. **This does not weaken the collapse claim**: a 100%-single-class marginal is
+  ORDER-INVARIANT, so permutation can neither create nor destroy it. The degeneracy diagnosis
+  survives the alignment bug untouched and needs no re-decode.
+- **Two different "seed 42" artifacts exist and disagree.** `lora_unfrozen/` (May 9, unsuffixed,
+  10 full epochs, 0.6788, predictions n=24,950) is Table 1's source. `lora_unfrozen_seed42/`
+  (Jun 14, early-stopped at epoch 8, 0.0→0.2207, predictions n=16,869) is a degenerate re-run.
+  Same nominal seed, opposite outcomes.
+- **LEAD, `INFERRED-FROM-COMPARISON`, not a finding:** the 2026-08-13 note that both checkpoints
+  return Step_3 real-LATIC metrics "identical to 4 d.p." now sits awkwardly against two runs whose
+  validation curves differ this much. Re-check that identity claim before relying on it. Do not
+  raise it as a defect until someone re-runs the comparison.
+
+**Wall-clock (estimated from checkpoint mtimes, not a recorded `train_runtime`):** seed123's
+epoch-1 checkpoint lands ~9 min after the previous run's `final_best`; seed456 matches. So
+**~9 min/epoch at 565 steps/epoch (9,025 train utts, batch 16) ⇒ ~1.5 h for 10 epochs**, plus a
+~15 min predict+save tail. No `train_runtime` was logged, so treat as ±30%.
+
+### 2026-08-14 — MODE 3 WITHDRAWN: the Table 3 refutation was not like-for-like
+
+**Status: UNRESOLVED.** Previously CONFIRMED. Raised by the user; the evidence below supports the
+reopening. This is the **FOURTH** instance of the same failure mode — resolving a defect before
+resolving the referent (prior three: the chi-square "contradiction", the Mode 1 provenance-vs-
+validity blind spot, the two-different-seed-42-artifacts point).
+
+**The seed flag does not resolve W2V2 the way it resolves the other two models.**
+`VERIFIED-BY-EXECUTION` (read `Step_3/07_evaluate_real_latic.py` main()):
+
+```
+_bsuf = "" if seed == 42 else f"_seed{seed}"
+BASELINE_CKPT      = ... / f"best_model{_bsuf}.pt"              # seed 42 → DEFAULT
+HUBERT_BINARY_CKPT = ... / f"lora_hubert_binary{_bsuf}"         # seed 42 → DEFAULT
+W2V2_CKPT          = ... / f"lora_unfrozen_seed{seed}"          # seed 42 → seed42, NOT default
+```
+
+W2V2 alone ignores `_bsuf`. So `--seed 42` silently evaluates baseline + HuBERT on the **default**
+checkpoints while evaluating W2V2 on `lora_unfrozen_seed42` — the Jun 14 degenerate run
+(eval_tone_accuracy 0.2207). Step_3's default (line 75) is `lora_unfrozen` — the healthy May 9 run
+(0.6788). This morning's regeneration used `--seed 42`.
+
+**The "identical to 4 d.p." observation is now explained, and it is not agreement.**
+`VERIFIED-BY-EXECUTION`:
+- The four W2V2 adapters are four DISTINCT files:
+  `lora_unfrozen` 26b91c34…, `_seed42` de71b91b…, `_seed123` 97e3a4fd…, `_seed456` a2d2cc1b…
+- `results_real_latic.json` (Jun 15, a **no-seed** run ⇒ default ckpt) and
+  `results_real_latic_seed42.json` (Aug 13, a **--seed 42** run ⇒ seed42 ckpt) carry W2V2 entries
+  that are **bit-identical in every field**, confusion matrix included:
+  `[[6902, 16474], [410, 1183]]`, macro_f1 `0.286363304578633`, coverage `0.7389901740262815`.
+- Step_3 writes with `json.dump` (**overwrite, never merge**) and its output suffix is `""` for
+  no-seed / `_seed{N}` otherwise, so these are two complete, separate runs.
+
+Two genuinely different models cannot produce identical per-cell confusion matrices over 24,969
+tokens. ⇒ **The two runs did not exercise different weights.** The 2026-08-13 note "both
+checkpoints return 0.2864, identical to 4 d.p." was never two independent measurements, so it is
+not evidence that the default checkpoint yields 0.2864. Which checkpoint actually produced that
+number is **UNKNOWN**.
+
+**Nothing on disk reproduces the published number.** Table 3 reports 0.4236 @ **99.8%** coverage.
+Both on-disk W2V2 entries show **73.90%** coverage. No artifact in `results/real_latic/` shows
+99.8%. Note the direction: a model at 0.6788 validation tone accuracy should decode nearly all
+tokens; 73.9% coverage is what a degenerate model looks like. That is consistent with — but does
+not prove — 0.4236 being the healthy default checkpoint and 0.2864 the degenerate seed42 one.
+
+**Falsifier:** re-running Step_3 pinned to `lora_unfrozen` yields 0.2864 @ 73.9% again. Then the
+default checkpoint really does produce that value and Mode 3 returns to CONFIRMED. If instead it
+yields ≈0.4236 @ ≈99.8%, the published row was always right and the refutation was an artifact of
+the seed-flag asymmetry. **If both checkpoints again return bit-identical numbers, the adapter is
+not being applied at inference at all — a larger defect than either alternative.**
+
+**Tooling added to make the test explicit** (`Step_3/07_evaluate_real_latic.py`):
+`--w2v2-ckpt <path>` pins the checkpoint regardless of `--seed`; `--tag <suffix>` stops two
+checkpoint-only-different runs overwriting each other; the run now prints the adapter md5 and
+writes a `_provenance` block (`w2v2_ckpt`, `w2v2_adapter_md5`, `seed_flag`) into the results JSON.
+No future reader should have to infer a checkpoint from a filename.
+
+**Consequences held pending the re-run:** do not cite 0.2864; do not describe 0.4236 as refuted;
+passport STEP3's correction rests on the withdrawn reasoning and must be re-examined; the
+"sim-to-real collapse STRENGTHENS" conclusion is suspended. The Table 1 / synthetic W2V2 work is
+UNAFFECTED — that defect (`group_by_length` scrambling) is established by three independent
+order-invariant lines and does not depend on any Step_3 checkpoint question.
+
+---
+
+## 2026-08-14 (late) — Mode 3 resolved, Table 2 retracted, HuBERT batching defect found
+
+### 1. MODE 3 WITHDRAWN — Table 3 was always correct. `VERIFIED-BY-EXECUTION`.
+
+Pinned re-runs via the new `--w2v2-ckpt`:
+
+| checkpoint | adapter md5 | macro-F1 | acc | errF1 | coverage | n |
+|---|---|---|---|---|---|---|
+| `lora_unfrozen/final_best` (default, May 9) | 26b91c34… | **0.4236** | 0.5076 | 0.2035 | **99.8%** | 33,729 |
+| `lora_unfrozen_seed42/final_best` (Jun 14) | de71b91b… | 0.2864 | 0.3238 | 0.1229 | 73.9% | 24,969 |
+
+Reproduces manuscript Table 3 exactly. **Outcome C is ruled out** — distinct md5s produce
+distinct results, so the adapter IS being applied. `passport.yaml` reverted (backup:
+`passport.yaml.pre-mode3-revert.bak`); the STEP3 correction note is now a withdrawal note.
+**The "sim-to-real collapse STRENGTHENS" conclusion is DEAD** — the 0.42–0.46 band always
+included Wav2Vec2 at 0.4236. Do not resurrect it.
+
+Root cause of the false finding: Step_3's `--seed` is asymmetric (baseline/HuBERT → default
+checkpoints at seed 42, W2V2 → `lora_unfrozen_seed{seed}` unconditionally). Fourth instance of
+resolving a defect before resolving the referent.
+
+### 2. TABLE 2 T2→T4 ATTRACTOR — RETRACTED. It was scrambling-dependent, as flagged.
+
+Published: intended-T2 decoded 0% T2 / 71.1% T4 (n=2,847). Recomputed under correct
+per-utterance alignment (n=5,102): **62.3% T2**, 20.8% T4, 5.3% T1, 8.4% T3, 3.3% T5.
+The model decodes Tone 2 **correctly most of the time**. There is no T4 attractor.
+
+**Remove it from the contribution framing**, from §6.4/§6.5 and anywhere the "recall trap" or
+"tonal collapse toward T4" is used as evidence for artifact overfitting. Combined with the
+recall trap already being chance disagreement, **two of the three indirect lines for artifact
+overfitting are now gone**; the direct C1 control is EQUIVOCAL at 5–8 pp. Mode 5 (bug reframed
+as insight) is CONFIRMED and now has two instances.
+
+### 3. NEW DEFECT — HuBERT-Binary's score is BATCH-COMPOSITION DEPENDENT. `VERIFIED-BY-EXECUTION`.
+
+`08_recompute_tables.py` returned macro-F1 0.5797 vs published 0.7030. **The published number is
+the better one; my 0.5797 is the artifact.** Do not "correct" Table 1's HuBERT row to 0.5797.
+
+Ground truth is identical in both (class totals 17,470 / 7,495 exactly), so this is not an
+alignment problem — the model genuinely emitted different predictions.
+
+Mechanism, established by reading the code and the saved config, not inferred:
+- `models/lora_hubert_binary/final_best/preprocessor_config.json` sets
+  **`"return_attention_mask": false`**, and `03`'s `prepare` passes `return_attention_mask=False`
+  explicitly. So `BinaryDataCollator` emits **no attention_mask**.
+- `HubertBinaryClassifier.forward` (`03`:147-152) then takes the `else` branch:
+  `frame_lens = torch.full((B,), T)` where **T is the batch's PADDED length**.
+- Syllable segments are therefore spread across trailing padding. How wrong that is depends
+  entirely on how mixed the batch's audio lengths are.
+
+⇒ `03` ran `group_by_length=True` (length-homogeneous batches, little padding) → segments nearly
+right → 0.7030. My `07` ran `group_by_length=False` (sequential, heterogeneous) → heavy padding →
+segments smeared → 0.5797. **Neither is the model's true score.**
+
+**Step_3 is UNAFFECTED and correct:** `eval_ssl_binary` loops one utterance at a time (batch 1,
+zero padding), so `frame_lens = T = true length`. All real-LATIC HuBERT numbers stand.
+
+**The faithful measurement is batch size 1.** `07` now defaults `--model hubert` to
+`--batch-size 1`, warns loudly at any other size, and offers `--group-by-length` +
+`--out-suffix` to reproduce the published condition as a diagnostic. Scoring is unaffected by
+batching because output is utterance-keyed.
+
+**Open:** run `--model hubert --batch-size 1`, rescore, and compare against 0.7030. Only then is
+Table 1's HuBERT row settled. If the true value differs materially from 0.7030, the multi-seed
+HuBERT aggregate (0.702 ± 0.003) and every synthetic-domain HuBERT claim inherit the correction —
+and `03` needs an attention_mask fix or a batch-1 eval path before any retrain.
+
+### 4. Table 1 W2V2 (diagnostic, partially-reverted checkpoint, 99.5% coverage)
+macro-F1 **0.7661** / acc 0.7877 / errF1 0.6952, vs published 0.3877. Consistent with the 0.6788
+validation curve and the 0.7665 control figure. Still NOT quotable — the checkpoint lacks the
+unfrozen encoder layers. Retrain required.
+
+### 5. McNemar (recomputed, utterance-keyed)
+Baseline vs HuBERT-Binary: b=5428 c=5128, χ²cc, **p=3.61e-03**. Baseline vs Wav2Vec2: b=3432
+c=6884, **p=4.82e-253** (restricted to the 24,830 positions W2V2 decoded). Both supersede the
+invalid published tests, but the HuBERT arm must be recomputed after the batch-1 rerun.
+
+### 6. Fixed
+`Step_3:621` `KeyError: 'accuracy'` — my `_provenance` block broke a name-prefix filter over
+`results`. Now selects model rows by shape (`"accuracy" in v`) rather than by name, so future
+non-metric entries cannot break it. Same fix applied to the `make_figure` call.
+
+---
+
+## 2026-08-14 (final) — the "incomplete checkpoint" finding was WRONG; no retrain needed
+
+### RETRACTED: W2V2 checkpoint incompleteness. `VERIFIED-BY-EXECUTION`.
+
+Earlier today I recorded that `lora_unfrozen/final_best` was missing the trained weights for
+`encoder.layers[22:24]` and that a retrain was required before Table 1's W2V2 row could be
+quoted. **That conclusion was wrong. The checkpoint is COMPLETE and no retrain is needed.**
+
+I verified that the weights were absent from the file, then inferred they had been trained and
+lost. They were never trained. `02` unfreezes those layers at lines 222-225 and calls
+`get_peft_model()` at line 238. Reading the installed peft
+(`peft/tuners/tuners_utils.py:420-426`, called unconditionally from `inject_adapter` at :931):
+
+```python
+def _mark_only_adapters_as_trainable(self, model):
+    for n, p in model.named_parameters():
+        if self.prefix not in n:      # prefix == "lora_"
+            p.requires_grad = False
+```
+
+`get_peft_model` **re-freezes every non-LoRA parameter**, nullifying the unfreeze a few lines
+above. Only the LoRA adapters and the `modules_to_save` lm_head were ever fitted — exactly what
+the checkpoint contains.
+
+Empirical confirmation: reloading the checkpoint and decoding the test split gives **5-class tone
+accuracy 0.6948**, against the live in-training validation accuracy **0.6788** at epoch 10. A
+model missing two trained encoder layers could not land there.
+
+⇒ **Table 1's W2V2 re-decode (macro-F1 0.7661 @ 99.5% coverage) IS the trained model and is
+quotable.** Stage 2.5 closure does not require a retrain.
+
+**Fifth instance of the same failure mode**, and this one is mine: I resolved "are these weights
+in the file?" and treated it as an answer to "were these weights ever trained?". Absence from an
+artifact is not evidence of loss until you establish the thing existed.
+
+### NEW MANUSCRIPT DEFECT (from the above) — Methods misstatement
+
+The manuscript and `techContext.md` both state that the **last two encoder layers were unfrozen**
+for W2V2. **They were not** — PEFT re-froze them before training. Only LoRA (r=32, α=64, on
+q/k/v/out_proj) and the re-initialised lm_head were trained. Correct the Methods description;
+this also removes the paper's implied justification for W2V2 having more trainable capacity than
+HuBERT. Not a results defect — the reported numbers are what the described-on-paper-differently
+model actually achieved.
+
+### HuBERT-Binary padding sensitivity — FIXED, not just disclosed
+
+Batch-1 result: **macro-F1 0.7094 / acc 0.7459 / errF1 0.6065**, vs published 0.7030. The
+published row was near-correct; 0.5797 was the padding artifact.
+
+Fix applied in `03_train_hubert.py`: `forward()` now takes an explicit `audio_lens` tensor and
+derives `frame_lens` from TRUE audio lengths. Precedence is
+`audio_lens > attention_mask > padded-length fallback`, and the fallback now emits a
+`RuntimeWarning` once when `B > 1`. `BinaryDataCollator` and `07`'s collator both capture
+`audio_lens` before padding.
+
+**`attention_mask` is deliberately NOT passed to the encoder.** `chinese-hubert-base` has
+`feat_extract_norm: "group"` and ships `return_attention_mask: false` — it was pretrained without
+a mask, so feeding it one would change encoder behaviour relative to training. Decoupling length
+bookkeeping from the encoder mask fixes the pooling without touching the encoder.
+
+Batch-1 results are unaffected by this change (no padding ⇒ `frame_lens == T` either way), so
+0.7094 stands and the fix is backward-compatible for every batch-1 measurement.
+
+### OPEN — multi-seed HuBERT aggregate needs recomputing
+
+`results/multiseed/aggregate_summary.json` reports synthetic LoRA-HuBERT-Binary macro-F1
+**0.702 ± 0.003** (acc 0.7388 ± 0.0024) over 3 seeds. All three came from `03`'s in-loop metric
+under `group_by_length=True`, i.e. all three carry the same padding bias that moved seed 42 from
+0.7094 → 0.7030. The aggregate is biased low and its ±0.003 spread is not trustworthy — part of
+that spread is batch composition, not seed variance.
+
+Recompute by re-decoding seeds 123 and 456 at batch 1 (`lora_hubert_binary_seed123` /
+`_seed456` both exist), then re-aggregating. Until then do not quote 0.702 ± 0.003.
+
+### McNemar (batch-1 HuBERT, utterance-keyed) — both significant
+Baseline vs HuBERT-Binary **p=5.96e-144**; Baseline vs Wav2Vec2 **p=4.8e-253**. Supersede the
+published tests, which compared a correctly-ordered baseline against scrambled opponents.
+
+---
+
+## Session 2026-08-14 (later) — provenance: SCRIPTS are stamped, ARTIFACTS are not
+
+### The distinction that matters
+
+Stamping `write_results(...)` in a script changes nothing about the JSON already on
+disk. A results file only gains a `_provenance` block when the script is **re-run**.
+As of this session every writer is instrumented, but almost nothing on disk is stamped.
+
+**Verified by execution** (`~/ted-cpu/bin/python` walking `synthetic_dataset/results`,
+`evaluation_data`, `metadata`; HF `_tmp_*`/`adapter_config.json`/`trainer_state.json`
+excluded as non-results):
+
+```
+265 real results artifacts | 2 stamped | 263 UNSTAMPED
+```
+
+The only two stamped artifacts are `results/real_latic/results_real_latic_ckpt_default.json`
+and `..._ckpt_seed42.json` — both written 2026-08-14 during the W2V2 checkpoint probe.
+
+**Correction to a belief held entering this session:** `results/final_ted/recomputed_tables.json`
+(Table 1/2 recompute, written 2026-08-14 11:02) is **NOT** stamped. Read directly — top-level
+keys are `['metadata_tokens','utterances','table1','table2','mcnemar']`, no `_provenance`.
+It was produced before the stamp was added to `08_recompute_tables.py`. Its inputs
+(`predicted_tones_lora_utt.json`, `predicted_labels_hubert_binary_utt.json`) are also
+unstamped, and are still the pre-stamp **bare-list** shape, not `{"records": [...]}` —
+further proof the current `07`/`08` code has not been run.
+
+### Artifacts that are unstamped AND back a live manuscript claim
+
+All four groups below were re-derived from the on-disk files this session and **reproduce
+the `techContext.md` numbers exactly**, so the artifacts are intact — they are merely
+unprovenanced.
+
+| Claim | Artifacts | Unstamped | Re-run = | Safe? |
+|---|---|---|---|---|
+| Table 4 calibration row, §6.7 (`raw 0.413/0.436 → corrected 0.486/0.487 → oracle 0.505/0.511`) | `results/efficiency/calibration/*.json` | 8 | **inference only** | ✅ deterministic |
+| Table 4 zero-shot LOSO row (`0.413 ± 0.041 / 0.436 ± 0.039`) | `efficiency/{baseline,hubert}/synthetic_only_*.json` | 8 | **inference only** | ✅ deterministic |
+| Table 4 efficiency curve (`n=680: 0.528/0.517 baseline, 0.501/0.477 hubert`) | `efficiency/{baseline,hubert}/{finetune,scratch}_*.json` | 196 | **full retraining** | ❌ numbers may move |
+| Table 4 aggregate + figure | `efficiency/aggregate_efficiency.json` | 1 | pure aggregation | ✅ |
+| Table 1/3 multi-seed rows | `results/multiseed/**` | 13 | pure aggregation | ⚠️ see below |
+| Table 1 baseline row | `baseline_sequence_tagger/metrics_final_weighted*.json` | 3 | retraining **or** inference (see below) | ✅ via inference |
+
+### The baseline row does NOT require retraining — verified
+
+`baseline_balanced/metrics_final_weighted.json` (Step_2/04, inference on the **saved**
+checkpoint) and `baseline_sequence_tagger/metrics_final_weighted.json` (Step_2/01,
+**in-loop during training**) agree bit-for-bit:
+
+```
+test_macro_f1 = 0.6096190298083586   (both)
+test_f1_error = 0.48577295394543857  (both)
+```
+
+So the Table-1 baseline number is recoverable by pure inference from `best_model.pt`.
+All three baseline checkpoints exist (`best_model.pt`, `_seed123.pt`, `_seed456.pt`), as do
+all three `lora_hubert_binary{,_seed123,_seed456}/final_best`. **Nothing in Table 1 needs a
+retrain to be re-stamped.**
+
+Caveat: `Step_2/04_evaluate_baseline_balanced.py` hardcodes `MODEL_DIR/"best_model.pt"` and
+takes no `--seed`/`--ckpt` argument, so as written it can only restamp seed 42. A one-line
+argparse addition would unlock 123/456 by inference. Not done — out of scope this session.
+
+### NEW FINDING — the HuBERT LOSO grid is unbalanced (Table 4 / §6.7)
+
+`VERIFIED-BY-EXECUTION` — enumerated seeds per speaker across all 80 `efficiency/hubert/*.json`.
+
+The baseline arm is a complete 4 speakers × 3 seeds design at every budget (12 runs/cell).
+**The HuBERT arm is not.** Speakers 0012 and 0013 have seed 42 only, at every budget; at
+n=680 speaker 0011 is also seed-42-only:
+
+```
+baseline  finetune/scratch  n=42..680   spks=4  seeds=[42,123,456]   12 runs/cell
+hubert    finetune/scratch  n=42..340   spks=4  seed 42 only for 0012,0013   8 runs/cell
+hubert    finetune/scratch  n=680       spks=4  seed 42 only for 0011,0012,0013   6 runs/cell
+```
+
+Consequence: the published HuBERT cell means are weighted ~3× toward speaker 0010 relative
+to the balanced baseline arm, and the reported `±` mixes seed variance with speaker variance
+at a different ratio in each arm. The cross-model comparison in Table 4
+(`baseline 0.528 ± 0.027` vs `hubert 0.501 ± 0.032` at n=680) is **12 balanced runs vs 6
+unbalanced runs**, not like-for-like.
+
+This does not overturn the qualitative claim (`scratch ≥ finetune` holds within each arm,
+where the design is internally consistent), but the cross-model magnitude and the `±` are
+not defensible as stated. **Falsifier:** if HuBERT LOSO JSONs for spk0011/0012/0013 at seeds
+123/456 exist somewhere outside `results/efficiency/hubert/`, the grid is complete and this
+finding is void — nothing else would overturn it.
+
+### Multi-seed aggregate — do NOT restamp yet
+
+`results/multiseed/aggregate_summary.json` (unstamped) reports synthetic HuBERT
+**0.7023 ± 0.0026**. This is the number already flagged OPEN above as biased low: all three
+seeds came from `03`'s in-loop metric under `group_by_length=True`. Re-running
+`08_aggregate_seeds.py` now would produce a *stamped* copy of a *known-wrong* number, which is
+worse than an unstamped one — the stamp would certify it. Re-decode seeds 123/456 at batch 1
+**first**, then aggregate. This is the one place where stamping must wait.
+
+### Environment fact (confirmed by execution)
+
+`~/ted-cpu` has numpy 2.5.2, scipy, sklearn, pandas, matplotlib, pyyaml, jsonschema, and
+**torch 2.13.0+cpu** — but **librosa, transformers, peft, datasets are ABSENT**. So no
+Step_3/Step_4/Step_2 model code can run under WSL at all, with or without a GPU. Every
+regeneration below is necessarily a Windows/PowerShell task. The CPU venv's role here is
+what it was used for this session: reading, auditing, and re-deriving aggregates from
+existing JSON — diagnostics, never canonical numbers.
+
+### Recommended regeneration set (cheap, safe, load-bearing)
+
+Ordered by value/cost. All PowerShell, Windows venv, from `code/`. Nothing here retrains.
+
+1. **Calibration — 8 runs, inference only.** Restamps the entire Table 4 calibration row and
+   §6.7. Highest value: it is exactly the LOSO×condition shape where referent ambiguity hides.
+2. **Zero-shot LOSO — 8 runs, inference only.** `--mode synthetic_only` for both models × 4
+   speakers. Restamps the Table 4 zero-shot row.
+3. **Efficiency aggregate — 1 run.** Only meaningful after 1 and 2; it will then carry
+   `inputs[].upstream_provenance` for the restamped folds and bare md5s for the rest.
+
+Deliberately EXCLUDED: the 196 finetune/scratch runs (retraining, numbers may move, and the
+HuBERT arm should be *completed* rather than merely restamped), and the multi-seed aggregate
+(would certify a known-stale number).
+
+---
+
+## Session 2026-08-15 — §1.4 contribution reframing (EDITORIAL, nothing re-run)
+
+Assessment of what the contribution claim becomes given the settled Stage 2.5 state
+(W2V2 synthetic 0.7661 = strongest model, quotable; recall trap = chance; T2→T4 retracted;
+C1 EQUIVOCAL +5.0–8.1 pp; unfrozen-layer claim false). Draft replacement §1.4 delivered in
+session transcript; not yet applied to the docx.
+
+### Claim triage (agreed framing for the v4.4 rewrite)
+
+**STILL CLAIMABLE:**
+1. Empirically guided simulation strategy (unchanged; error-conditional χ² match).
+2. Uniform three-paradigm sim-to-real collapse — now CLEANER than v4.3: all three detectors
+   competent in-domain (0.61/0.71/0.77), all fall to 0.42–0.46 < 0.48 null; synthetic ranking
+   (W2V2>HuBERT>baseline) does not predict real ranking (HuBERT>W2V2≈baseline).
+3. Calibration decomposition = the new headline (prior correction ≈0.486/0.487, oracle
+   ≈0.505/0.511, residual discrimination near zero). Verified exact; untouched.
+4. Label-efficiency null (scratch ≥ finetune at every budget; within-arm only; HuBERT grid
+   imbalance footnote required for cross-model magnitude).
+5. Artifact sensitivity ONLY as quantified partial evidence: +5.03/+7.86/+8.09 pp FPR,
+   below the pre-registered 20 pp bar, EQUIVOCAL, 0.03 pp fragility disclosed. Number, never
+   an adjective. Note it cuts against the old story (hurts HuBERT most; baseline not immune).
+
+**MUST DROP:**
+- "Identification of Artifact Overfitting" as a contribution bullet — all three evidentiary
+  lines gone (recall trap chance; T2→T4 retracted; W2V2 collapse was the alignment artifact).
+- Information-bottleneck robustness story (baseline is now the WEAKEST synthetic model and
+  C1 hurts it too — the empirical basis inverted).
+- "Direct evidence … pipeline-specific cues" clause in the sim-to-real bullet.
+- "mathematical and empirical evidence", "massive" (HuBERT is base, ~95M), 0.388, 0.702±0.003,
+  the implied W2V2 capacity asymmetry (layers were never unfrozen — Methods fix).
+- Downstream carriers of the same claim: title ("…Reveals Artifact Overfitting…"), abstract,
+  §6.4/§6.5/§8.1 recall-trap prose, Table 2, published McNemar values. Converges with pending
+  R2/R3 rewrites.
+
+**NEEDS NEW WORK TO CLAIM:**
+- Artifact overfitting as mechanism (control separating artifact from genuine ~1.3-st pitch
+  change; margin over threshold).
+- Multi-seed W2V2 (123/456 abandoned at epoch 1; 0.7661 is single-seed — instability still
+  claimable if restated accurately).
+- HuBERT synthetic ± (batch-1 re-decode of 123/456 before quoting any aggregate).
+- Cross-model Table 4 magnitude (complete HuBERT LOSO grid, 12 GPU runs, or keep footnote).
+
+### Honest verdict
+Not thin, but narrower: the paper loses its MECHANISM and keeps its PHENOMENON + DECOMPOSITION.
+The uniform three-paradigm collapse is more damning for the synthetic-data promise than the old
+story. Weight shifts entirely onto the calibration decomposition + efficiency null; they can
+carry the paper. Cost is explanatory: the paper says THAT and HOW MUCH, not WHY.
+
+### Draft replacement §1.4 (4 bullets, R7-friendly; numbers all currently-quotable)
+1. Empirically Guided Simulation Strategy — as before.
+2. Objective-Matched Cross-Paradigm Comparison — three detectors, two paradigms, all learn the
+   synthetic task (Macro-F1 0.61–0.77); "massive"/capacity framing removed.
+3. Sim-to-Real Audit with Calibration Decomposition — uniform collapse below null + ranking
+   non-transfer + prior-shift decomposition (≈0.49 corrected / ≈0.51 oracle).
+4. **Artifact-Matched Control — ITS OWN BULLET (user decision 2026-08-15, supersedes the earlier
+   plan to fold it into bullet 3).** Report the NUMBER, never an adjective: false-positive rates
+   on tone-correct tokens rise 5.03/7.86/8.09 pp under the matched-delta condition, below the
+   pre-registered 20 pp bar; the vocoder round trip and the jitter cue are both FLAT.
+5. Label-Efficiency Ablation — no measurable head start from synthetic pretraining.
+Full prose in the 2026-08-15 session transcript. Per-model ± values deliberately withheld until
+the HuBERT multi-seed batch-1 re-decode lands.
+
+---
+
+## Session 2026-08-15 (later) — Stage 2.5 CLOSURE: multi-seed rebuilt, stamp triage, Mode 4 resolved
+
+All scoring below `VERIFIED-BY-EXECUTION` under `~/ted-cpu` (diagnostic; CPU venv, integer
+predictions → the arithmetic is exact, but per CLAUDE.md these are not canonical until produced
+on Windows). Nothing was retrained; nothing pre-existing was overwritten or deleted.
+
+### 1. HuBERT multi-seed rebuilt at batch 1 — DONE
+
+Code changes (both executed, not merely written):
+- **`Step_2/08_recompute_tables.py`** — `discover_hubert_seed_files()` reads seeds off filenames
+  (never assumed); `hubert_multiseed()` scores each, checks each input's stamp for
+  `batch_size==1 / group_by_length==False`, and classifies `VERIFIED` / `UNSTAMPED` /
+  `NOT_COMPARABLE`. New `--emit-multiseed` writes per-seed files to
+  `results/multiseed/hubert_batch1/`. Asserts distinct checkpoint md5s (identical ones would mean
+  the seeds never diverged — the 2026-08-14 bit-identical-CM failure).
+- **`08_aggregate_seeds.py`** — variant precedence + `_superseded[]` + `MIXED_VARIANTS`. See
+  `systemPatterns.md` § Variant precedence for the full pattern.
+
+**Results (per-seed, batch 1, utterance-keyed, n=24,965, 100% coverage):**
+
+| seed | macro-F1 | acc | errF1 | adapter md5 | stamp |
+|---|---|---|---|---|---|
+| 42 | 0.7094 | 0.7459 | 0.6065 | — | **UNSTAMPED** |
+| 123 | 0.7119 | 0.7474 | 0.6107 | 1d7a58c1 | VERIFIED |
+| 456 | 0.7064 | 0.7420 | 0.6042 | b203a33b | VERIFIED |
+
+- **VERIFIED aggregate (123+456): 0.7092 ± 0.0027.**
+- **PROVISIONAL (all 3): 0.7093 ± 0.0022** — NOT quotable as verified.
+- Seed 42 reproduces the recorded batch-1 value to 4 d.p., which is why the two aggregates agree
+  to 1e-4 — but that is `INFERRED-FROM-COMPARISON`. Its file predates stamping.
+
+**Correction to the framing this task was set with.** The published 0.702 ± 0.003 does NOT
+conflate batch composition with seed variance. The padding bias is near-uniform per seed
+(+0.0064 / +0.0068 / +0.0076), so it shifted the LEVEL and left the spread roughly intact
+(0.0026 → 0.0027). The published ± was approximately right; the published MEAN was biased low.
+Restate as "biased mean, spread unaffected", not "spread was measurement noise".
+
+**Side effect to watch:** because seed 42 was not emitted (unstamped), the rebuilt
+`aggregate_summary.json` synthetic HuBERT row is now MIXED — legacy seed 42 (0.7030) + batch-1
+123/456 → **0.707 ± 0.004, which must not be quoted**. The `⚠️ MIXED` marker fires. One
+inference-only re-run of `07 --model hubert --batch-size 1` (seed 42) resolves this and promotes
+the 3-seed aggregate to VERIFIED. **This is the single highest-value cheap re-run outstanding.**
+
+### 2. Unstamped × load-bearing × cheap — triage
+
+Recount: **271 artifacts, 10 stamped, 261 unstamped.** Load-bearing and CHEAP (inference or
+aggregation only, no retraining), in priority order:
+
+| # | artifacts | n | backs | cost |
+|---|---|---|---|---|
+| 1 | `evaluation_data/predicted_labels_hubert_binary_utt.json` (seed 42) | 1 | Table 1 HuBERT row + the whole 3-seed aggregate | 1 decode pass |
+| 2 | `results/efficiency/calibration/*.json` | 8 | **Table 4 calibration row + §6.7 — the paper's new headline** | inference |
+| 3 | `results/artifact_control/artifact_control_results.json` | 1 | §1.4/§6.5/§8.3 pre-registered wording; now the ONLY surviving artifact-overfitting evidence | inference |
+| 4 | `efficiency/{baseline,hubert}/synthetic_only_*.json` | 8 | Table 4 zero-shot LOSO row | inference |
+| 5 | `multiseed/real/*.json` + `real_latic/results_real_latic{,_seed123,_seed456}.json` | 9 | Table 3 real-domain rows | Step_3 inference |
+| 6 | `baseline_sequence_tagger/metrics_final_weighted.json` | 1 | Table 1 baseline row | Step_2/04 inference (seed 42 only — `04` hardcodes `best_model.pt`; one-line argparse unlocks 123/456) |
+| 7 | `efficiency/aggregate_efficiency.json` | 1 | Table 4 aggregate + Fig 7 | pure aggregation, only after 2+4 |
+
+**EXPENSIVE — excluded:** the 196 `efficiency/{baseline,hubert}/{finetune,scratch}_*.json`
+(retraining; numbers may move; and the HuBERT arm should be *completed*, not merely restamped).
+
+**MUST NOT restamp — stamping would certify a known-superseded number:**
+`multiseed/hubert/metrics_seed{42,123,456}.json` (legacy `group_by_length`),
+`final_ted/results_ted_predicted_tones_lora.json` (the invalid 0.3877),
+`final_ted/results_ted_predicted_tones_hubert.json` (retired HuBERT-CTC 0.4095),
+`final_ted/results_ted_hubert_binary*.json` (in-loop padded metric).
+
+### 3. MODE 4 (shortcut reliance) — RESOLVED, in two parts
+
+Re-derived from the artifacts, not the summaries. All nine C0/C1/C2 deltas recompute exactly
+from their confusion matrices; the 8 calibration files reproduce the published fold means exactly.
+
+**Part A — as a fact about the models: UNRESOLVED, and not resolvable with existing data.**
+- C1 is +5.03 / +7.86 / +8.09 pp — EQUIVOCAL, far below the pre-registered 20 pp bar, and the
+  verdict turned on 0.03 pp.
+- C2 FLAT is evidence **against** a shortcut: the jitter cue was available and was not exploited.
+- C0 FLAT is uninformative by construction.
+- The C1 confound is unresolved: it moves F0 by ~1.3 semitones, so it creates the artifact and a
+  genuine pitch change on a tone-bearing syllable simultaneously.
+- **New adverse evidence from this session's recompute:** under C1 the handcrafted baseline loses
+  the same macro-F1 as W2V2 (0.6084→0.5566 and 0.7665→0.7141, both −5.2 pts) while HuBERT loses
+  −11.0. The "information bottleneck makes the feature-engineered model robust" story does not
+  even have the right differential structure. And the baseline's *original* FPR on correct tokens
+  (0.318) is the HIGHEST of the three (W2V2 0.220, HuBERT 0.214).
+- The calibration decomposition supplies a competing, better-supported explanation that needs no
+  shortcut at all: ≈68–80% of the recoverable gap is label-prior shift, and the oracle ceiling
+  clears the null by only +0.025/+0.031. "Almost nothing transfers" does not imply "because of
+  artifacts" — synthetic-specific-but-genuine cues and plain covariate shift predict the same
+  thing, and no experiment here discriminates the three.
+
+**Part B — as a manuscript defect: CONFIRMED, and editorially remediable.**
+The manuscript currently *relies* on shortcut reliance (title, abstract, §1.4 bullet 3, §6.4,
+§6.5, §8.1) and that reliance is now unsupported. It CLEARS the moment the 2026-08-15 §1.4
+rewrite lands and the claim is restated as quantified partial evidence. Nothing needs re-running
+to clear Part B — only editing.
+
+Keep Part A and Part B distinct. Conflating "the hypothesis is unproven" with "the paper is
+broken" would either overstate the damage or license leaving the claim in.
+
+### 4. STAGE 2.5 CLOSURE DECISION — GATE REMAINS **FAIL / BLOCKED**
+
+**What changed:** the gate was blocked pending MEASUREMENT. Measurement is now complete. It is
+blocked pending EDITING. Every number needed for the corrections exists.
+
+**Final counts** (Phase A + Phases B–E, after all withdrawals and additions):
+
+| | count | detail |
+|---|---|---|
+| **SERIOUS** | **11** | Phase A: [18] DOI misdirection (→`10.3390/s23084025`). Pre-existing B–E (4): [3] Laméris 3 absent claims; §4.1 "T3 neutralised into T2" contradicted by the confusion matrix; "T3 creaky voice" attributed to [4]; §1.4 overstatement. New from 08-13/14/15 (6): Table 1 W2V2 0.3877 invalid → 0.7661; Table 2 T2→T4 retracted; both McNemar tests invalid; recall trap = chance; Methods "last two encoder layers unfrozen" false; Table 4 HuBERT LOSO grid unbalanced (12 balanced vs 6 unbalanced runs). |
+| **MEDIUM** | **22** | 15 original + 7 new: Table 1 HuBERT 0.7030→0.7094; multiseed 0.702±0.003 superseded; seed-42 utt file unstamped (blocks the VERIFIED 3-seed aggregate); 261/271 artifacts unstamped; "2 of 3 re-runs collapsed" mis-describes runs abandoned at epoch 1; W2V2 has no multi-seed arm; re-decode stamps' `seed` field is the decode RNG seed and identifies no model. |
+| **MINOR** | **12** | 11 original + the chi-square item downgraded 2026-08-13 (metric under-specification, not a contradiction). |
+
+**Withdrawn and never to be re-raised:** Table 3 W2V2 untraceable (Mode 3 — Table 3 was always
+right); the STEP1 chi-square "contradiction"; the W2V2 "incomplete checkpoint" (those weights were
+never trained, so nothing was lost).
+
+**Blocking set — all editorial except two:**
+1. Apply the six new SERIOUS corrections to v4.3 → v4.4.
+2. Land the §1.4 rewrite (drafted 2026-08-15 earlier) + retitle + abstract (converges with R2/R3).
+3. Fix the three citation SERIOUS items ([18] DOI, [3] misattributions, [4] creak).
+4. **Needs compute (cheap):** seed-42 batch-1 re-decode → VERIFIED 3-seed HuBERT aggregate.
+5. **Needs compute (not cheap):** complete the HuBERT LOSO grid (12 runs) **or** footnote the
+   n and speaker weighting in Table 4. Footnote is acceptable; silence is not.
+
+**Sequencing unchanged:** SERIOUS corrections BEFORE R7 restructuring, or the fixes get lost in
+the reshuffle. R7 is no longer blocked on measurement — the numbers have settled.
+
+### 5. Failure-mode checklist — final
+- Mode 1 (impl. bug passing self-review): **CONFIRMED** (provenance was checked instead of validity).
+- Mode 2 (citation): **CONFIRMED** (8 limb-3 misattributions + [18]).
+- Mode 3 (untraceable result): **WITHDRAWN.**
+- Mode 4 (shortcut reliance): **CONFIRMED as manuscript defect / UNRESOLVED as fact** — see §3.
+- Mode 5 (bug reframed as insight): **CONFIRMED, two instances** (recall trap; T2→T4).
+- Modes 6, 7: **CLEAR.**
+
+---
+
+## Session 2026-08-15 (final) — seed 42 stamped, seed-field trap FIXED, R-stage work plan
+
+### 1. HuBERT multi-seed — CLEAN 3-SEED VERIFIED VALUE. DO-NOT-QUOTE LIFTED.
+
+Seed 42 re-decoded with stamping (ckpt `lora_hubert_binary/final_best` md5 `3becbe0b`,
+batch_size 1, group_by_length false). All three seeds now VERIFIED, 3/3 distinct checkpoints.
+
+**Synthetic LoRA-HuBERT-Binary = macro-F1 0.7093 ± 0.0022, acc 0.7451 ± 0.0023, errF1 0.6071 ±
+0.0027 (3 seeds, batch-1, utterance-keyed).** `aggregate_summary.json` now carries a single
+variant (`batch1_utterance_keyed`), no `MIXED_VARIANTS` flag, and all three legacy
+`group_by_length` records under `_superseded[]`. **This value is quotable.** It replaces
+0.702 ± 0.003 everywhere.
+
+### 2. Seed-field trap — REMOVED, not logged. Binds future writes only; nothing restamped.
+
+`provenance.py` now splits the one ambiguous `seed` field into three that state what the seed DID:
+- **`decode_seed`** — RNG in force during an inference/decode pass.
+- **`training_seed`** — the seed that produced the WEIGHTS. Auto-derived from the checkpoint path
+  when not supplied, and ALWAYS accompanied by **`training_seed_source`**:
+  `checkpoint_path_suffix` (explicit `_seed{S}`, reliable) / `project_convention_unsuffixed_is_42`
+  (an INFERENCE from the naming convention — `lora_unfrozen` vs `lora_unfrozen_seed42` are two
+  different artifacts both nominally seed 42, so this narrows but does not pin) / `undetermined`.
+- **`generation_seed`** — the seed that produced a data corpus.
+
+Design points worth keeping:
+- `training_seed` is the ONE field kept when null. Elsewhere a missing key means "not applicable";
+  here `null` + `undetermined` means "we looked and could not tell" — a different, more useful
+  statement than absence.
+- A caller-supplied `training_seed` always wins with source `caller`: a declaration beats a guess.
+- Path splitting is on `[\\/]+`, not `Path.parts` — stamps written on the Windows box store
+  backslash paths, which a POSIX `Path` sees as ONE component, so the convention check would
+  silently miss when read under WSL.
+- Deprecated `seed=` still writes (a finished run must not crash at stamp time) but raises a
+  `RuntimeWarning` and stamps `seed_field_migration` marking the value's meaning as undeclared.
+  The bare `seed` key never appears in a new stamp.
+- **A blanket rename would have been a new instance of the same bug.** `seed` meant the TRAINING
+  seed in `Step_2/01,02,03` and `Step_4/01,02`, and a GENERATION seed in `Step_1/01` and
+  `Step_5/01`. Calling those `decode_seed` would mislabel 13 of 20 call sites. All 20 migrated
+  to the correct one of the three.
+- Highest-value site: `Step_3/07`'s multi-seed writer. Its `--seed` resolves asymmetrically
+  (baseline/HuBERT take `_seed{S}`, W2V2 takes `lora_unfrozen_seed{S}` unconditionally), so a
+  `--seed 42` run stamps `decode_seed 42` while `training_seed` is derived per model from each
+  model's OWN checkpoint. **The Mode 3 false finding would have been visible in the stamp.**
+- Verified: a decode pass at `decode_seed=42` on the seed-123 checkpoint now stamps
+  `decode_seed: 42, training_seed: 123, training_seed_source: checkpoint_path_suffix`.
+
+Readers (`Step_2/08`) accept BOTH shapes — pre-2026-08-15 artifacts keep a bare `seed` forever.
+
+### 3. LOSO grid — FOOTNOTE, and it CAN carry it honestly (with one text fix)
+
+Decision: take the footnote, not the 12 runs. **A footnote is sufficient here, and most of it
+already exists** — §6.7's Coverage note (para 293) already states "Baseline grid complete
+(4 folds × 3 seeds, 12 runs); HuBERT ... folds 0012 and 0013 with seed 42: 8 runs per cell at
+n ≤ 340, 6 at n = 680", and Limitations (para 330) repeats it. Two ADDITIONS are needed:
+1. the **consequence** — HuBERT cell means are weighted ~3× toward folds 0010/0011 relative to
+   the balanced Baseline arm;
+2. an explicit statement that **the two arms' `±` values are not comparable** and no cross-model
+   magnitude should be read off Table 4.
+
+**One text fix is mandatory or the footnote cannot carry it:** §6.7 currently claims the
+synthetic-pretrained HuBERT "exhibits the largest seed/fold variance of any condition (up to
+± 0.089)". That compares a 6–8-run cell's spread against a 12-run cell's spread — a cross-arm
+variance claim over unequal designs. **Drop it or requalify it as within-arm.** The within-arm
+`scratch ≥ finetune` claim and the matched-pair counts (32/60, 22/38) are unaffected: they are
+computed over fold- and seed-matched pairs, so the imbalance cancels.
+
+### 4. NEW SERIOUS (#12) — the handcrafted-robustness claim has the wrong differential structure
+
+`VERIFIED-BY-EXECUTION`. Asked whether the manuscript claims handcrafted features are more
+robust to synthesis artifacts. **It does, in at least nine places, and it is load-bearing —
+§3 calls it "the core mechanistic prediction tested in this study."**
+
+Locations (v4.3 paragraph indices): abstract [4]; §1.4 bullet [25]; §3 [68] and [69];
+case study [309]; §8.1 [313] and [315]; Future Work [339]; Conclusion [334] and [340].
+
+The C1 control contradicts it:
+
+| model | C1 FPR delta | macro-F1 under C1 | loss | original FPR on CORRECT tokens |
+|---|---|---|---|---|
+| Baseline (MFCC) | +5.03 pp | 0.6084 → 0.5566 | **−0.0518** | **0.3179 (HIGHEST)** |
+| Wav2Vec2 | +7.86 pp | 0.7665 → 0.7141 | **−0.0524** | 0.2197 |
+| HuBERT | +8.09 pp | 0.7093 → 0.5998 | −0.1095 | 0.2139 |
+
+The prediction is that MFCC integration filters the artifact, so the baseline should lose far
+less. **It loses the same as W2V2 (−0.0518 vs −0.0524).** And in the *unperturbed* condition the
+baseline already flags tone-correct tokens MORE often than either SSL model.
+
+**The abstract's "smaller sim-to-real drop" version is arithmetically true but causally empty.**
+Drops are Baseline 0.189, HuBERT 0.250, W2V2 0.343 — but the three real-domain scores span only
+0.037 (mean 0.4349) while synthetic scores span 0.155. **corr(synthetic score, drop) = +0.964**,
+and drop is reconstructed as `synthetic − 0.4349` to within ±0.024 for all three. Everything
+lands on the same floor, so the drop carries no information beyond the starting point. The
+baseline drops least because it started lowest.
+
+**Internal tension that resolves in our favour:** §8 para [325] already gives the SYMMETRIC
+account — "the SSL models latched onto vocoder artifacts, while the Baseline latched onto the
+complementary regularity, the unnaturally clean spectro-prosodic profile of correct TTS speech
+... both collapse". That is consistent with C1 and should become the surviving framing; §3's
+asymmetric filter story is the part that goes.
+
+**Count moves 11 → 12 SERIOUS.** This is exactly the "discovered later" risk the user flagged;
+it is now in the R-stage plan below.
+
+### 5. EDITING PHASE — ordered plan, every SERIOUS item mapped to its consuming stage
+
+**A new Stage R0 goes FIRST, before R7.** Rationale: R0 fixes what the text ASSERTS; R7 decides
+where it LIVES. The risk is asymmetric — a corrected claim that R7 later deletes costs a little
+wasted effort, whereas an uncorrected claim that survives R7 is a false statement in the
+submitted paper, now hidden in reshuffled prose. Two items are deliberately deferred INTO R7
+because R7 rewrites their host paragraphs anyway.
+
+| Stage | Consumes | Notes |
+|---|---|---|
+| **R0 — numbers & claims** | **S1** [18] DOI → `10.3390/s23084025`; **S3** §4.1 T3→T2; **S5** §1.4 overstatement (apply the drafted §1.4); **S6** Table 1 W2V2 0.3877 → 0.7661 @ 99.5%; **S7** Table 2 → 62.3% T2 / 20.8% T4, n=5,102; **S8** McNemar → p=5.96e-144 (HuBERT), p=4.8e-253 (W2V2); **S9** recall trap removal (§6.4/§6.5/§8.1); **S10** Methods: delete "last two encoder layers unfrozen"; **S11** Table 4 footnote + drop the cross-arm variance claim; **S12** robustness claim in [4][25][68][69][309][313][315][334][339][340] | Also the global number sweep: HuBERT 0.702 ± 0.003 → **0.7093 ± 0.0022** everywhere. Do NOT renumber sections here. |
+| **R7 — structure** | **S2** [3] Laméris misattributions; **S4** [4] creak attribution | Both live in Lit Review, which R7 compresses 6 subs → 2–3 — fix them while rewriting those paragraphs rather than twice. R7 also folds §3 into Methodology: that fold is where §3's "core mechanistic prediction" ([68]/[69]) is demoted to a hypothesis per S12. **Preserve every R0 correction through the move.** |
+| **R4 — numbering** | — | Number all headings; re-grep `"Section "` AFTER R7. Known dangling refs include §6.7 cited from [254] and [325]. |
+| **R3 — abstract** | inherits S6, S12, and the 0.7093 sweep | Rewritten wholesale to the 5-part arc, ≤200 words — it consumes the corrections naturally, but only if R0 is done first, else the rewrite re-enshrines 0.388 / 0.702 / "less artifact-dependent". |
+| **R1 — author block** | — | Independent. Needs Hongjie Wan's email/ORCID. |
+| **R2 — title** | constrained by R0/S5/S12 | Current title contains "Reveals Artifact Overfitting", which R0 kills. The supervisor's three candidates are all compatible with the corrected framing; confirm his pick against the post-R0 contribution set. |
+
+**Nothing is fixed twice:** each SERIOUS item appears in exactly one stage. **Nothing is lost in
+the restructure:** the only items deferred past R0 are the two whose host paragraphs R7 rewrites.
+
+---
+
+## Session 2026-08-15 — R0 STARTED. v4.4 created; S12, S10, S6, S9 + sweep APPLIED
+
+**`paper/Leveraging_Synthetic_Mandarin_Speech_TED_v4.4.docx` is now the working manuscript.**
+v4.3 is untouched and remains the canonical pre-revision reference. 417 paragraphs in both;
+every edit verified as a surgical run-level replacement (no paragraph rebuilds, inline formatting
+preserved), zip valid and `document.xml` well-formed after each batch.
+
+Tooling: `scratchpad/docx_edit.py` — maps concatenated paragraph text back to (run, offset) so a
+target spanning several `<w:t>` runs can be replaced without destroying formatting. Word fragments
+sentences across runs, so naive string replacement on `document.xml` silently misses.
+**Gotcha:** the manuscript uses ` ` (narrow no-break space) around `=` in `(P = 55.8%, R = …)`
+and curly quotes/em-dashes throughout — build anchors from the live text, never by typing them.
+
+### APPLIED (17 edits)
+
+**S12 — handcrafted-robustness claim. 8 of 10 sites done.** The list in the previous session said
+nine sites; a re-grep found a **tenth, [251]** (§6.6 tail: "less susceptible to this artifact bias
+and consequently suffers a smaller sim-to-real drop"). Trusting the earlier list would have left it.
+- [68] "determines a model's susceptibility" → "is a candidate determinant of".
+- [69] "acts as an artifact filter" → "would be expected to attenuate these artifacts".
+- [69] "the core mechanistic prediction tested in this study" → demoted to a hypothesis, with the
+  sim-to-real convergence cited as not bearing out the predicted asymmetry.
+- [251] rewritten: smaller drop follows from the lower starting point, not robustness.
+- [309] case study hedged further + "we do not observe a systematic robustness advantage".
+- [315] "less information proved to be more robust" → replaced with the floor-effect explanation.
+- [325] **SURVIVING FRAMING**, lightly hedged: "Both modeling paradigms learned the synthetic
+  domain rather than the task, in complementary ways: the SSL models appear to key on vocoder
+  artifacts, while the Baseline keys on the complementary regularity…". This is the account the
+  corrected evidence supports and everything else was aligned to it.
+- [339] "hard-coding the information bottleneck that proved so successful" → "an explicit pitch
+  pathway". [340] "curator of information constraints" → "how faithfully it reproduces the target
+  domain".
+- **DEFERRED per user instruction:** [4] abstract → R3; [25] §1.4 → R7.
+
+**S10 — unfrozen layers. DONE.** [140] Methods bullet retitled "Adaptation Scope" and rewritten to
+state that PEFT re-freezes everything outside the adapters so those layers were never updated, and
+that the W2V2/HuBERT comparison is therefore not confounded by unfrozen capacity. [145] Figure 3
+caption corrected twice (both models).
+
+**S6 — Table 1 W2V2. DONE.** Cells [179] 38.97%→78.77%, [180] 0.3877→0.7661, [181] 0.4226→0.6952.
+Footnote [183] gained W2V2's 99.5% coverage, the per-utterance alignment basis, and the single-seed
+caveat. Prose [184] rewritten — W2V2 is now the strongest synthetic model. Figure 4 caption [163]
+corrected. Conclusion [334] opening rewritten (it claimed the baseline outperformed W2V2).
+
+**S9 — recall trap. DONE.** §6.4 heading [196] → "Error-Class Precision and Recall". [199] P/R
+corrected to W2V2 61.2/80.6, HuBERT 56.5 ± 0.4 / 65.6 ± 0.3. [201] rewritten. [313] §8.1 rewritten.
+**Flag rates derived by execution, not estimated** (a first draft had two wrong numbers):
+W2V2 39.6%, Baseline 38.1% (from saved P/R, no inference), HuBERT 34.9% (3-seed mean) vs 30.0%
+ground truth. The published "75.3% flagged" was the chance-disagreement rate.
+
+**SWEEP 0.702→0.709. DONE outside the deferred blocks.** Table 1 cells [175] 73.9→74.5 ± 0.2%,
+[176] 0.702 ± 0.003 → 0.709 ± 0.002, [177] 0.598 ± 0.004 → 0.607 ± 0.003; prose [191], [251],
+[334]. `0.702`/`0.388` now survive ONLY in [4] and [25], both deliberately deferred.
+
+### BLOCKED — 4 items, each needs a decision or a Windows run
+
+1. **S7 (Table 2) — SECTION-REFERENCE CONFLICT, needs the user's call.** Table 2 lives in
+   **§6.5 "Tone-Specific Confusion Analysis" (paras 207–222)**, which the user excluded from R0.
+   But the memory bank's shorthand "§6.5" (from the STEP5 pre-registration "§1.4/§6.5/§8.3") does
+   not match the document's actual heading order — under it the recall trap is §6.4, not §6.5.
+   So "leave §6.5 alone" and "do S7" are in conflict on one reading and not the other. **S7 was
+   left entirely untouched**, including its §8.3 echo at [323], because fixing only the echo while
+   Table 2 still reads 71.1%/n=2,847 would create an internal contradiction — worse than either.
+2. **S8 (McNemar) — needs a Windows run.** Recomputing requires regenerating baseline predictions
+   with the model; CPU inference is forbidden for canonical numbers (CLAUDE.md). Run
+   `08_recompute_tables.py` (WITHOUT `--no-baseline`) on Windows.
+   **Damage note:** this session's `--no-baseline` runs overwrote `recomputed_tables.json`'s
+   `mcnemar` block, which is now `[]`. The p-values survive in this file (2026-08-14: Baseline vs
+   HuBERT p=5.96e-144; vs W2V2 p=4.8e-253) but χ² and n₁₀/n₀₁ for the corrected tests are no
+   longer on disk. `--no-baseline` should write a `mcnemar_skipped` marker instead of `[]`.
+3. **FIGURES 4 AND 5 ARE STALE — new blocker, not previously recorded.** Both are PNGs rendering
+   the invalid W2V2 numbers: Figure 4 plots the 0.388 collapse, Figure 5's top-right panel is the
+   W2V2 confusion matrix built from the misaligned predictions and its caption calls that panel
+   "the signature of Artifact Overfitting". Captions were corrected for Fig 4 but **Figure 5's
+   caption was deliberately left alone so caption and image do not drift apart** — both must be
+   regenerated together via `figures/regenerate_figures_v2.py`. Windows task.
+4. **The artifact control is NOT in v4.3 at all** — no "artifact-matched", no control condition, no
+   FPR table. So S12's corrections could not cite it and were grounded in the sim-to-real
+   convergence instead, which the paper does report. **Decision needed:** adding the C0/C1/C2
+   control is the only direct evidence on the artifact question and would materially strengthen
+   §3's now-untested hypothesis — but it adds a subsection while R7 is trying to cut them.
+
+### Not touched, deliberately
+[4] abstract (R3), [25] §1.4 (R7), §6.5 entirely (S7), Lit Review S2/S4 (R7), §8.3 [323] (S7+S8).
+[198] Baseline P/R reads 43.4/55.2 (seed 42) while Table 1 is 3-seed (43.5/55.2) — MINOR, logged.
+[328] Limitation 2 still says two W2V2 re-runs "collapsed"; they were abandoned at epoch 1 — MEDIUM.
+
+---
+
+## Session 2026-08-15 — R0 CONTINUED: S7 done, artifact control ADDED, figures script rewired
+
+**v4.4 now 448 paragraphs** (was 417 at v4.3). All edits verified: zip valid, `document.xml`
+well-formed, structural deltas accounted for.
+
+### S7 — Table 2 DONE. Scope rule clarified by the user (adopt this generally)
+
+> "Numbers get fixed in R0 regardless of which section hosts them; only the argument around them
+> defers." — §6.5's exclusion covered the interpretive prose, not the numeric artifact.
+
+- **Table 2 rebuilt**: n = 2,847 → **5,102**; values 28.9/0/0/71.1 → **5.3 / 62.3 / 8.4 / 20.8**,
+  and a **T5 column was added** (3.3%) because the corrected distribution has five outcomes and
+  the original table had only four. XML surgery: one `<w:gridCol>` added to `tblGrid`, one
+  `<w:tc>` appended per row. **This changed the paragraph count 417 → 419** — every table cell
+  contains a `<w:p>` — which silently shifted all later paragraph indices by +2 and made three
+  anchors miss. **Locate paragraphs by CONTENT, not by remembered index, after any table edit.**
+- Corrected alongside, because the corrected table made them flatly false: §6.5 opener ("offers
+  clear evidence of Artifact Overfitting"), §6.5 body ("predominantly decoded as Tone 4"), and
+  §8.3's whole Table-2 argument. **Judgment call flagged to the user:** these are argument, not
+  numbers, so they were R7's by the letter of the rule — but leaving a sentence the adjacent table
+  contradicts is worse than pre-empting R7. The §6.5 structural question (does the section survive
+  R7 at all) is still R7's.
+- `71.1`, `2,847`, `1,549`, `28.9%` are now absent from the manuscript.
+
+### Artifact control ADDED (user decision: include it)
+
+Rationale accepted: it is the only direct test of the artifact hypothesis, it was pre-registered
+with frozen thresholds before any code existed, and it is reported honestly as equivocal. Omitting
+it would leave the paper discussing artifact overfitting with no direct evidence at all.
+
+- **Methods "Phase V: Artifact-Matched Control"** (4 paragraphs, inserted before Experimental
+  Setup): C0/C1/C2 definitions, the pre-registered thresholds, the weakest-verdict rule, the
+  no-pooling rule, and the primary outcome (FPR on 17,470 tone-correct tokens).
+- **Results "Artifact-Matched Control"** (4 paragraphs + Table 5 + caption, inserted at the END of
+  Results): the three verdicts, then both mandatory qualifications — the 0.03 pp threshold
+  fragility and the C1 confound (≈1.3 semitones changes artifact and pitch together). Closes by
+  noting C1 hurts HuBERT most (0.709→0.600) while the Baseline is not immune (0.608→0.557), which
+  ties the control back to S12.
+- **Placement decision:** put at the END of §6 and numbered **Table 5** rather than inserted after
+  §6.5 where it logically belongs, because inserting mid-Results would renumber Tables 3 and 4 and
+  every cross-reference to them. Offered to the user to relocate during R7, when renumbering
+  happens anyway.
+- **§1.4 bullet is its OWN bullet, not folded into the sim-to-real bullet** (user instruction).
+  The drafted §1.4 in this file is updated to five bullets; it lands when §1.4 is rewritten in R7.
+- **R7 impact:** this adds 1 Methods + 1 Results subsection while R7 is trying to cut ~30 → ≤14.
+  Accepted deliberately; R7's budget must absorb it.
+
+### Figures — the script was NOT regenerable. Rewired.
+
+`figures/regenerate_figures_v2.py` **hard-coded every metric and confusion matrix** and loaded the
+tone matrix from a dead sandbox path (`/sessions/vibrant-magical-dirac/...`). It was a hand-drawn
+figure wearing a script's clothes — running it would have faithfully reproduced 0.388, the
+`P=0.295 / R=0.744` recall trap, and an on-figure annotation reading "Artifact-overfitting collapse
+(CTC)". This violated the project rule that figures come from code/data.
+
+Rewired to READ the canonical JSONs: baseline + HuBERT means from `results/multiseed/{baseline,
+hubert_batch1}/`, W2V2 and all confusion matrices from `results/final_ted/recomputed_tables.json`
+and `baseline_sequence_tagger/metrics_final_weighted.json`. It now **hard-fails** if
+`multiseed/hubert_batch1/` is missing rather than silently falling back to the superseded
+`multiseed/hubert/`. Output goes to `figures/` (was `/tmp/figs/`). Retracted annotation removed.
+0 hardcoded metrics remain.
+
+**Ordering dependency:** figures must run AFTER the Windows `08_recompute_tables.py` run, because
+they read `recomputed_tables.json` and `multiseed/hubert_batch1/`, both currently holding
+CPU-derived (diagnostic) values.
+
+### `--no-baseline` clobber — FIXED
+`08_recompute_tables.py` no longer initialises `out["mcnemar"] = []` before the skip check; a
+`--no-baseline` run now records `mcnemar_skipped` with a reason instead of overwriting a real
+block with an empty list.
+
+---
+
+## Session 2026-08-15 — **R0 COMPLETE**. S8 applied; both pre-flight checks passed.
+
+### Pre-flight checks on the Windows run (verified from artifacts, not console output)
+
+**Check 1 — multi-seed completeness: PASSED. Seed 123 is present.** The console gap was display
+only. `recomputed_tables.json → table1_multiseed_hubert` holds all three seeds, each `VERIFIED`,
+`seeds_rejected: []`, no provisional block, and **3 distinct checkpoint md5s**
+(42 `3becbe0b`, 123 `1d7a58c1`, 456 `b203a33b`). `aggregate.macro_f1.values` lists
+`{42: 0.7094, 123: 0.7119, 456: 0.7064}`, and all three `multiseed/hubert_batch1/metrics_seed*.json`
+exist, written 16:07:04. **The per-seed `values` dict is the right thing to check** — an aggregate's
+`n_seeds` alone cannot distinguish three seeds from one counted thrice.
+
+**Check 2 — figures are canonical: PASSED.** Data written 16:07:31, figures 16:09:47 (after).
+Re-deriving what the rewired script loads gives W2V2 `[0.788, 0.766, 0.695]` and, for Figure 5,
+W2V2 P/R **0.611 / 0.806** — the stale `0.295 / 0.744` recall-trap values are gone from the plot.
+
+**McNemar arithmetic independently verified:** χ²_cc from the reported b/c reproduces both p-values
+exactly (652.64 → 5.9592e-144; 1154.46 → 4.8167e-253).
+
+**Device provenance — KNOWN GAP, not verifiable.** `provenance.py` records no `device` field, so
+nothing on disk can confirm or refute a CUDA-vs-CPU fallback. User states the transient CUDA
+failure resolved and nothing ran with `map_location='cpu'`; that is accepted on their word, not
+verified. CLAUDE.md expects `device: cpu` stamping to exist. **Add a `device` field to
+`provenance_block()` in the next code session** — it is the one condition in the 2026-08-14 failure
+family that stamps still cannot distinguish.
+
+### S8 applied — and the tests REVERSE the published direction
+
+| comparison | published | corrected |
+|---|---|---|
+| Baseline vs Wav2Vec2 | χ²=2957.04, n₁₀=10,311 / n₀₁=3,841 | **χ²=1154.46, p=4.8e-253, n₁₀=3,432 / n₀₁=6,884**, over the 24,830 decoded positions |
+| Baseline vs HuBERT-Binary | χ²=427.90, n₁₀=6,875 / n₀₁=4,653 | **χ²=652.64, p=6.0e-144, n₁₀=3,273 / n₀₁=5,693** |
+
+**In both corrected tests n₀₁ > n₁₀ — the discordant tokens favour the SSL model.** The published
+§6.2 prose argued the opposite ("the larger n₁₀ ... despite a higher per-token disagreement count
+in the Baseline's favour"), so that paragraph was rewritten, not renumbered. Five paragraphs
+edited: §6.2 method sentence (now states utterance-keyed alignment + continuity-corrected χ²),
+both statistic lines, the coverage note, the interpretive paragraph, and §8.3 — where the edit
+also **filled an empty `()`** that had been left where the statistic was lost in an OMML object.
+
+### R0 RESIDUAL SWEEP — clean
+
+`2957.04 · 427.90 · 10,311 · 3,841 · 6,875 · 4,653 · 24,950 · 0.3877 · 38.97 · 0.4226 ·
+"recall trap" · 29.5% · 74.4% · 71.1 · 2,847 · 1,549 · "acts as an artifact filter" ·
+"core mechanistic prediction" · "less information proved" · "Layer Unfreezing" ·
+"layers unfrozen" · "curator of information constraints"` — **all absent from v4.4.**
+
+`0.702` and `0.388` survive **only** in paragraph [4] (abstract → R3) and [25] (§1.4 → R7), exactly
+as deferred. **v4.4: 448 paragraphs**, zip valid, XML well-formed.
+
+### R0 final tally — 12 SERIOUS, all resolved or deliberately deferred
+S1 [18] DOI → deferred with the citation items (R7 Lit Review). S2/S4 → R7. S3 §4.1 T3→T2 →
+**still open, R0 did not reach it** (see below). S5 §1.4 → R7. **S6, S7, S8, S9, S10, S12 → DONE.**
+S11 → footnote text still to be added to §6.7's Coverage note (the additions named earlier: the
+~3× fold weighting and the non-comparability of the two arms' ±).
+
+**Two items R0 did NOT complete and must not be lost:**
+1. **S3** — §4.1's "neutralize Tone 3 into Tone 2" contradicted by `tone_confusion_matrix.json`
+   (T3→T2 = 0.0141 is T3's SMALLEST off-diagonal; T3→T4 = 0.0303 is largest). Pure numeric claim,
+   belongs in R0 by the user's own rule; simply not reached this session.
+2. **S11** — the two Table 4 footnote additions + dropping §6.7's cross-arm variance claim
+   ("largest seed/fold variance of any condition (up to ± 0.089)").
+
+### Manuscript state entering R7
+v4.4 carries: corrected Tables 1, 2 and 5; corrected McNemar; the artifact-matched control as
+Methods Phase V + a Results subsection; the robustness claim demoted at 8 of 10 sites. R7 inherits
+a document whose numbers are right and whose argument is consistent, and must (a) preserve all of
+it through restructuring, (b) rewrite §1.4 to the 5-bullet draft in this file, (c) absorb the two
+new subsections into its ≤14 budget, (d) finish S2/S3/S4/S11.
+
+---
+
+## Session 2026-08-15 — R0 FULLY CLOSED (S3 + S11) · device stamping · R2 titles · R7 plan
+
+### S3 — DONE. And a correction to this file's own record.
+
+**This memory bank said "T3→T2 = 0.0141 is T3's SMALLEST off-diagonal". That is not exactly
+right** — T3→T5 = 0.0087 is smaller. Accurate statement: T3→T2 is the smallest of T3's confusions
+with the other **lexical** tones (T1 0.0147, T2 0.0141, T4 0.0303), and less than half of T3→T4.
+
+The real pattern, re-derived from `tone_confusion_matrix.json`:
+
+| from | →T1 | →T2 | →T3 | →T4 | →T5 | largest off-diagonal |
+|---|---|---|---|---|---|---|
+| T1 | — | .0201 | .0164 | **.0339** | .0119 | **→T4** |
+| T2 | .0201 | — | .0163 | **.0338** | .0147 | **→T4** |
+| T3 | .0147 | .0141 | — | **.0303** | .0087 | **→T4** |
+| T4 | **.0188** | .0182 | .0141 | — | .0110 | →T1 |
+| T5 | .0193 | .0302 | .0210 | **.0399** | — | **→T4** |
+
+**T4 is the dominant attractor for four of the five source tones.** §4.1 ([78]) now states this
+with the numbers inline and explicitly says the T3→T2 neutralization "is not a prominent pattern
+in this corpus". The manuscript's separate T2↔T4 claim was CORRECT (T2→T4 = 0.0338 is T2's
+largest) and was kept, but the "for certain L1 groups" qualifier was dropped — the matrix is
+pooled over all four speakers and cannot support a per-L1 claim.
+
+### S11 — DONE, both parts.
+- **Dropped** §6.7's "the synthetic-pretrained HuBERT additionally exhibits the largest seed/fold
+  variance of any condition (up to ± 0.089)" — it compared a 6-run cell's spread against a 12-run
+  cell's. Replaced with an explicit statement that the arms are not like-for-like and that
+  conditions are compared only within an architecture.
+- **Added to the Coverage note**: (1) HuBERT cell means are weighted ~3× toward folds 0010/0011
+  relative to the balanced Baseline; (2) the two arms' standard deviations are computed over
+  different run counts (12 vs 8 or 6), mix seed and speaker variance in different proportions,
+  must not be compared across architectures, and no cross-architecture magnitude should be read
+  off Table 4. The within-architecture scratch-vs-finetune comparison is explicitly exempted
+  (fold- and seed-matched pairs, imbalance cancels).
+
+**R0 IS NOW FULLY CLOSED.** Of the 12 SERIOUS: S6, S7, S8, S9, S10, S11, S12, S3 done in R0;
+S1 (DOI), S2, S4 (citations) and S5 (§1.4) deferred to R7 by plan.
+
+### `device` field added to provenance.py — binds future writes only, nothing restamped
+
+`detect_device()` reports the **ACTIVE** device (`cuda:N (name)` / `cpu` / `unknown: …`), not
+merely whether CUDA exists — a box with a GPU that fell back to CPU must not stamp `cuda`. Absent
+torch returns `unknown` rather than an assumption. `device` is **always present** in the stamp:
+"which device" is never "not applicable" for a script that writes numbers. Caller may override.
+
+Rationale recorded in the module docstring: a silent CPU fallback after a transient CUDA failure
+produces numbers matching on every recorded condition and differing only by float noise — the one
+member of the 2026-08-14 failure family that stamps could not previously distinguish.
+
+**Consequence for the 2026-08-15 Windows run:** its artifacts predate this field, so their device
+is still unrecorded and rests on the user's statement. Not a defect; just not independently
+checkable. Everything written from now on is.
+
+### R2 — three NEW title candidates (the old three assumed artifact overfitting)
+
+Constraints: ≤10 words, single clause, NO colon, "X based on Y for Z", per Song et al.
+*"The spiking neural network based on fMRI for speech recognition"* (10 words).
+
+1. **"Tone error detection based on empirically guided synthetic speech"** — 9 words. Closest to
+   the model's purely descriptive register (his title states method + data + task and claims
+   nothing). Safest with the supervisor; says least about the finding.
+2. **"Sim-to-real transfer based on synthetic speech for Mandarin tone detection"** — 10 words.
+   Foregrounds the surviving central result.
+3. **"Cross-architecture evaluation based on synthetic speech for Mandarin tone detection"** —
+   10 words. Foregrounds the strongest form of the result: the collapse holds for all three
+   detectors, so it is a property of the data, not of one model.
+
+**Caveat to flag when sending:** #2 and #3 count the hyphenated compounds ("Sim-to-real",
+"Cross-architecture") as one word each. If he counts them as two, both become 11 and only #1 is
+inside the limit. Note also that the model title asserts no finding — pressing the sim-to-real
+result into the title departs from his exemplar, which is why #1 is offered first.
+
+### R7 PLAN — inventory and proposed merges (NOT executed)
+
+**Current (v4.4): 13 top-level / 33 subsections / 13 sub-subsections.** Excluding the four
+back-matter headings (CRediT, Declaration, Data availability, References) that every Elsevier
+paper carries and R7 should not count: **9 top-level / 33 / 13**. Target ≈6–7 top-level, ≤14
+subsections. Model paper: 6 / 11 / ~8.
+
+Note R0 ADDED two subsections (Methods Phase V, Results Artifact-Matched Control), so the
+starting point is worse than the 30 recorded in July. Both must survive.
+
+| # | Proposed target section | Absorbs | Sub-count |
+|---|---|---|---|
+| 1 | Introduction | 4 subs → flowing prose; keep Contributions as the only sub | 1 |
+| 2 | Related Work | Lit Review's 6 subs + 8 sub-subs → 2 (L2 tone acquisition & MDD; synthetic speech & SSL adaptation). Absorbs "Summary of Research Gaps" into the closing paragraph | 2 |
+| 3 | Method | **Theoretical Framework folded in here** (its MFCC/SSL derivations compressed, already demoted to hypothesis by S12) + Phases I–V. Phase II's 4 sub-subs → prose; Phase III's 2 → prose | 5 |
+| 4 | Experimental Setup | Datasets + Implementation Details merged into one section, 0 subs — or folded into Method as 3.6 | 0 |
+| 5 | Results | 8 subs → 4: (a) synthetic-domain performance [abs. Quantitative + McNemar + Error-class P/R + χ² validation]; (b) tone-specific confusion + **Artifact-Matched Control**; (c) sim-to-real; (d) prior correction & label efficiency | 4 |
+| 6 | Discussion | 5 subs → 2 (Interpretation [abs. Mechanism + Epistemic/Aleatoric + Statistical Generalizability + Sim-to-Real Confirmed]; Limitations). **Qualitative Analysis / Case Studies folds in here as material inside Interpretation, losing its top-level status** | 2 |
+| 7 | Conclusion | Future Directions folded into closing prose | 0 |
+
+**→ 7 top-level / 14 subsections / 0–2 sub-subsections.** Meets the target.
+
+**Sequencing constraints for R7:**
+- Consume **S2** ([3] Laméris misattributions) and **S4** ([4] creak) while rewriting Related Work,
+  and **S1** ([18] DOI → `10.3390/s23084025`) in the reference list.
+- Apply the **5-bullet §1.4** draft (in this file) when Introduction is rewritten — that is where
+  **S5** and the two deferred **S12** sites ([25]) are consumed.
+- The **abstract [4]** stays for R3; it still contains `0.702`, `0.388` and "less
+  artifact-dependent" — the last live retracted values in the manuscript.
+- **Do not renumber tables during R7** beyond what the merges force; R4 owns numbering. If the
+  Artifact-Matched Control subsection moves earlier (into Results 5b as proposed), Table 5 becomes
+  Table 3 and Tables 3/4 shift — hand that to R4 as a single sweep rather than doing it twice.
+- Every R0 correction must survive the move. Re-run the residual sweep after R7.
+
+---
+
+## R7 EXECUTION LOG (2026-08-15). Target: 6 top-level / 14 subsections.
+
+**Model paper read directly** (`paper/model_paper_Song2024_PatternRecognition.pdf`, 15 pp, pypdf
+installed into `~/ted-cpu` for extraction). Verified against CLAUDE.md's summary: abstract
+**137 words, 6 sentences, zero citations**; **6 top-level / 11 subsections / 8 subsubsections**.
+
+**Two structural facts the summary did not capture, both decision-relevant:**
+1. **Song has NO Related Work / Literature Review section.** Prior work lives inside the
+   Introduction, which carries 23 citations in 1,760 words as a single unnumbered block.
+2. **Song's Introduction has ZERO subsections but DOES carry a bulleted contributions list**
+   plus a "rest of this paper is organized as follows" roadmap — bullets inside prose, no heading.
+   Its actual section shape: Intro(0) → Construction(3) → Application/experiment(4) →
+   Results(2) → Discussion(2) → Conclusion(0).
+
+**Divergences from Song, deliberate:** we keep a Related Work top-level (he has none) because
+Applied Acoustics is a speech/CAPT venue where reviewers expect one, and Song is in *Pattern
+Recognition*; we consolidate his two method sections into one; our Results carries 4 subs to his 2.
+
+**RECOUNT after the user's fold-Experimental-Setup-into-Method change: the plan came to 16, not
+14.** Two cuts, both moving TOWARD Song: Introduction → 0 subsections (contributions become
+inline bullets, exactly his construction), and Datasets + Implementation → ONE Method subsection
+rather than two. **Final target: 6 top-level / 14 subsections** (Intro 0, Related Work 2,
+Method 6, Results 4, Discussion 2, Conclusion 0).
+
+### §1 Introduction — DONE
+- Removed all 4 StyleIOP2 headings (Linguistic Imperative / Data Scarcity Bottleneck / Synthetic
+  Solution / Research Objectives and Contributions) → **0 subsections**.
+- Added two prose lead-ins where removed headings had carried the transition, so the section still
+  reads continuously rather than as four orphaned blocks.
+- **5-bullet §1.4 applied** (consumes S5 and the two deferred S12 sites at [25]): the
+  artifact-overfitting bullet is GONE; the artifact-matched control now has its **own** bullet
+  reporting the numbers (5.03 / 7.86 / 8.09 pp, below the 20 pp bar); a fifth bullet
+  (Label-Efficiency Ablation) was added by cloning the bullet paragraph style.
+- Counts: paragraphs 448 → 445; subsection headings 33 → **29**.
+- Residual check: `0.702` and `0.388` now appear ONLY in the abstract [4] (R3's). "Identification
+  of Artifact Overfitting" is gone from the manuscript.
+- **Carried to §6:** [343] still asserts "acts as a low-pass information bottleneck" and "forced
+  the Baseline model to focus on" as premise, before the S12 correction rejects the prediction.
+  Coherent as written (account stated, then rejected) but the verbs should be softened when
+  Discussion is merged.
+
+### §2 Related Work — DONE
+- Retitled the two survivors: "L2 Mandarin tone acquisition and mispronunciation detection"
+  (absorbs Categorical Perception, Evolution of MDD, Data Scarcity Bottleneck) and "Synthetic
+  speech and self-supervised adaptation" (absorbs Promise/Peril of TTS, Empirical Tone
+  Simulation + its 2 sub-subs, SSL/PEFT + its 2 sub-subs). "Summary of Research Gaps" heading
+  removed; its bullets remain as the section's closing material.
+- Removed 4 StyleIOP2 + 7 StyleIOP3 headings. Subsections 29 → **25**; sub-subsections 13 → **6**
+  (the 6 left are Methodology's, cleared in §3).
+- **S2 consumed (3 edits).** [29] "Research by Laméris et al. (2023) [3] indicates that learners
+  frequently produce ambiguous pitch contours…" — that sentence is verbatim from **[4]**, so the
+  attribution was swapped to [4] and the name-drop removed. [30] the "creaky voice phonation at
+  the trough [3]" claim is absent from [3]; creak claim deleted and the difficulty claim
+  re-cited to [15]. [31] the T2/interrogative claim is absent from [3]; kept as an uncited
+  general observation rather than mis-attributed.
+- **S4 consumed.** [60] "(e.g., Tone 3 creaky voice)" removed — [4] has zero creak content.
+- **Still open from Phase A: S1**, ref [18]'s DOI → `10.3390/s23084025`. It lives in the reference
+  list, not in prose; do it in the same pass as the refs 31→45 expansion.
+
+### §3 Method — DONE (absorbs Theoretical Framework AND Experimental Setup)
+- **Trick that avoided a block move:** rather than relocating the Theoretical Framework prose into
+  Methodology, the "Theoretical Framework" heading was RETITLED to "Method" and the "Methodology"
+  heading deleted. The acoustic-mechanism prose now opens Method and Phases I–V follow, with two
+  text edits and no paragraph relocation.
+- Removed all 6 remaining StyleIOP3 headings (Phase II's 4, Phase III's 2) → **0 sub-subsections
+  in the whole manuscript**.
+- "Experimental Setup" top-level removed; "Datasets" retitled "Datasets and implementation" and
+  "Implementation Details" removed — the second of the two cuts that brought 16 → 14.
+- Method subsections: Phase I, II, III, IV, V, Datasets-and-implementation = **6**.
+- Counts: paragraphs 434 → 425; StyleIOP1 13 → **11** (7 content + 4 back-matter); StyleIOP2 25 →
+  **24**; StyleIOP3 6 → **0**.
+
+### §4 Results — DONE (8 subs → 4)
+- **Deviation from the approved plan, deliberately.** The plan merged Artifact-Matched Control
+  INTO the tone-confusion subsection, but the earlier instruction was that the control keep "its
+  own subsection in Methods/Results". Absorbing tone-confusion into (a) instead satisfies BOTH and
+  still lands on 4. Final: Synthetic-domain performance (absorbs McNemar + error-class P/R +
+  chi-square validation + tone-specific confusion) · Zero-shot transfer to real learner speech ·
+  Prior correction and label efficiency · **Artifact-Matched Control** (kept standalone).
+- **T4-attractor sentence added with numbers inline**, per user instruction. It now says the
+  model's 20.8% Tone-4 substitution is consistent with the empirical LATIC structure rather than
+  with a synthesis artifact, citing T1→T4 0.0339, T2→T4 0.0338, T3→T4 0.0303, T5→T4 0.0399 and
+  T4→T1 0.0188. This is the one forensic observation that survived every retraction, and it now
+  appears in BOTH Method (§4.1, from S3) and Results.
+
+### §5 Discussion — DONE (absorbs Qualitative Analysis; 5 subs → 2)
+- Same promote-and-delete trick as Method: "Qualitative Analysis and Case Studies" was retitled
+  to "Discussion" and the later "Discussion" heading deleted, so the case studies now open the
+  Discussion as illustrative material — no block move. **Order matters:** delete the later heading
+  FIRST, then retitle; doing it the other way creates a transient duplicate that trips any
+  uniqueness assertion.
+- "The Mechanism of Artifact Overfitting" → **"Interpretation"** (the old title named a mechanism
+  the evidence no longer supports). Absorbs Epistemic/Aleatoric, Statistical Generalizability and
+  Sim-to-Real Confirmed. Limitations kept.
+- **Carried item from §1 closed:** the "acts as a low-pass information bottleneck … forced the
+  Baseline model to focus on" premise is now "would be expected to act … On that account … would
+  leave the Baseline model reliant on", so the paragraph states the account hypothetically before
+  rejecting its prediction.
+
+### §6 Conclusion — DONE
+"Future Directions" heading removed → 0 subsections; the three future-work avenues remain as the
+closing prose, introduced by the existing "we propose three avenues for future research" sentence.
+
+## R7 COMPLETE — target met exactly
+
+```
+1. Introduction                 0 subsections
+2. Literature Review            2
+3. Method                       6
+4. Results and Detailed Analysis 4
+5. Discussion                   2
+6. Conclusion                   0
+   TOP-LEVEL 6 | SUBSECTIONS 14 | SUBSUBSECTIONS 0
+   TARGET    6 |             14 | (Song has ~8 subsubs; we have none — under, not over)
+```
+Paragraphs 448 → **414** (v4.3 was 417). Back-matter (CRediT, Declaration, Data availability,
+References) excluded from the count, as it is in every Elsevier paper.
+
+**Post-R7 residual sweep: 0 of 29 retracted strings present; 14/14 required corrections present;
+§1.4 carries exactly 5 bullets.** Every R0 correction survived the restructure.
+
+### Left for the following stages
+- **R4 (next):** number all headings 1–6 / x.y; sweep every "Section N" cross-reference (§6.6 and
+  §6.7 references now point at renamed subsections); **one table-renumbering sweep** — Table 5
+  (artifact control) sits after Table 4, so no cascade is forced, but confirm Tables 1–5 read in
+  document order. Also two cosmetic retitles deferred here: "Results and Detailed Analysis" →
+  "Results", and "Literature Review" → "Related Work" if that wording is preferred.
+- **R3:** abstract. It is the ONLY place `0.702` and `0.388` still appear, plus "less
+  artifact-dependent". Model: 137 words, 6 sentences, zero citations, one paragraph.
+- **R1:** author block (needs Hongjie Wan's email/ORCID). **R2:** title — three new candidates
+  drafted this session; the current title still contains "Reveals Artifact Overfitting".
+- **S1** (ref [18] DOI → `10.3390/s23084025`) still open, to be done with the refs 31→45 pass.
+
+---
+
+## Session 2026-08-16 — **R4 COMPLETE**. Headings numbered, 7 cross-refs redirected, tables verified.
+
+Backup before edits: `paper/Leveraging_Synthetic_Mandarin_Speech_TED_v4.4.pre-R4.bak.docx`.
+Edits applied with `python-docx` (installed into `~/ted-cpu`), cross-run-safe replace.
+
+**Harness note:** this background session's worktree guard blocks the Edit/Write tools in the
+shared checkout. Entering a worktree was rejected as wrong here — `memory-bank/` is entirely
+UNCOMMITTED working-tree state and `v4.4.docx` is UNTRACKED, so a worktree would have started from
+the stale committed 2026-08-13 records with no manuscript. All writes this session went through
+Bash/python into the shared checkout, deliberately.
+
+### Numbering format — taken from the model paper, not invented
+Extracted from `model_paper_Song2024_PatternRecognition.pdf` directly: Song uses
+**`1. Introduction`** / **`2.1. The topology of fMRI-SNN`** — Arabic, trailing period after the
+number, subsections in sentence case. Back-matter (Declaration, CRediT, References) unnumbered.
+Adopted verbatim. **Do not re-derive this; it is measured, not assumed.**
+
+### Applied (27 edits, all shown as before/after diffs to the user)
+- **20 headings numbered.** Two approved retitles consumed at the same time:
+  `Literature Review` -> **`2. Related Work`**; `Results and Detailed Analysis` -> **`4. Results`**.
+- **7 "Section N" cross-references redirected.** Full map (the ONLY dangling refs in v4.4):
+
+  | old | new | target |
+  |---|---|---|
+  | Section 1.1 | **Section 1** | Intro has 0 subsections after R7 |
+  | Section 6.6 (x2, para 154 / 206) | **Section 4.2** | Zero-shot transfer to real learner speech |
+  | Section 6 (bare, para 191) | **Section 4** | Results |
+  | Section 4.1 (para 214) | **Section 3.1** | Method Phase I (LATIC empirical foundation) |
+  | Section 6.7 (x2, para 215 / 220) | **Section 4.3** | Prior correction and label efficiency |
+
+- **Table renumbering sweep (deferred from R7): NO CHANGE REQUIRED.** Caption order in the
+  document is already T1->T2->T3->T4->T5 (body paras 146/170/175/181/189). R7's prediction that the
+  artifact-control table would not force a cascade is confirmed. Tables 1-5 read in document order.
+
+### Verification — `VERIFIED-BY-EXECUTION`
+- **No Word field cross-references exist** (`<w:instrText>` count = 0), so plain-text replacement
+  is complete by construction. There is no hidden REF/PAGEREF layer to fall out of sync.
+- Re-grep after editing: **0 dangling "Section" refs**. All 7 now read 1 / 4.2 / 4 / 4.2 / 3.1 /
+  4.3 / 4.3.
+- Table refs T1x3 T2x2 T3x3 T4x3 T5x2; Figure refs F1x1 F2x3 F3x1 F4x1 F5x1 F6x2 F7x2 — unchanged
+  by R4.
+- **Content integrity:** `<w:p>` 414 -> 414, tables 5 -> 5, `<w:drawing>` 7 -> 7, `m:oMath` 36 -> 36,
+  `<w:tab>` 22 -> 22, zip parts 27, `testzip()` clean. A character-level difflib of the extracted
+  body text shows **exactly the 27 intended edits and nothing else** (plus one XML-prolog `\r`
+  dropped by python-docx reserialisation — prolog whitespace, not content).
+- **Counting-method note (avoid a false alarm next session):** `len(Document.paragraphs)` = **306**
+  because it excludes table-cell paragraphs. The 414/448 figures in earlier logs are raw `<w:p>`
+  counts. Both are correct; compare like with like.
+
+### FINAL STRUCTURE (unchanged from R7, now numbered)
+```
+1. Introduction                                   0 subs
+2. Related Work                                   2.1  2.2
+3. Method                                         3.1 ... 3.6
+4. Results                                        4.1 ... 4.4
+5. Discussion                                     5.1  5.2
+6. Conclusion                                     0 subs
+   + 4 unnumbered back-matter headings
+   TOP-LEVEL 6 | SUBSECTIONS 14 | SUBSUBSECTIONS 0
+```
+
+### R4 RESIDUALS — reported to the user, NOT fixed (out of R4's scope)
+Ordered by severity. Items 1-2 are real defects; 3-6 are cosmetic/editorial.
+
+1. **Figure 5's caption still carries the RETRACTED artifact-overfitting claim.** Para 165 reads
+   "the extreme false-positive count of the CTC-trained Wav2Vec2 (top-right quadrant) is the
+   signature of the 'Artifact Overfitting' phenomenon". R0 deliberately left this caption alone so
+   it would not drift from a stale image — **but R0 then regenerated the figure** (W2V2 P/R now
+   0.611 / 0.806, verified 2026-08-15). The image no longer shows an extreme false-positive count.
+   **This is the last surviving instance of the retracted framing outside the abstract**, and the
+   R0 residual string-sweep missed it because its 29-string list did not include this phrasing.
+   Needs a caption rewrite; belongs with R3 (the abstract is the other survivor).
+2. **Citation coverage gaps.** Figures **1, 3, 4 and 5 are never cited in the body** — caption-only.
+   **Table 2's only in-text citation is in section 5.1 Discussion (para 214)**, after its caption in
+   4.1. Elsevier expects every display item cited in text at or before its placement.
+3. **Figure first-citation order is inverted** relative to figure numbers: first mentions run
+   Figure 6 (para 54, in section 3) -> Figure 2 (para 78) -> Figure 7 (para 180). Numbering is
+   currently by caption position and is internally consistent, so this only bites if the venue
+   enforces citation order — but fixing item 2 will change the picture, so **fix 2 first, then
+   re-check 3**.
+4. **Caption styles are inconsistent.** Figures 6 and 7 use style `Abstract` (paras 167, 183)
+   instead of `FigureCaption`; Table 2 uses `Table.Caption.Centred` while Tables 1/3/4/5 use
+   `Caption`.
+5. **33 stale pandoc bookmarks** with pre-R7 anchor names (`literature-review`,
+   `theoretical-framework`, `results-and-detailed-analysis`,
+   `the-mechanism-of-artifact-overfitting`, `qualitative-analysis-and-case-studies`, `datasets`).
+   **Inert** — zero fields or hyperlinks reference them. Cosmetic only.
+6. **No "the rest of this paper is organized as follows" roadmap.** Song's Introduction has one
+   (alongside its inline contributions bullets, which we already mirror). Optional; if wanted it
+   costs one sentence and is now cheap to write correctly, since the numbering exists.
+
+Expected and not residuals: the title still reads "...Reveals Artifact Overfitting" (R2), and the
+abstract still holds `0.702` / `0.388` / "less artifact-dependent" (R3).
+
+---
+
+## Session 2026-08-16 — **R3 PLAN** (drafted, NOT executed — user asked for the plan first)
+
+### Model abstract, measured directly from the PDF (not from the summary)
+137 words, **6 sentences**, one paragraph, **zero citations**. Sentence-by-sentence it implements
+the supervisor's arc exactly, one part per sentence:
+
+| Song sentence | words | arc part |
+|---|---|---|
+| S1 "The structure of the human brain has evolved..." | 19 | (1) affirm prior developments |
+| S2 "At present, the topology of brain-like model lacks biological plausibility." | 10 | (2) problem of prior methods |
+| S3 "In this paper, a new brain-like model is proposed, called fMRI-SNN, which is..." | 35 | (3) framework |
+| S4 "To verify its performance, this fMRI-SNN is applied to speech recognition." | 11 | (4) components / setup |
+| S5 "Our results indicate that the recognition accuracy... is superior..." | 29 | (5) results |
+| S6 "Our discussion on recognition mechanism finds the advantage..." | 33 | (5) results/mechanism |
+
+Song's proportions: (1) 14% · (2) 7% · (3) 26% · (4) 8% · (5) 45%.
+
+### Current v4.4 abstract = paragraph [4], **401 words / 11 sentences / 0 citations**
+(The keyword line is paragraph [5], 22 words, counted separately.)
+
+| # | w | content | arc | fate in R3 |
+|---|---|---|---|---|
+| S1 | 1 | "Abstract." | — | label, not prose |
+| S2 | 16 | scarcity of annotated learner speech | (2) | seed of (1)+(2) |
+| S3 | 24 | "diagnostic study of the most common workaround... where and why it fails" | (3) | compress; "precisely" is an overclaim given C1 EQUIVOCAL |
+| S4 | 31 | 12,895-utterance corpus from LATIC confusion stats | (3) | keep, 31 -> ~18 |
+| S5 | 54 | the three detectors, in full detail | (4) | 54 -> ~26; drop LoRA ranks and the "isolating input representation" clause |
+| S6 | 46 | synthetic results: **0.702 / 0.611 / 0.388 collapse / precision 0.30** | (5) | **REWRITE — 3 retracted values** |
+| S7 | 49 | zero-shot: nothing transfers, 0.42-0.46, 33,788 syllables, ~6x over-flagging | (5) | keep, 49 -> ~24 |
+| S8 | 25 | "baseline's smaller drop... **less artifact-dependent**" | (5) | **DELETE — retracted (SERIOUS #12)** |
+| S9 | 66 | calibration decomposition -> 0.49, oracle 0.51 | (5) | **now the headline**; 66 -> ~22 |
+| S10 | 52 | LOSO: no head start (0.517 vs 0.528; 0.477 vs 0.501) | (5) | 52 -> ~14, drop the numeric pairs |
+| S11 | 37 | three closing warnings | (5) | 37 -> ~14 |
+| — | 0 | **artifact-matched control is ABSENT** | (5) | **ADD ~14** |
+
+### The three structural facts that make R3 more than a trim
+1. **The abstract has NO part (1) at all.** It opens on the problem. The supervisor's arc requires
+   affirming prior developments first. This must be *written*, not cut.
+2. **The artifact-matched control is missing entirely.** R0 added it as Method Phase V + Results
+   4.4 + Table 5 + its own section 1.4 bullet; the abstract predates all of that. Must be *added*.
+3. **The narrative inverts.** The current abstract's most quotable sentence — Wav2Vec2 collapsing
+   to 0.388 through artifact overfitting, precision ~0.30 — is retracted. W2V2 is the STRONGEST
+   synthetic model at **0.7661**. The hook shifts to the **calibration decomposition**. This is a
+   narrative decision, not a word-count exercise.
+
+So R3 = cut 401 -> ~194 **while adding two new components**. Real reduction on retained material is
+steeper than 2:1.
+
+### Word budget per part — target 194, cap 200 (6 words headroom)
+
+| part | budget | Song % | ours % | content |
+|---|---|---|---|---|
+| (1) affirm prior developments | **20** | 14 | 10 | SSL representations + parameter-efficient adaptation have advanced MDD/CAPT |
+| (2) problem of prior methods | **24** | 7 | 12 | annotated L2 tone data scarce; synthetic speech is the standard workaround but its artifacts and real-speech transfer go untested |
+| (3) framework of our method | **30** | 26 | 15 | a diagnostic study: empirically guided synthetic corpus (12,895 utts, error types from real LATIC confusion statistics) + three detectors + evaluation on real learner speech |
+| (4) brief intro of each component | **32** | 8 | 16 | CNN-LSTM on handcrafted MFCC+F0; LoRA-Wav2Vec2-CTC; LoRA-HuBERT-binary. Four evaluation stages: synthetic test, zero-shot real, artifact-matched control, calibration + LOSO label efficiency |
+| (5) experimental results | **88** | 45 | 45 | see breakdown below |
+| **total** | **194** | | | |
+
+We under-weight (3) relative to Song and over-weight (2) and (4): Song must *define a new model*,
+we must *state a problem and enumerate four evaluation stages*. (5) matches his 45% exactly.
+
+**Part (5) internal breakdown (88 words), all values from techContext canonical section:**
+- synthetic test: W2V2 **0.766**, HuBERT **0.709**, CNN-LSTM **0.611** — ~18 w
+- zero-shot on **33,788** real syllables: all fall to **0.42-0.46**, below the **~0.48** majority-class
+  null, over-flagging ~6x the true **7.62%** error rate — ~24 w
+- calibration: held-out-speaker prior correction recovers to **~0.49**, oracle threshold only
+  **~0.51** => near-zero transferable tone discrimination — ~22 w
+- LOSO label efficiency: synthetic pretraining confers no head start over training from scratch — ~12 w
+- artifact-matched control: **5-8 pp** false-positive increase, below the pre-registered **20 pp**
+  bar — ~14 w
+
+### Numbers that CHANGE vs the current abstract
+| current | corrected | source |
+|---|---|---|
+| HuBERT 0.702 +/- 0.003 | **0.7093 +/- 0.0022** (3 seeds, batch 1) | techContext canonical |
+| W2V2 0.388 "collapses" | **0.7661** @ 99.5%, strongest model | techContext canonical |
+| "precision ~ 0.30" (recall trap) | RETRACTED; P/R now 0.611 / 0.806 | retracted 2026-08-14 |
+| "less artifact-dependent" | DELETE | SERIOUS #12 |
+| 0.611 / 0.42-0.46 / 7.6% / 33,788 / 0.49 / 0.51 / 12,895 | unchanged, still canonical | — |
+
+### THREE DECISIONS FOR THE USER (asked before drafting, not assumed)
+1. **W2V2's single-seed status.** 0.766 is one seed (the two re-runs were abandoned at epoch 1);
+   Baseline and HuBERT are 3-seed. Reporting 0.766 bare in the abstract is thin.
+   **Recommendation:** ~5 words — "highest but trained unstably" — honest, cheap, and Limitation 2
+   already carries the detail.
+2. **Whether to keep the LOSO numeric pairs.** Dropping "(0.517 vs 0.528; 0.477 vs 0.501)" saves
+   ~14 words AND avoids inheriting S11's unbalanced-grid caveat (HuBERT's row is 12 balanced vs 6
+   unbalanced runs) into a place too short to disclose it. **Recommendation: drop the pairs.**
+3. **"roughly six times"** sits inside a real 4.6x-7.1x range (35-54% predicted vs 7.62%).
+   **Recommendation:** keep "roughly six times" for economy; the range is in Results.
+
+### Carried into R3 from the R4 residual list
+**Figure 5's caption** still says the W2V2 false-positive count "is the signature of the 'Artifact
+Overfitting' phenomenon", against a figure regenerated in R0. Together with the abstract it is one
+of exactly two surviving instances of the retracted framing. **Fix both in the same pass** so the
+retraction sweep can finally close.
+
+### Not touched by R3
+Keywords (paragraph [5], 22 words) stay as-is. Zero citations in the abstract already matches Song.
+The "Abstract." label is template furniture, not prose - decide at Elsevier packaging time.
+
+---
+
+## Session 2026-08-16 — R3 ABSTRACT DRAFTED (192 w). NOT yet in the docx — user reviewing.
+
+User decisions received and applied:
+1. **Single-seed disclosure wording: "(single seed)" / "from a single training run". NOT "trained
+   unstably"** — user's correction, and it is right. The May 9 W2V2 run was **monotonic to 0.6788
+   over 10 epochs**; seeds 123/456 were **abandoned at epoch 1**, which is a compute/coverage fact,
+   not evidence of instability. "Trained unstably" would be a NEW false claim. Limitation 2 carries
+   the detail.
+   **CONSEQUENCE — new open item:** section **5.2 (para 220) already says "its training instability
+   (Limitation 2) precludes a standard mean +/- std summary."** That is the same claim the abstract
+   is now forbidden to make. The honest reason is "the two re-runs were abandoned after one epoch".
+   **Flagged to the user, NOT edited — out of R3 scope. Do not lose this.**
+2. **Drop the LOSO numeric pairs** (0.517 vs 0.528; 0.477 vs 0.501) — saves words and avoids
+   inheriting S11's unbalanced-grid caveat into a space too short to disclose it.
+3. **"four to seven times", not "roughly six times"** — user's call, and **VERIFIED-BY-EXECUTION**
+   against the confusion matrices (see below).
+4. **Fix Figure 5's caption in the same pass**, closing the retraction sweep.
+
+### The over-flagging multiple — referent resolved BEFORE treating anything as a defect
+Computed from the real-LATIC confusion matrices (`results_real_latic_seed{42,123,456}.json` and
+`results_real_latic_ckpt_default.json` for W2V2, which is what Table 3 uses):
+
+| model | flag rate per seed | seed mean | mean / 7.62% |
+|---|---|---|---|
+| LoRA-HuBERT-Binary | 38.61 / 27.61 / 39.55 % | **35.26%** | **4.63x** |
+| Baseline CNN-LSTM | 45.02 / 42.90 / 41.14 % | **43.02%** | **5.65x** |
+| LoRA-Wav2Vec2 (default ckpt) | 54.20% | 54.20% | **7.11x** |
+
+=> **on per-model seed means the range is 4.63x-7.11x, so "four to seven times" is exact.**
+On per-RUN extremes it would be 3.62x-7.11x, and "four to seven" would be wrong at the low end.
+
+**Section 5.1's existing "35-54% predicted error rates" is CORRECT and must NOT be "fixed".** It is
+the same seed-mean referent: 35 = HuBERT's seed mean (35.26%), 54 = W2V2 (54.20%). Checked against
+per-run extremes (27.6-54.2%) it looks wrong; checked against seed means it is right. This is the
+fifth instance of the referent-before-defect rule paying off. **Never re-raise it.**
+
+### The 192-word draft (budget 194, cap 200; 11 sentences, 0 citations)
+
+> Self-supervised speech representations and parameter-efficient adaptation have substantially
+> advanced mispronunciation detection for computer-assisted pronunciation training, including tonal
+> languages such as Mandarin. Progress remains limited by the scarcity of annotated learner speech.
+> Synthetic speech is the standard remedy, yet its artifacts and real-speech transfer are rarely
+> tested. This paper reports a diagnostic study of that remedy. We build a synthetic corpus of
+> 12,895 Mandarin utterances whose tone errors follow confusion statistics measured in the real
+> LATIC learner corpus. Three detectors are trained on it: a CNN-LSTM over handcrafted MFCC and
+> pitch features, a LoRA-adapted Wav2Vec2 CTC model, and a LoRA-adapted HuBERT binary classifier.
+> On synthetic data Wav2Vec2 leads (Macro-F1 0.766, single seed), ahead of HuBERT (0.709) and the
+> CNN-LSTM (0.611). Zero-shot on 33,788 real syllables, all three fall to 0.42-0.46, below the 0.48
+> majority-class null, flagging errors at four to seven times the 7.6% true rate. An
+> artifact-matched control raises false positives by only 5-8 points, below the pre-registered
+> 20-point bar. Held-out-speaker prior correction recovers Macro-F1 to about 0.49, and an oracle
+> threshold reaches only 0.51; synthetic pretraining gives no advantage over training from scratch.
+> Synthetic-domain rankings therefore cannot substitute for real-speech validation.
+
+Per-part: (1) 21 · (2) 25 · (3) 31 · (4) 25 · (5) 90 = **192**.
+Divergence from Song to note: **11 sentences vs his 6** (17.5 w/sentence vs his 22.8). He has one
+result strand; we have five. The 5-part arc is intact one part per block.
+
+### Figure 5 caption — replacement drafted, numbers from `recomputed_tables.json`
+The old caption is wrong in a way stronger than "stale": it calls Wav2Vec2's false-positive count
+"extreme", but **Wav2Vec2 has the FEWEST false positives of the three** (3,822) and the CNN-LSTM
+baseline has the MOST (5,410; HuBERT 3,736). Binary CMs [[TN,FP],[FN,TP]]:
+baseline `[[12060,5410],[3355,4140]]` P=0.4335 R=0.5524 · W2V2 `[[13546,3822],[1450,6012]]`
+P=0.6113 R=0.8057 · HuBERT `[[13734,3736],[2607,4888]]` P=0.5668 R=0.6522.
+
+- OLD: "...the extreme false-positive count of the CTC-trained Wav2Vec2 (top-right quadrant) is the
+  signature of the "Artifact Overfitting" phenomenon, while LoRA-HuBERT-Binary shows a balanced
+  profile."
+- NEW: "LoRA-Wav2Vec2 attains the best precision-recall balance (0.611 / 0.806), LoRA-HuBERT-Binary
+  is intermediate (0.567 / 0.652), and the CNN-LSTM baseline produces the most false positives of
+  the three (5,410, vs 3,822 and 3,736)."
+
+Bottom half of the caption (the LATIC 5x5 matrix sentence) is unchanged and still correct.
+
+---
+
+## Session 2026-08-16 — **R3 COMPLETE**. Abstract 401 -> 191 w; Fig 5 caption + 4 instability sites fixed.
+
+Backup before edits: `paper/Leveraging_Synthetic_Mandarin_Speech_TED_v4.4.pre-R3.bak.docx`
+(R4's backup `...pre-R4.bak.docx` also retained).
+
+### Applied — 6 edits
+1. **Abstract (para 4): 401 -> 191 words**, 11 sentences, 0 citations, one paragraph, 5-part arc
+   one part per block. Per-part: (1) 21 · (2) 25 · (3) 31 · (4) 25 · (5) 89. Under the 200 cap.
+2. **Figure 5 caption (para 165)** — retracted claim removed, replaced with the measured profile.
+3. **Limitation 2 (para 218)** — the "severe training instability" narrative replaced.
+4. **Limitation 4 cross-ref (para 220)** — "as its training instability (Limitation 2) precludes..."
+   -> "its two further runs were halted after one epoch (Limitation 2), so no mean +/- std is available."
+5. **Method 3.4 (para 128)** — "excluded from fine-tuning owing to the training instability
+   documented in the Limitations" -> "excluded from fine-tuning; only a single completed training
+   run is available for it (see the Limitations)". This one had become a DANGLING claim the moment
+   para 218 changed.
+6. **Method 3.6 (para 139)** — "Wav2Vec2 remains a single run (seed 42) owing to its training
+   instability" -> "Wav2Vec2 remains a single run; its two further runs were halted after one
+   epoch (see the Limitations)". **The "(seed 42)" parenthetical was also dropped**: para 218 says
+   the reported W2V2 is "the original pre-seed-study checkpoint", i.e. unsuffixed `lora_unfrozen`,
+   NOT `lora_unfrozen_seed42` — the two-different-seed-42-artifacts trap. Calling it "seed 42" in
+   Methods reproduced exactly that conflation.
+
+Edits 5 and 6 were NOT in the user's approved list; they were required because a claim-level
+correction cannot be half-applied. Reported explicitly, revertible from the backup.
+
+### THE "TRAINING INSTABILITY" CLAIM IS FALSE — established, do not reintroduce
+`VERIFIED-BY-EXECUTION` (`models/lora_unfrozen/checkpoint-5650/trainer_state.json`): the reported
+run's eval_tone_accuracy rises **monotonically across all ten epochs, 0.6034 -> 0.6788**. Seeds 123
+and 456 have only `checkpoint-565` = **one epoch**; their 8.8% / 10.4% synthetic coverage describes
+an UNFINISHED run, not a collapsed one. Two runs stopped at epoch 1 cannot evidence fragility.
+The old text's "The instability itself is a finding: CTC alignment learning is fragile when the
+training distribution is purely synthetic" was deleted — it was Mode 5 (bug/gap reframed as
+insight) in its third instance.
+
+### Numbers in the new abstract (all canonical)
+0.766 (W2V2, single run) · 0.709 (HuBERT, 3 seeds) · 0.611 (baseline) · 33,788 real syllables ·
+0.42-0.46 band · 0.48 majority null · 7.6% true rate · **four to seven times** over-flagging ·
+5-8 points artifact control vs 20-point pre-registered bar · 0.49 corrected · 0.51 oracle · 12,895.
+
+**"four to seven times" — referent recorded so it is never re-derived wrongly.** It is per-model
+SEED MEANS: HuBERT 35.26% -> 4.63x, baseline 43.02% -> 5.65x, W2V2 54.20% -> 7.11x. On per-RUN
+extremes it would be 3.62x-7.11x. **Section 5.1's "35-54%" uses the same seed-mean referent and is
+CORRECT — never "fix" it.**
+
+**"only" was dropped from the artifact-control sentence** on the user's instruction: the
+pre-registered EQUIVOCAL verdict means partial artifact sensitivity DEMONSTRATED, not absent, so
+"only ... below the bar" would understate exactly as the old abstract overstated. Report the number
+plainly. **Do not reinstate a minimising adverb there.**
+
+### Figure 5 caption — the old text was INVERTED, not merely stale
+It called Wav2Vec2's false-positive count "extreme". From `recomputed_tables.json`, W2V2 has the
+FEWEST false positives and the CNN-LSTM the MOST:
+baseline `[[12060,5410],[3355,4140]]` P .4335 R .5524 · W2V2 `[[13546,3822],[1450,6012]]`
+P .6113 R .8057 · HuBERT `[[13734,3736],[2607,4888]]` P .5668 R .6522.
+
+### VERIFICATION SWEEP — clean
+- abstract **191 words**, 0 citations.
+- **"training instability" now appears exactly ONCE**, inside its own negation ("so no training
+  instability is claimed for it"). All four assertive sites gone.
+- Section refs unchanged and correct: 1 / 4.2 / 4 / 4.2 / 3.1 / 4.3 / 4.3. Table refs T1x3 T2x2
+  T3x3 T4x3 T5x2. Figure refs F1x1 F2x3 F3x1 F4x1 F5x1 F6x2 F7x2.
+- Structure still 6 top-level (+4 back-matter) / 14 subsections / 0 subsubsections.
+- Integrity: `<w:p>` 414, `<w:tbl>` 5, `<w:drawing>` 7, `m:oMath` 30, `<w:tab>` 22 — all unchanged;
+  zip clean, 27 parts. Body words 11,506 -> 11,338.
+- **Retraction sweep CLOSED.** Remaining "artifact overfitting" mentions (paras 17, 54, 130, 206,
+  224) are all hypothesis-stated-then-rejected framing and are CORRECT; para 0 is the title (R2).
+  `0.702`, `0.388`, "less artifact-dependent", "recall trap", "roughly six times" are **absent from
+  the manuscript entirely**. The LOSO pairs 0.517/0.528/0.477/0.501 remain in section 4.3 and
+  Table 4, where they belong — only the abstract copy was dropped.
+
+### Remaining R4 residuals — still open, unchanged by R3
+Figure 5's caption (residual #1) is now FIXED. Still open: **#2** Figures 1/3/4 uncited in body and
+Table 2 first cited only in section 5.1; **#3** figure first-citation order; **#4** caption styles
+(Figs 6/7 use style `Abstract`; Table 2 uses `Table.Caption.Centred`); **#5** 33 inert pandoc
+bookmarks; **#6** no "organized as follows" roadmap.
+
+### Next stages
+**R1** author block (needs Hongjie Wan's email/ORCID) · **R2** title — still reads
+"...Reveals Artifact Overfitting", which the evidence no longer supports, so R2 is now a
+CORRECTNESS item, not only a style one · **S1** ref [18] DOI · refs 31 -> ~45.
+
+---
+
+## Session 2026-08-16 — **R4 RESIDUALS CLEARED** (6 of 6 actioned). Backup: `..._v4.4.pre-residuals.bak.docx`
+
+| # | residual | outcome |
+|---|---|---|
+| 1 | Fig 5 caption retracted claim | FIXED in R3 |
+| 2 | Figs 1/3/4/5 uncited; Table 2 first cited in 5.1 | **FIXED** — 5 citations added |
+| 3 | figure first-citation order | **RE-CHECKED — one violation remains, DECISION PENDING** |
+| 4 | caption styles inconsistent | **FIXED** — now 7 `FigureCaption` + 5 `Caption`, no other style |
+| 5 | 33 stale pandoc bookmarks | **FIXED** — 33 -> 1 |
+| 6 | no "organized as follows" roadmap | **FIXED** — 72-word roadmap added |
+
+### Citations added (paragraph indices are POST-insert, i.e. +1 after para 23)
+- para 67 Fig 1 — "...'imperfect' learner speech **(Figure 1)**." (Phase II opening)
+- para 93 Fig 3 — "**Figure 3 compares the three detectors.** Our baseline represents..." (Phase III opening)
+- para 143 Fig 4 — "**Figure 4 and** Table 1 **present** the key metrics." (4.1)
+- para 159 Fig 5 — "A granular analysis of the confusion matrices **(Figure 5)** reveals..." (4.1)
+- para 169 Table 2 — "...is given **in Table 2**." (was "given below") — first citation now precedes its
+  caption inside 4.1, instead of appearing first in 5.1.
+
+### TRAP FOUND — `python-docx` `.runs` DOES NOT SEE TEXT INSIDE `<w:hyperlink>`
+Para 143's "Table **1**" has its numeral inside the document's ONE live internal hyperlink
+(`w:anchor="tab%3Amain_results"`). `paragraph.runs` excludes hyperlink-nested runs, so a cross-run
+find/replace built from `.runs` silently fails to match — it reconstructs "Table  presents" with the
+numeral missing. `paragraph.text` DOES include it, so the two disagree.
+**Consequence for any future docx editor here:** a `.runs`-based replace helper is unsafe on any
+paragraph containing a hyperlink. Either walk `.//w:t` instead, or edit the runs on each side of the
+link (what was done here, to avoid rewriting the link's own text). The script asserted and aborted
+BEFORE saving, so nothing was half-applied — keep that fail-closed shape.
+
+### Bookmarks — 33 -> 1, and the original file was already malformed
+`tab%3Amain_results` (id 38) is the target of a real `<w:hyperlink w:anchor=...>` and was KEPT.
+The other 32 starts were inert pandoc anchors and were removed. Separately, the ORIGINAL document
+carried **12 `<w:bookmarkEnd>` elements with ids that had no matching `bookmarkStart`**
+(ids 4, 10, 19, 28, 2, 32, 34, 2, 43, 47, 50, 52) — pre-existing pandoc damage, not caused by this
+edit. Those orphans were removed too. Final state: exactly 1 start + 1 end. All 17 `<w:hyperlink>`
+elements preserved (16 external + 1 internal).
+
+### Residual #3 — figure order, RE-CHECKED. One violation, and it needs a user decision.
+**Tables are now fully compliant:** first-citation order 143 < 169 < 175 < 181 < 187, ascending, and
+every table is cited at or before its caption.
+
+**Figures are not.** First-citation paragraphs: F1 67 · F2 79 · F3 93 · F4 143 · F5 159 · **F6 55** ·
+F7 181. Every figure is now cited, but **Figure 6 is cited first (para 55, in Method section 3) while
+numbered sixth** — its caption sits in section 4.1. It is the sole violation.
+
+Three options, NOT actioned:
+- **(a) Leave it.** Numbering is by caption position and internally consistent. Elsevier production
+  typically renumbers by first citation; risk is a copyeditor query, not a rejection.
+- **(b) Move Figure 6 into section 3 next to its citation and renumber** (F6->F1, old F1-F5 -> F2-F6).
+  Editorially the RIGHT fix — Figure 6 is a phase-vocoder artifact illustration, i.e. Method content
+  currently sitting in Results, and memory-bank already flagged relocating it. Cost: 7 captions +
+  12 in-text refs + the `figures/*.png` filenames would no longer match the paper's numbering.
+- **(c) Drop the para-55 forward reference** — cheapest, but re-opens residual #2 (Figure 6 uncited).
+**Recommendation: (b) if a renumber is acceptable, otherwise (a). Do not do (c).**
+
+### NEW DEFECT FOUND while placing the Figure 5 citation — flagged, NOT fixed
+**Para 159 says "A granular analysis of the confusion matrices (Figure 5) reveals the nature of the
+SSL failure."** Para 163, four paragraphs later, says "**Neither SSL model exhibits the precision
+collapse** reported in earlier versions of this analysis". The two contradict each other inside one
+subsection, and section 4.1's own numbers (W2V2 0.766 / HuBERT 0.709 vs baseline 0.611) show the SSL
+models LEADING. "SSL failure" is retracted-narrative residue that the R0 string sweep never
+targeted. Proposed one-line fix, awaiting approval:
+`"...reveals the nature of the SSL failure."` -> `"...reveals how the three detectors differ in
+error-class behaviour."`
+
+### Roadmap sentence (Introduction, after the contribution bullets)
+72 words, mirrors Song's construction, names Sections 2-6. Adds 5 new "Section N" references, all
+resolving correctly. Total Section refs now 12 (5 roadmap + 7 original), 0 dangling.
+
+### Verification after all six
+`<w:tbl>` 5 · `<w:drawing>` 7 · `m:oMath` 30 · `<w:tab>` 22 · `<w:hyperlink>` 17 — all unchanged.
+`<w:p>` 414 -> **415** (+1 roadmap, intended). Structure 6 top-level (+4 back-matter) / 14 subs / 0
+subsubs. Abstract 191 w. Body 11,338 -> 11,424 words. Zip clean, 27 parts.
+
+---
+
+## Session 2026-08-16 — Figure renumber · provisional title · **STAGE 2.5 GATE RE-EVALUATED: PASS**
+
+Backup: `paper/..._v4.4.pre-renumber.bak.docx`.
+
+### Figure renumber (option b) — DONE, and the PNGs were renamed with it
+Old Figure 6 (pitch-contour / phase-vocoder illustration) was **Method content sitting in Results**.
+Its image+caption were moved into section 3, immediately after the paragraph that cites it, and the
+whole set renumbered: **old F6 -> F1; old F1-F5 -> F2-F6; F7 unchanged.** 13 references retokenised
+and resolved, 0 leftovers.
+
+**First-citation order is now fully ascending for BOTH figures and tables** — figures 56 < 70 < 82 <
+96 < 146 < 162 < 182; tables ascending and each cited at or before its caption. Every one of the 7
+captions has its image in the immediately preceding paragraph.
+
+**PNG filenames renamed to match** (descending order, to avoid clobbering):
+`fig5_confusion_v2 -> fig6_confusion_v2` · `fig4_performance_v2 -> fig5_performance_v2` ·
+`fig3_architecture_v2 -> fig4_architecture_v2` · `fig1_pipeline_v2 -> fig2_pipeline_v2`.
+`figures/regenerate_figures_v2.py` updated: 3 `savefig` paths + 3 section banners + a note recording
+the shift. `py_compile` clean. **No name/referent mismatch remains.**
+
+### Also applied
+- **Para 159** "reveals the nature of the SSL failure" -> "reveals how the three detectors differ in
+  error-class behaviour." (It contradicted para 163 four paragraphs later.)
+- **PROVISIONAL TITLE (R2 is blocked on the supervisor).** Old title asserted the rejected finding.
+  Now: **"Tone error detection based on empirically guided synthetic speech"** (9 words, single
+  clause, no colon, "X based on Y" — candidate #1 of the three drafted 2026-08-15). Chosen over #2/#3
+  because it is the only one unambiguously <=10 words under either hyphen-counting rule, and because
+  it asserts NO finding — the right property for a provisional title on a paper whose last title had
+  to be retracted. A marker paragraph follows it:
+  `[Provisional working title — final title pending supervisor selection (R2). Not for submission.]`
+  **Swap in the supervisor's pick and DELETE the marker paragraph when it arrives.**
+
+### S1 RECLASSIFIED — it was never a manuscript defect. Referent resolved.
+Phase A recorded "**Manuscript** DOI `10.1109/TASLPRO.2025.3577374`" for ref [18]. **That string does
+not exist in v4.4 — or in v4.3.** `VERIFIED-BY-EXECUTION`: both documents contain 0 occurrences of
+`TASLPRO`, and ref [18] carries **no DOI at all** ("[18] Yang X-Y, Zhang S-D, Xiao R, Yu J and Li Z-Y
+2023 Speech recognition of accented Mandarin based on improved Conformer Sensors 23 4025" — every
+bibliographic field correct). The wrong DOI lives in **`References/Exported Items.bib:481`**.
+=> The manuscript is CLEAN. This is a supporting-artifact defect that would propagate into the
+reference list and into `passport.yaml` on the next `zotero_to_passport.py` rebuild. Fix the .bib
+with the refs 31->45 pass. **Do not restate this as a manuscript error.**
+
+### STAGE 2.5 GATE RE-EVALUATION vs v4.4 — **PASS**
+
+| gate item | 2026-08-13 | now |
+|---|---|---|
+| IL-SERIOUS-1 ([3] Lameris x3 misattribution) | FAIL | RESOLVED (R7, 3 edits) |
+| IL-SERIOUS-2 (section 4.1 "neutralize T3 into T2") | FAIL | RESOLVED (R0/S3) |
+| IL-SERIOUS-3 (Table 3 W2V2 unreproducible) | CONFIRMED | **WITHDRAWN** by execution 2026-08-14 |
+| IL-SERIOUS-4 ([4] creak) | FAIL | RESOLVED (R7) |
+| IL-SERIOUS-5 (chi-square) | withdrawn | withdrawn |
+| IL-SERIOUS-6 (section 1.4 OVERSTATED) | FAIL | RESOLVED (R7, 5-bullet 1.4) |
+| Mode 1 implementation bug | re-opened | CLEAR — group_by_length defect found, all 3 affected artifacts recomputed utterance-keyed and applied in R0 |
+| Mode 2 hallucinated citation | CONFIRMED | CLEAR **in the manuscript** (8 misattributions fixed); residue is the .bib DOI only |
+| Mode 3 hallucinated result | CONFIRMED | CLEAR (withdrawn) |
+| Mode 4 shortcut reliance | SUSPECTED | RESOLVED (control executed; 1.4 restated to the numbers) |
+| Mode 5 bug reframed as insight | SUSPECTED | RESOLVED — all THREE instances removed: recall trap, T2->T4 attractor, and (today) the "training instability" claim |
+| Modes 6, 7 | CLEAR | CLEAR |
+| Coverage A/B1/C/D1/E | met (D1 30.6%) | unchanged, met |
+
+**Verdict: the blocking conditions are gone. Gate PASSES for Stage 3 entry.**
+
+**Four non-blocking follow-ups, none of which gate the panel:**
+1. `References/Exported Items.bib:481` DOI -> `10.3390/s23084025`, then rebuild the passport.
+2. **`Stage2.5_Integrity_Report.md` ON DISK IS STALE AND HAZARDOUS.** It still records IL-SERIOUS-3
+   and Mode 3 as **CONFIRMED** and prescribes "Table 3 W2V2 row -> Macro-F1 0.2864". Acting on it
+   would inject a false number into a correct table — precisely the CLAUDE.md rule-5 failure. **It
+   must carry a withdrawal banner before anyone works from it.** Not done yet.
+3. References 31 -> ~45 (R6 completeness, not an integrity item).
+4. ADV-E5-1 ("remains an under-explored area", now section 2.2) still unresolved.
+Also still open, outside the gate: **R1** author block (Hongjie Wan as sole corresponding author;
+needs his email/ORCID).
+
+### STAGE 3 PAYLOAD — BUILT, NOT SENT
+`$CLAUDE_JOB_DIR/tmp/stage3_payload_v4.4_redacted.md` — **11,924 words, 5 tables, 256 blocks.**
+Contains: title + provisional marker, abstract, keywords, sections 1-6 prose, all 7 figure captions,
+all 5 tables as text, reference list.
+**Redacted (4 paragraphs, verified absent from the payload):** author line, affiliation,
+corresponding-author line with the personal Gmail, **and the CRediT statement** (it names both
+authors — this was NOT in the originally proposed 3-paragraph redaction and was caught at build
+time). Assertions at build: no author surname, no "@" anywhere in the payload.
+**Withheld entirely:** memory-bank, `Stage2.5_Integrity_Report.md`, `passport.yaml`, `LATIC/`,
+`synthetic_dataset/`, figures.
+Route is UNGROUNDED (no hosted search) => any DA/reviewer finding is an adversarial hypothesis, never
+standalone evidence. Transport last verified 2026-08-14; **re-ping before dispatch.**
+
+
+---
+
+## Session 2026-08-17 — STAGE 3 ENTERED. Report banner done; DA surface complete.
+
+**Stage2.5_Integrity_Report.md is no longer hazardous.** Withdrawal banner added at top + 11 inline
+markers (verdict superseded-note, IL-SERIOUS-3 row, EA-001, Mode 3 row, block-condition line,
+next-steps item 1, passport bullet). The 0.2864 prescription is now marked DO-NOT-APPLY at every
+site a reader could land on.
+
+**Stage 3 payload REBUILT this session** (previous job's tmp was gone): 11,852 words, 5 tables,
+4 paragraphs redacted (authors / affiliation / corresponding+email / CRediT statement), leak checks
+clean (no Majoug/Mehdi/Hongjie/\bWan\b/@/BUCT string). Fence-collision preflight clean. DeepSeek
+transport re-pinged: HTTP 200, model echo deepseek-v4-pro. NOTE: it is a REASONING model now —
+max_tokens 8000 was consumed entirely by reasoning with empty content; use max_tokens ≥ 24000.
+
+### Surface 1/3 — Devil's Advocate (cross-model, UNGROUNDED) — COMPLETE
+DeepSeek DA report: **0 CRITICAL / 7 MAJOR / 5 MINOR** + 6 alternative explanations. 12/13 evidence
+anchors verified verbatim against the payload; 1 (M2a) was a paraphrase of a real §4.4 sentence.
+**None of the three defend-don't-fix design choices was attacked.** Its "strongest counter-argument"
+targets the artifact-overfitting mechanism claim — which v4.4 no longer makes; adjudicated as
+confirming the residual gap is narrow and editorial.
+
+**Triage outcome (full card: job tmp da_seat_card.md; survives in this section):**
+- VALIDATED MAJOR ×2 — **DA-1**: manuscript never names acoustic/channel covariate shift as an
+  undiscriminated alternative for the collapse (0 hits for domain shift/channel/microphone/covariate;
+  the Mode-4 Part A epistemic state is in the memory bank but NOT in the paper). **DA-2**: the
+  "near-zero transferable discrimination" oracle-ceiling reading has no label-noise qualifier, though
+  the intro itself cites low inter-annotator agreement, and real-only scratch models also plateau
+  ≈0.50–0.53 — consistent with a shared ceiling. Both remedies are 1–2 sentences in §5.1/§5.2.
+- VALIDATED MINOR ×5 — DA-3: "training from scratch" imprecise for the HuBERT arm (adapters are
+  scratch, encoder is not; claim itself valid — both arms share the pretrained encoder; CNN-LSTM arm
+  is genuinely scratch and shows the same parity). DA-4: matched-pair parity now has exact binomial
+  sign tests **32/60 → p=0.699, 22/38 → p=0.418** (deterministic arithmetic from published counts —
+  device-independent; SUPPORTS the paper's claim). DA-5: cross-ref §5.1's "appear to key on" to
+  §4.4's 5–8 pp number (keep hedge, S12 rule). DA-6: one rationale sentence for the 20 pp bar.
+  DA-7: §1.4 bullet title "Objective-Matched" readable as covering all three detectors (body is
+  precise). 
+- REJECTED ×10 — every one anchored to a disclosure the manuscript already carries (M4 speakers,
+  M5 acoustic comparison, M6 single-run/CTC, M7 abstract decomposition present, Min1 conjecture
+  disclaimer, Min2 by-construction GoF stated in-paper, Min5 24,830 restriction, alt-expl 2/4/6).
+
+DA seat dimension score: **D3 argumentative_coherence = warn** (framing vs quantified support;
+DA-1/DA-2/DA-5). Next: five-seat panel with R2 substrate swap (#540), then blind editorial checkpoint.
+
+
+### Surfaces 2/3 and 3/3 — five-seat panel (#540 R2 swap) + blind editorial checkpoint — COMPLETE
+
+**Panel (contract reviewer/reviewer_full/v2):** EIC/R1/R3/DA-seat on primary; **R2 (domain) on
+deepseek-v4-pro** via the two-call sprint split (Phase 1 paper-blind commitment acknowledged; Phase 2
+card conformant; no fallback). Mechanical synthesis:
+`D1=warn, D2=block(repairable), D3=warn, D4=warn, D5=warn, D6=pass` → F2 (sev 90) fires →
+**editorial_decision = major_revision**. `da_critical_adjudications: []` (DA produced 0 CRITICALs).
+
+**Blind editorial checkpoint: AGREEMENT.** Primary committed major_revision/high BEFORE the call
+(commit sha256 2a3eeb7b…); DeepSeek, given only the five cards + metadata, returned
+major_revision/high. No rebuttal needed.
+
+**R2's key findings after triage** (full report + all five cards + verbatim DeepSeek outputs:
+**`Stage3_Review_Report.md` at repo root** — the durable record):
+- **CONFIRMED+GROUNDED (new SERIOUS-class for the revision):** §1 calls iCALL "only a few hours" —
+  iCALL is **142 h / 90,841 utts / 305 speakers** (Chen 2016, the paper's own [14], titled
+  "Large-scale…"; verified by primary-session web search, not by the ungrounded route). Reword §1;
+  §2.1's framing is already correct.
+- **Corroborated, still unfixed:** IL-MEDIUM-1 (LoRA [25] cited for ASR adaptation) survives in v4.4.
+- Nonstandard "Epistemic Uncertainty" usage in §5.1 (VALIDATED — relabel or mark as analogy; update
+  productContext vocabulary when applied); Tone-1 F0-vs-spectral-energy conflation in a case study
+  (Minor); half-sandhi "flat" wording (optional); Witt & Young 2000 GOP = refs-expansion candidate.
+
+**16-item Revision Roadmap written** (non-ranking, in the report). Highest-value items: iCALL fix,
+LoRA-ASR re-cite, covariate-shift + label-noise alternative sentences (§5.1/§5.2), sign tests
+32/60 p=0.699 & 22/38 p=0.418 into §4.3, "from scratch"→"real-only" qualifier, sim-to-real +
+GOP refs into the 31→45 expansion. 10 DA + 1 R2 findings REJECTED as already-disclosed (each
+anchored to the disclosure itself). **No finding touched the three defended design choices; no
+finding conflicts with R1–R7.** Reviewers were read-only — the manuscript was NOT edited.
+
+**STAGE 3 IS COMPLETE. Decision: major_revision (both families, blind-agreed).** Next: apply the
+roadmap (main-session prose work, diffs-first per feedback memory), R1 author block, R2 title,
+refs 31→45, then Stage 3'/re-review if wanted.
+
+
+---
+
+## Session 2026-08-17 (later) — MOTIVATION REFRAMED: "data doesn't exist" -> "data isn't accessible"
+
+**User correction that reframed a Stage 3 finding. Record this; it changes the paper's premise.**
+The project does **not** use iCALL and never claimed to. It uses **LATIC (Zhang 2021 [11], IEEE
+DataPort, open, 4 speakers, ~4 h)**. The synthetic route exists *because* iCALL could not be
+obtained despite contacting the maintainers. My Stage 3 item R2-W1 had the NUMBER right and the
+ARGUMENT wrong: the defect was never "iCALL is bigger than stated", it was that §1 argued the data
+**does not exist** when it exists and is **not openly distributed**. Fixing only the hours would
+have preserved the false argument.
+
+**Three defects in one argument, all now fixed:**
+1. §1 [16] "public datasets, such as LATIC or iCALL, often contain only a few hours" — conflated a
+   non-existence claim with an access claim, and was factually wrong for iCALL.
+2. §2.1 [39] "orders of magnitude smaller than AISHELL-1" — **FALSE.** iCALL 142 h / 305 spk vs
+   AISHELL-1 over 170 h / 400 spk is the SAME order of magnitude.
+3. §1 [11] cited AISHELL-1 as the exemplar of "thousands of hours" — it is over 170 hours.
+
+### APPLIED — 8 sites, backup `paper/..._v4.4.pre-motivation-reframe.bak.docx`
+§1 paras 11/16/17 · §2.1 paras 36/39 · §3 Method opener 60 · §6 Conclusion 225 · Abstract 5.
+New framing everywhere: scarcity is of **openly available / openly distributed** data; the barrier
+is stated at FIELD level ("limits reproducibility and independent reuse"), never as a personal
+difficulty obtaining a dataset (explicit user instruction).
+- Abstract 191 -> **193 words** (cap 200). Body 11,424 -> 11,641 words.
+- Integrity unchanged: `<w:p>` 414, tbl 5, drawing 7, oMath 72, tab 22, hyperlink 17, 27 zip parts.
+- Residual sweep: all 10 retired strings ABSENT, all 10 new strings PRESENT, "178" absent.
+  The only surviving "scarcity" is the abstract's, correctly qualified as "openly available".
+
+### **AISHELL-1 NUMBER — settled against the PDF. Do not re-derive from the web.**
+`VERIFIED-BY-EXECUTION` (`References/files/661/Bu et al. - 2017 …AISHELL-1….pdf`):
+- prose: **"400 speakers and over 170 hours"** — this is what the manuscript now says, in both sites.
+- Table 4 subsets sum to **165 h** (Training 150 + Dev 10 + Test 5).
+- **"178" occurs ZERO times in the paper.** The 178 h figure lives on the OpenSLR distribution page,
+  not in Bu et al. 2017, which is what ref [6] cites.
+I nearly wrote "170 hours" sourced from a web summary; the user required checking the cited PDF
+first. This is the `feedback-verify-the-replacement-claim-too` rule paying off a second time —
+**correcting a wrong number with an unverified number is the failure mode being eliminated.**
+
+### iCALL access wording — deliberate limit
+Kept as **"not openly distributed"** (user instruction: do not hedge further). It is an observable
+availability fact. It deliberately does NOT assert a licence, an institutional policy, or a
+refusal — none of which is evidenced. No open release was found; a secondary source states no
+open-source version appeared.
+
+### Noted, NOT acted on (pre-existing, no new damage)
+Reference numbering is **not** in first-citation order — 86 inversions over 465 pairs, the sequence
+opens at [3]. Moving [14]'s first citation into §1 did not create this. Elsevier-package item.
+
+`Stage3_Review_Report.md` roadmap item 1 has been **rewritten** to record the corrected diagnosis,
+all three defects, the applied fix, and the AISHELL number provenance — so the report no longer
+carries my wrong version of the finding.

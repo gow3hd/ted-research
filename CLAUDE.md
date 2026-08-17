@@ -51,6 +51,8 @@ Status as of 2026-07-19:
 
 **Model paper for style throughout** (title, abstract, structure): Song, Y., Guo, L., Man, M., & Wu, Y. (2024). *The spiking neural network based on fMRI for speech recognition.* Pattern Recognition, 155, 110672. Supervisor: 你按照他的写法去改你的论文.
 
+**The full PDF is at `paper/model_paper_Song2024_PatternRecognition.pdf`** — read it directly for R2 (title) and R3 (abstract) rather than working from summaries. Measured properties: title 10 words, single clause, no colon, "X based on Y for Z"; abstract 137 words, one paragraph, no citations, implementing the supervisor's 5-part arc sentence by sentence; 6 top-level sections, 11 subsections, ~8 subsubsections; 18 figures, 8 tables, 58 references, 15 pages two-column. It is a style model, NOT a citation — do not add it to the reference list unless it is genuinely cited.
+
 ## Evidence standard for findings — mandatory
 
 Applies to any audit, review, or integrity finding raised against this project.
@@ -68,6 +70,36 @@ These carry different confidence and must not be presented at the same severity.
 **4. State the falsifier.** Every finding must say what evidence would overturn it. If nothing would, it is an opinion, not a finding.
 
 **5. Never edit a manuscript claim to match a provenance record without verifying the record first.** A wrong reference record will otherwise convert a correct claim into a false one — worse than the original defect, and certified by the audit.
+
+## Split execution environment — WSL for writing, Windows for compute
+
+ARS, the manuscript work, and git run in **WSL**, which sees this repo at
+`/mnt/c/Users/Mehdi/Documents/Claude/Projects/Final research/TED_final`.
+
+**All experiments run on Windows.** The venv at `code/scripts/venv` is a Windows venv
+(`Scripts/python.exe`, Windows CUDA wheels) and is the proven working environment — do not
+attempt to rebuild it under WSL or add a Linux CUDA toolchain. ARS never runs experiments, so
+this split costs nothing.
+
+**A CPU-only venv exists in WSL at `~/ted-cpu`** (numpy, scipy, scikit-learn, pandas, matplotlib,
+pyyaml, jsonschema; optionally CPU torch). Use it to execute and verify non-GPU code — scoring,
+aggregation, statistics, plotting, schema validation, and integration round-trips — instead of
+verifying "by construction" and shipping untested code to the user.
+
+**The CPU venv MUST NOT produce canonical numbers.** CPU and CUDA differ in the last decimal
+places. Two artifacts that match on every condition but differ by float noise is exactly the
+referent ambiguity that generated five false findings on 2026-08-13/14. Anything that enters the
+manuscript, the passport, or `results/` is produced on Windows with `code/scripts/venv`. If a CPU
+run is recorded at all, stamp it `device: cpu` and mark it diagnostic.
+
+Consequences for any agent working here:
+- **Never invoke `code/scripts/venv` from WSL.** It will not execute.
+- When an experiment or script needs running, emit a **PowerShell** command block with
+  **Windows** paths (`C:\Users\Mehdi\...`), for the user to run in a separate PowerShell window.
+  Do not emit bash with `/mnt/c/...` paths for compute tasks.
+- Reading and editing result JSONs, the manuscript, memory-bank, and passport from WSL is fine.
+- `/mnt/c` I/O is slow; avoid recursive scans of `synthetic_dataset/` and `LATIC/` (already in
+  the scope exclusions above for other reasons).
 
 ## ARS pipeline notes
 - Entry point is **Stage 2.5 (integrity verification first)** — v4.3 is a complete manuscript that has already been through one supervisor review round. Do not run plan/outline modes.

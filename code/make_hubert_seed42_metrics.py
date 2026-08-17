@@ -50,6 +50,27 @@ out = {
 dst_dir = results_dir / "multiseed" / "hubert"
 dst_dir.mkdir(parents=True, exist_ok=True)
 dst = dst_dir / "metrics_seed42.json"
-dst.write_text(json.dumps(out, indent=2), encoding="utf-8")
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[0]))
+from provenance import write_results, input_fingerprint
+# This file is a COPY, so its trustworthiness is entirely the source file's. Hash
+# the source and carry its stamp forward rather than naming it — "see the source
+# file _provenance" is not checkable if the source can be edited underneath.
+write_results(dst, out, script=__file__, training_seed=42,
+              derived_from=input_fingerprint(src),
+              checkpoint_note='no checkpoint loaded: values are copied verbatim from '
+                              'the source file above. Its stamp — checkpoint, batch '
+                              'size, group_by_length — is under '
+                              'derived_from.upstream_provenance and governs these '
+                              'numbers.',
+              sampler_note='no batch_size / group_by_length of its own: nothing is run '
+                           'here. Both are inherited verbatim from '
+                           'derived_from.upstream_provenance — and because a HuBERT '
+                           'metric has already moved 0.70 -> 0.58 -> 0.71 on batch size '
+                           'and sampler alone, this row is only comparable to seeds 123 '
+                           'and 456 if those match.',
+              note='DERIVED, not measured: copies an existing seed-42 run into the '
+                   'multiseed layout. Inherits that run batch size and sampler config; '
+                   'see the source file _provenance.')
 print(f"[OK] Wrote {dst}")
 print(f"     macro_f1={out['macro_f1']:.4f}  (reused from your existing seed-42 run)")

@@ -16,8 +16,12 @@ import librosa
 from sklearn.model_selection import train_test_split
 
 # --- Reproducibility: fix all random seeds before any generation ---
-random.seed(42)
-np.random.seed(42)
+# Named rather than inlined so the provenance stamp on the metadata files reports
+# the seed that was actually set, instead of a literal repeated at the write site
+# that could drift away from this one.
+GEN_SEED = 42
+random.seed(GEN_SEED)
+np.random.seed(GEN_SEED)
 
 # Optional: ONNX Runtime
 try:
@@ -469,11 +473,36 @@ async def process_dataset():
                     shutil.move(str(curr), str(new))
                     rec["audio_path"] = str(new.relative_to(BASE_DIR))
             
-            with open(METADATA_DIR / f"{split}_metadata.json", 'w', encoding='utf-8') as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
+            import sys as _sys, pathlib as _pl
+            _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+            from provenance import write_results
+            # Metadata is a list, so the stamp lands in a sibling
+            # <name>.provenance.json. These files are the alignment authority for
+            # every downstream consumer, so they are stamped like any result.
+            # The Piper voice IS this script's checkpoint: the whole corpus is a
+            # function of those ONNX weights, so a swapped or updated voice must be
+            # as visible here as a swapped detector checkpoint is downstream.
+            write_results(METADATA_DIR / f"{split}_metadata.json", data,
+                          script=__file__, generation_seed=GEN_SEED, split=split,
+                          n_utterances=len(data),
+                          checkpoint=model_path, tts_voice=PIPER_MODEL_NAME,
+                          batch_size=1, group_by_length=False,
+                          error_rate=ERROR_RATE,
+                          sampler_note='generation is a sequential per-utterance loop '
+                                       'under the module-level seed above; there is no '
+                                       'batching and no length grouping. The split '
+                                       'itself is sentence-level (anti-leakage).',
+                          ensure_ascii=False)
 
-        with open(METADATA_DIR / "all_metadata.json", 'w', encoding='utf-8') as f:
-            json.dump(all_metadata, f, ensure_ascii=False, indent=2)
+        import sys as _sys2, pathlib as _pl2
+        _sys2.path.insert(0, str(_pl2.Path(__file__).resolve().parents[1]))
+        from provenance import write_results as _wr
+        _wr(METADATA_DIR / "all_metadata.json", all_metadata, script=__file__,
+            generation_seed=GEN_SEED, n_utterances=len(all_metadata),
+            checkpoint=model_path, tts_voice=PIPER_MODEL_NAME,
+            batch_size=1, group_by_length=False, error_rate=ERROR_RATE,
+            ensure_ascii=False,
+            note='corpus manifest; split files carry their own stamps')
             
     print("\n✅ DONE. Files sorted and metadata updated.")
 

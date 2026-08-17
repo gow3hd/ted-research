@@ -13,7 +13,7 @@
 | | value |
 |---|---|
 | Baseline | Adam lr 1e-4, batch 16, 20 epochs, CNN 64→128 k=3, BiLSTM 2 layers × 128 hidden (HIDDEN_DIM=128), dropout 0.3, weighted CE, seed 42 |
-| W2V2-LoRA | LoRA r=32 α=64 dropout 0.1 on q/k/v/out proj; last 2 encoder layers unfrozen; lm_head re-init N(0, 0.02); CTC; lr 1e-4, batch 16, grad-accum **1** (paper says 2), 10 epochs, warmup ratio 0.1, BF16/FP16 auto |
+| W2V2-LoRA | LoRA r=32 α=64 dropout 0.1 on q/k/v/out proj; ~~last 2 encoder layers unfrozen~~ **FALSE — corrected 2026-08-14: `get_peft_model()` re-freezes every non-`lora_` param, so the unfreeze at `02`:222-225 is nullified and those layers were NEVER trained. Only LoRA + lm_head were fitted. Fix the paper's Methods.**; lm_head re-init N(0, 0.02); CTC; lr 1e-4, batch 16, grad-accum **1** (paper says 2), 10 epochs, warmup ratio 0.1, BF16/FP16 auto |
 | HuBERT-Binary | LoRA r=8 α=16 dropout 0.1; binary head, weighted CE (1.0 / 2.33 ≈ 0.70/0.30); lr 2e-5, batch 16, 15 epochs |
 
 ## Data constants
@@ -21,19 +21,110 @@
 - Corpus sizes: 12,895 utterances total; test = 1,934 utterances / ~25,350 tone-bearing tokens (Table 1 footnote uses 24,965 — inconsistent counts in paper); train ~9.0k, val ~1.9k.
 - LATIC: 2,579 utterances, ~4 h, 4 speakers (0010–0013), 33,788 tone-bearing syllables, real TER 7.62%.
 
-## Canonical results (v4.3 paper — CURRENT; multi-seed where stable)
+## Canonical results (CURRENT — carried into v4.4; multi-seed where stable)
 _All numbers below VERIFIED cell-by-cell against the v4.3 docx tables on 2026-07-12 (document in hand, not just the changelog)._
-Synthetic test (Table 1): Baseline 65.0 ± 0.2% / 0.611 ± 0.001 / 0.486 ± 0.003; LoRA-HuBERT-**Binary** 73.9 ± 0.2% / 0.702 ± 0.003 / 0.598 ± 0.004 (100% coverage; CM 13,630/3,840/2,655/4,840); LoRA-W2V2 (CTC) 38.97% / 0.3877 / 0.4226 (single seed).
+Synthetic test (Table 1): Baseline 65.0 ± 0.2% / 0.611 ± 0.001 / 0.486 ± 0.003 (UNAFFECTED).
+**LoRA-HuBERT-Binary — batch-1 rescore COMPLETE 2026-08-15 (all 3 seeds).** Per-seed macro-F1:
+seed 42 **0.7094** (acc 0.7459 / errF1 0.6065), seed 123 **0.7119** (0.7474 / 0.6107), seed 456
+**0.7064** (0.7420 / 0.6042). All n=24,965, coverage 100%, distinct adapter md5s.
+- **VERIFIED 3-seed aggregate (2026-08-15, all seeds stamped batch-1): macro-F1
+  0.7093 ± 0.0022, acc 0.7451 ± 0.0023, errF1 0.6071 ± 0.0027. QUOTABLE — this is the value
+  that goes in Table 1 and the abstract.** 3/3 distinct checkpoint md5s
+  (42 `3becbe0b`, 123 `1d7a58c1`, 456 `b203a33b`); `aggregate_summary.json` carries a single
+  variant and no MIXED flag.
+- Published **0.702 ± 0.003 is SUPERSEDED** (biased low ~0.007). Correction is near-uniform per
+  seed (+0.0064 / +0.0068 / +0.0076), so the padding bias was mostly a LEVEL shift, not a spread
+  inflation — the old ± was roughly right for the wrong reason. Do not describe the published ±
+  as "batch composition masquerading as seed variance"; it was a biased mean with a similar spread.
+**LoRA-W2V2 (CTC) — published 38.97% / 0.3877 is INVALID** (global-position alignment of a length-grouped dump). Correct per-utterance value: **acc 0.7877 / macro-F1 0.7661 / errF1 0.6952 @ 99.5% coverage**, single seed. W2V2 is the STRONGEST synthetic model, not a collapsing one — this inverts Table 1.
 Real LATIC zero-shot (Table 3, pooled): Baseline 56.3 ± 1.1% / 0.422 ± 0.003; W2V2 50.76% / 0.4236; HuBERT-Binary 63.6 ± 4.6% / 0.459 ± 0.019. Majority-class null ≈ 0.48 Macro-F1.
 Calibration (Table/Fig, LOSO fold means): raw 0.413/0.436 → pool-prior-corrected 0.486/0.487 → oracle 0.505/0.511 (baseline/HuBERT).
 Label efficiency (Table 4; budgets n ∈ {0, 42, 85, 170, 340, 680} real utterances): scratch ≥ finetune at every aggregate budget; n=680: baseline 0.528 ± 0.027 (scratch) vs 0.517 ± 0.026; HuBERT 0.501 ± 0.032 vs 0.477 ± 0.048. Zero-shot LOSO fold means 0.413 ± 0.041 / 0.436 ± 0.039. Matched pairs: 32/60, 22/38 for scratch.
-Tone-2 forensics (Table 2): Wav2Vec2, n=2,847 intended-T2 syllables — decoded 71.1% T4, 28.9% T1, 0% T2/T3.
+Tone-2 forensics (Table 2): **RETRACTED 2026-08-14.** The published 71.1% T4 / 0% T2 (n=2,847) was an
+artifact of the `group_by_length` scrambling. Correct per-utterance alignment (n=5,102) gives **62.3% T2**
+(correct), 20.8% T4, 5.3% T1, 8.4% T3, 3.3% T5. There is NO T2→T4 attractor. Remove from contribution framing.
 Legacy (superseded, do not cite): HuBERT-CTC 0.4095 @28.5% coverage; old README real-domain table.
+
+## Error-class P/R and flag rates — derived 2026-08-15, `VERIFIED-BY-EXECUTION` (~/ted-cpu)
+
+Computed from saved prediction dumps (no model inference, so CPU-safe; the Baseline row is derived
+arithmetically from its saved P/R, also no inference). These SUPERSEDE the published §6.4 figures.
+
+| model | error-class P | error-class R | flag rate | basis |
+|---|---|---|---|---|
+| Baseline CNN-LSTM | 0.435 ± 0.002 | 0.552 ± 0.011 | **38.1%** | 3 seeds, saved metrics |
+| LoRA-Wav2Vec2 | **0.612** | **0.806** | **39.6%** | single seed, 24,830 decoded tokens |
+| LoRA-HuBERT-Binary | 0.565 ± 0.004 | 0.656 ± 0.003 | **34.9%** | 3 seeds, batch-1 |
+
+Ground-truth synthetic TER = 30.02%. So all three over-flag MILDLY (35–40% vs 30%), and W2V2 has
+the HIGHEST error-class precision of the three. The published "W2V2 flags 75.3% of tokens,
+P=29.5%/R=74.4%" was the chance-disagreement rate of two unrelated sequences — 1 − 0.2432 = 75.68%.
+
+**Do not estimate these from a confusion matrix in the paper — derive them.** A first draft of the
+v4.4 §6.4 rewrite carried two numbers taken from seed 42 alone (HuBERT 34.5%) and one guessed
+(Baseline 39.0%); both were wrong against the 3-seed values above.
 
 ## Known discrepancies — STATUS 2026-07-12: items 1–5 RESOLVED in v4.3 (HuBERT-Binary narrative integrated; LoRA r=8/α=16 stated correctly; figure captions fixed; token count 24,965 canonical; figures regenerated). Item 6 (Step_3 legacy ckpt default, old repo numbering) remains a code-hygiene nit. README table still shows old numbers — update before public release. Original list kept for history:
 1. **HuBERT architecture:** paper describes CTC HuBERT with blank-collapse footnote; current `Step_2/03_train_hubert.py` is a binary-classification rewrite (no CTC) that reportedly reaches 0.703 Macro-F1. The paper's central "baseline beats SSL" claim is weakened by this result — narrative needs updating or the result needs verification.
 2. **HuBERT LoRA config:** paper says r=32/α=64 for both SSL models; code/README use r=8/α=16 for HuBERT.
 3. **Paper-internal:** Figure 4 caption says LoRA on "final four transformer layers"; methodology says last two unfrozen. Token counts 25,350 vs 24,965. Typos: "gigaint-scale", broken "#x2013;" entity in contributions, "Refrences" folder name.
-4. **Title drift:** README/BibTeX say "Data-Extended"; paper title says "Data-Efficient". User refers to a "TED_v4.3" docx that does not exist in either repo — `paper/Leveraging_Synthetic_Mandarin_Speech_TED.docx` is the latest on disk.
+4. ~~**Title drift**~~ — SUPERSEDED 2026-08-16. The working file is `paper/Leveraging_Synthetic_Mandarin_Speech_TED_v4.4.docx` and its title is now the PROVISIONAL *"Tone error detection based on empirically guided synthetic speech"* (R2 pending). README/BibTeX still carry old "Data-Extended"/"Data-Efficient" stems — update them when R2 lands, in one pass.
 5. **W2V2 grad accumulation:** paper says steps=2; code uses `gradient_accumulation_steps=1`. **"Noisy Channel" profile:** paper lists it as a third virtual-speaker profile; code instead applies random additive noise (amp ≤ 0.002) across generated audio — there are only 3 pitch/speed profiles.
 6. Step_3 default HUBERT_CKPT points at `lora_hubert_5class` (legacy CTC) while training now produces `lora_hubert_binary` — README's Step-2 script numbering (04/05/06) matches this repo, but old numbering (01/02/03/98) survives in LATIC_Synthetic_Generator.
+
+## Calibration decomposition — re-derived 2026-08-15, `VERIFIED-BY-EXECUTION` (~/ted-cpu)
+
+Recomputed from the 8 `results/efficiency/calibration/*.json` files; reproduces the published
+fold means exactly. Two derived quantities worth quoting that were not previously recorded:
+
+| model | raw | prior-corrected | oracle | prior corr. closes | oracle − null(0.48) |
+|---|---|---|---|---|---|
+| baseline | 0.4131 ± 0.0410 | 0.4860 ± 0.0190 | 0.5048 ± 0.0124 | **79.5%** of raw→oracle gap | +0.025 |
+| hubert | 0.4359 ± 0.0387 | 0.4868 ± 0.0097 | 0.5112 ± 0.0173 | **67.6%** of raw→oracle gap | +0.031 |
+
+`pi_synth` 0.30 vs `pi_pool` 0.038–0.092 vs `pi_test` 0.029–0.190. Fold 0011 is the exception in
+both arms (raw is HIGHEST there, 0.483/0.498, and prior correction HURTS it — it is the
+error-dense speaker, π_test 0.190 ≫ π_pool 0.0385).
+
+**This is the strongest quantitative statement the paper owns:** most of the recoverable
+sim-to-real gap is label-prior shift (≈68–80%), and the oracle ceiling clears the majority-class
+null by only +0.025/+0.031 macro-F1 — near-zero transferable discrimination.
+
+## Provenance status of artifacts (2026-08-14, verified by execution)
+
+_Recount 2026-08-15: **271 artifacts, 10 stamped, 261 UNSTAMPED** (the 6 new stamped ones are the
+2 seed re-decode sidecars, 2 `multiseed/hubert_batch1/` files, `recomputed_tables.json`, and
+`multiseed/aggregate_summary.json`). Per-directory breakdown and the load-bearing/cheap triage
+are in `activeContext.md` § Session 2026-08-15._
+
+Every JSON-writing script is instrumented with `_provenance`, but **stamps only appear when a
+script is re-run**. On-disk state (2026-08-14): **265 results artifacts, 2 stamped, 263 unstamped.** The two
+stamped are `results/real_latic/results_real_latic_ckpt_{default,seed42}.json`.
+`results/final_ted/recomputed_tables.json` is **NOT** stamped (read directly — no `_provenance`
+key), and its `*_utt.json` inputs are still the pre-stamp bare-list shape.
+
+All unstamped artifacts were re-derived this session and **reproduce the numbers above exactly** —
+they are intact, merely unprovenanced. See `activeContext.md` § Session 2026-08-14 (later) for the
+per-claim table and the safe regeneration set.
+
+## Table 4 / §6.7 — HuBERT LOSO grid is UNBALANCED (found 2026-08-14, VERIFIED-BY-EXECUTION)
+
+The baseline arm is a complete 4 speakers × 3 seeds design at every budget (12 runs/cell). The
+HuBERT arm is not: **speakers 0012 and 0013 carry seed 42 only at every budget, and at n=680 so
+does 0011** — 8 runs/cell at n=42..340, 6 runs/cell at n=680.
+
+So `n=680: baseline 0.528 ± 0.027 (scratch) vs HuBERT 0.501 ± 0.032` compares **12 balanced runs
+against 6 unbalanced ones**, with HuBERT weighted ~3× toward speaker 0010. The within-arm
+direction (`scratch ≥ finetune`) is unaffected; the cross-model magnitude and both `±` values are
+not defensible as stated. Either complete the HuBERT grid (12 GPU fine-tuning runs) or report the
+HuBERT arm's n and speaker weighting explicitly in the table footnote.
+
+Falsifier: HuBERT LOSO JSONs for spk0011/0012/0013 at seeds 123/456 existing outside
+`results/efficiency/hubert/`.
+
+## WSL CPU venv (`~/ted-cpu`) — actual contents
+
+numpy 2.5.2, scipy 1.18.0, sklearn 1.9.0, pandas 3.0.5, matplotlib 3.11.1, pyyaml, jsonschema,
+**torch 2.13.0+cpu**. **librosa / transformers / peft / datasets are ABSENT** — so no Step_2/3/4
+model code runs under WSL at all. The CPU venv is for reading, auditing, and re-deriving
+aggregates from existing JSON. Diagnostics only; never canonical numbers.

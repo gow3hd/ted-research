@@ -20,6 +20,12 @@ EFF = ev.SYN_DIR / "results" / "efficiency"
 NULL_MACRO_F1 = 0.48   # majority-class (predict-all-correct) reference at 7.6% TER
 
 
+# Paths of the per-run files that actually contributed, in read order. This is a
+# glob over a sweep directory, so which runs were on disk at aggregation time is
+# exactly what a reader cannot reconstruct from the output alone.
+CONTRIBUTING_FILES: list = []
+
+
 def load(model):
     rows = []
     d = EFF / model
@@ -30,6 +36,8 @@ def load(model):
             rows.append(json.load(open(fp, encoding="utf-8")))
         except Exception as e:
             print(f"skip {fp.name}: {e}")
+            continue
+        CONTRIBUTING_FILES.append(fp)
     return rows
 
 
@@ -120,8 +128,26 @@ def main():
         full["calibration"] = cal
 
     out = EFF / "aggregate_efficiency.json"
-    with open(out, "w") as f:
-        json.dump(full, f, indent=2, default=str)
+    import sys as _sys, pathlib as _pl
+    _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+    from provenance import write_results, input_fingerprint
+    write_results(out, full, script=__file__,
+                  inputs=[input_fingerprint(fp) for fp in CONTRIBUTING_FILES],
+                  n_inputs=len(CONTRIBUTING_FILES),
+                  null_macro_f1=NULL_MACRO_F1,
+                  checkpoint_note='no checkpoint loaded: this script only aggregates '
+                                  'existing per-run metrics. The weights, seed, batch '
+                                  'size and sampler behind every point on the curve are '
+                                  'under inputs[].upstream_provenance.',
+                  seed_note='no single seed: the curve averages across LOSO test '
+                            'speakers AND seeds. inputs[] pins which runs went in.',
+                  sampler_note='no batch_size / group_by_length of its own: this script '
+                               'runs no model. Per-run values are under '
+                               'inputs[].upstream_provenance; the baseline and HuBERT '
+                               'arms evaluate per-utterance, so points on the curve are '
+                               'comparable, but verify that before treating a '
+                               'cross-model gap as real.',
+                  note='aggregate over per-run JSONs; each carries its own _provenance')
     figure(summ_by_model, EFF / "data_efficiency_curve.png")
     print(f"\n✅ aggregate saved: {out}")
     print("   → send me aggregate_efficiency.json + data_efficiency_curve.png")

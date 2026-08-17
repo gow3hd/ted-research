@@ -178,8 +178,26 @@ def main():
         "n_finetune": n_used, "seed": args.seed,
     })
     out = RESULTS / f"{args.mode}_spk{args.test_spk}_n{n_used}_seed{args.seed}.json"
-    with open(out, "w") as f:
-        json.dump(metrics, f, indent=2)
+    import sys as _sys, pathlib as _pl
+    _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+    from provenance import write_results
+    # scratch mode deliberately loads NO checkpoint (random init is the point of
+    # the condition), so `checkpoint` is absent there rather than pointing at
+    # weights that were never read.
+    write_results(out, metrics, script=__file__, training_seed=args.seed,
+                  checkpoint=(None if args.mode == "scratch" else ev.BASELINE_CKPT),
+                  batch_size=1, group_by_length=False,
+                  mode=args.mode, test_spk=args.test_spk, n_finetune=n_used,
+                  train_batch_size=1,
+                  epochs=args.epochs, lr=args.lr,
+                  scaler=("synthetic" if args.mode == "synthetic_only" else "real_finetune_fit"),
+                  sampler_note='both train and eval run one utterance at a time '
+                               '(unsqueeze(0)); no padding, no length grouping, so '
+                               'batch composition cannot affect any number here. '
+                               'Train order is random.shuffle under --seed; eval order '
+                               'is the split order.',
+                  checkpoint_note=('scratch mode: random init, no pretrained weights loaded'
+                                   if args.mode == "scratch" else None))
     print(json.dumps(metrics, indent=2))
     print("saved:", out)
 

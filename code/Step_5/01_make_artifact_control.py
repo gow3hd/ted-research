@@ -170,11 +170,29 @@ def build(variant, metadata, limit=None):
         if meta:
             params[entry["id"]] = meta
 
+    import sys as _sys, pathlib as _pl
+    _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+    from provenance import write_results
+
+    _sampler_note = ('signal processing only: a sequential per-utterance loop under '
+                     'the seed above. No batching, no length grouping, so batch_size=1 '
+                     'and group_by_length=False are structural, not tuned.')
+    _ckpt_note = ('no checkpoint: this script synthesizes control audio (WORLD/DSP), it '
+                  'loads no model. The weights appear downstream in '
+                  '02_eval_artifact_control.py, which stamps them.')
+
     md_path = METADATA_DIR / f"control_{variant}_metadata.json"
-    with open(md_path, "w", encoding="utf-8") as f:
-        json.dump(new_md, f, ensure_ascii=False, indent=1)
-    with open(METADATA_DIR / f"control_{variant}_params.json", "w", encoding="utf-8") as f:
-        json.dump({"seed": SEED, "variant": variant, "per_utterance": params}, f, indent=1)
+    write_results(md_path, new_md, script=__file__, generation_seed=SEED, variant=variant,
+                  n_utterances=len(new_md),
+                  batch_size=1, group_by_length=False,
+                  sampler_note=_sampler_note, checkpoint_note=_ckpt_note,
+                  ensure_ascii=False)
+    write_results(METADATA_DIR / f"control_{variant}_params.json",
+                  {"seed": SEED, "variant": variant, "per_utterance": params},
+                  script=__file__, generation_seed=SEED, variant=variant,
+                  batch_size=1, group_by_length=False,
+                  sampler_note=_sampler_note, checkpoint_note=_ckpt_note,
+                  describes_audio=str(out_audio))
 
     print(f"  {variant}: wrote {len(new_md)} utterances -> {out_audio}")
     if missing:

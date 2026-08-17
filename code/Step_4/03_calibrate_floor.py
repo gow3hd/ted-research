@@ -148,8 +148,22 @@ def main():
                "n_test_tokens": int(len(yt)),
                "raw": raw, "prior_corrected": corrected, "oracle_thresh": best}
     out = RESULTS / f"calibration_{args.model}_spk{args.test_spk}.json"
-    with open(out, "w") as f:
-        json.dump(out_obj, f, indent=2)
+    import sys as _sys, pathlib as _pl
+    _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+    from provenance import write_results
+    write_results(out, out_obj, script=__file__, model=args.model,
+                  checkpoint=(ev.BASELINE_CKPT if args.model == "baseline"
+                              else ev.HUBERT_BINARY_CKPT),
+                  batch_size=1, group_by_length=False,
+                  test_spk=args.test_spk,
+                  scaler=("synthetic" if args.model == "baseline" else None),
+                  sampler_note='inference only, one utterance at a time; no padding and '
+                               'no length grouping, so batch composition cannot move '
+                               'these numbers.',
+                  seed_note='no seed field: this script draws no random numbers. The '
+                            'split is by speaker id, the priors are means over fixed '
+                            'label sets, and the threshold sweep is a fixed linspace. '
+                            'Absence here is determinism, not an omission.')
     print(json.dumps(out_obj, indent=2))
     print("saved:", out)
 

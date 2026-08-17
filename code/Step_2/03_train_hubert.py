@@ -136,19 +136,45 @@ class HubertBinaryClassifier(nn.Module):
         attention_mask: Optional[torch.Tensor] = None, # [B, T_audio]
         n_syllables: Optional[torch.Tensor]   = None,  # [B]  integer counts
         labels: Optional[torch.Tensor]        = None,  # [B, N_max]  -100=pad
+        audio_lens: Optional[torch.Tensor]    = None,  # [B]  TRUE samples per item
         **kwargs,
     ):
         # ── Encode ──────────────────────────────────────────────────────────
+        # attention_mask is passed through UNCHANGED. chinese-hubert-base has
+        # feat_extract_norm="group" and ships return_attention_mask=false, i.e. it
+        # was pretrained without a mask; feeding it one here would change encoder
+        # behaviour relative to training. Length bookkeeping is handled separately
+        # via audio_lens instead — see below.
         enc    = self.hubert(input_values=input_values, attention_mask=attention_mask)
         hidden = enc.last_hidden_state          # [B, T_frames, H]
         B, T, H = hidden.shape
 
         # ── Per-syllable uniform mean pooling (fully vectorised) ─────────────
-        # Compute per-item valid encoder frame lengths in one batched call
-        if attention_mask is not None:
+        # Segment boundaries MUST be derived from each item's TRUE audio length.
+        # Falling back to the padded length T spreads an utterance's syllables
+        # across trailing padding, which makes the output depend on batch
+        # composition — a metric that changes with batching is not a property of
+        # the model. (Defect found 2026-08-14: published synthetic macro-F1 0.7030
+        # under length-grouped batches vs 0.5797 under heterogeneous ones; batch
+        # size 1, where no padding exists, gives 0.7094.)
+        #
+        # Precedence: explicit audio_lens > attention_mask > padded-length fallback.
+        if audio_lens is not None:
+            frame_lens = self._frame_lens_batch(audio_lens.to(hidden.device)).clamp(max=T)
+        elif attention_mask is not None:
             valid_audio = attention_mask.sum(dim=1).long()          # [B]
             frame_lens  = self._frame_lens_batch(valid_audio).clamp(max=T)
         else:
+            # Correct only when B == 1 (no padding). Warn once otherwise.
+            if B > 1 and not getattr(self, "_warned_padded_pool", False):
+                import warnings as _w
+                _w.warn(
+                    "HubertBinaryClassifier: pooling over the PADDED length "
+                    f"(batch={B}, no audio_lens/attention_mask). Syllable segments "
+                    "will be misplaced for every item shorter than the batch max, "
+                    "and the result depends on batch composition. Pass audio_lens, "
+                    "or evaluate with batch size 1.", RuntimeWarning)
+                self._warned_padded_pool = True
             frame_lens = torch.full((B,), T, dtype=torch.long, device=hidden.device)
 
         ns     = n_syllables.clamp(min=1) if n_syllables is not None \
@@ -243,12 +269,18 @@ class BinaryDataCollator:
     feature_extractor: Wav2Vec2FeatureExtractor
 
     def __call__(self, features):
+        # True (pre-padding) audio length per item. Captured BEFORE pad() so the
+        # model can place syllable segments over real audio instead of padding.
+        audio_lens = torch.tensor(
+            [len(f["input_values"]) for f in features], dtype=torch.long
+        )
         # Pad variable-length audio sequences
         batch = self.feature_extractor.pad(
             [{"input_values": f["input_values"]} for f in features],
             padding=True,
             return_tensors="pt",
         )
+        batch["audio_lens"] = audio_lens
         # Pad binary label sequences (-100 for padding positions)
         label_tensors = [
             torch.tensor(f["labels"], dtype=torch.long) for f in features
@@ -460,8 +492,14 @@ if __name__ == "__main__":
 
         # Save flat binary predictions for downstream evaluation
         PRED_PATH.parent.mkdir(parents=True, exist_ok=True)
-        with open(PRED_PATH, "w") as f:
-            json.dump(flat_pred, f)
+        import sys as _sys, pathlib as _pl
+        _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+        from provenance import write_results
+        write_results(PRED_PATH, flat_pred, script=__file__, training_seed=int(SEED),
+                      checkpoint=OUTPUT_DIR / 'final_best',
+                      batch_size=training_args.per_device_eval_batch_size,
+                      group_by_length=training_args.group_by_length,
+                      token_order='trainer.predict order — NOT metadata order when\n        group_by_length=True; align by utterance id, never global position')
         print(f"\n✅ Predictions saved: {PRED_PATH}")
 
         # Save metrics summary
@@ -479,8 +517,11 @@ if __name__ == "__main__":
             "confusion_matrix": cm.tolist(),
         }
         out_path = RESULTS_DIR / f"results_ted_hubert_binary{_suf}.json"
-        with open(out_path, "w") as f:
-            json.dump(results, f, indent=2)
+        write_results(out_path, results, script=__file__, training_seed=int(SEED),
+                      checkpoint=OUTPUT_DIR / 'final_best',
+                      batch_size=training_args.per_device_eval_batch_size,
+                      group_by_length=training_args.group_by_length,
+                      pooling_note='syllable pooling reads audio_lens; at batch>1 without\n        audio_lens it would read the PADDED length and become batch-dependent')
         print(f"✅ Results saved: {out_path}")
 
         # Standardized per-seed metrics file for the multi-seed aggregator (08).
@@ -491,6 +532,9 @@ if __name__ == "__main__":
             "accuracy": float(acc), "macro_f1": float(macro_f1), "error_f1": float(error_f1),
             "error_precision": float(error_pre), "error_recall": float(error_rec),
         }
-        with open(multiseed_dir / f"metrics_seed{SEED}.json", "w") as f:
-            json.dump(std_metrics, f, indent=2)
+        write_results(multiseed_dir / f"metrics_seed{SEED}.json", std_metrics,
+                      script=__file__, training_seed=int(SEED),
+                      checkpoint=OUTPUT_DIR / 'final_best',
+                      batch_size=training_args.per_device_eval_batch_size,
+                      group_by_length=training_args.group_by_length)
         print(f"✅ Multi-seed metrics saved: {multiseed_dir / f'metrics_seed{SEED}.json'}")

@@ -399,8 +399,21 @@ def main(seed=42):
         'confusion_matrix': cm.tolist()
     }
 
-    with open(results_file, 'w') as f:
-        json.dump(results, f, indent=2)
+    import sys as _sys, pathlib as _pl
+    _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+    from provenance import write_results
+    write_results(results_file, results, script=__file__, training_seed=int(seed),
+                  checkpoint=model_ckpt, batch_size=BATCH_SIZE,
+                  group_by_length=False, test_shuffle=False,
+                  sampler_note='BATCH COMPOSITION IS LOAD-BEARING. collate_fn_pad '
+                               'zero-pads to the longest item in the batch and the LSTM '
+                               'is bidirectional with no length mask, so padding feeds '
+                               'the backward pass at real timesteps: change BATCH_SIZE '
+                               'and these numbers move. group_by_length=False here means '
+                               'no length-bucketing sampler exists in this script at '
+                               'all — the test loader is shuffle=False over the fixed '
+                               'split order.',
+                  note='metrics computed in-loop from paired tensors; no saved prediction file')
     print(f"✅ Results saved to {results_file}")
 
     # Standardized per-seed metrics file for the multi-seed aggregator (08).
@@ -411,8 +424,12 @@ def main(seed=42):
         'accuracy': test_acc, 'macro_f1': float(test_f1), 'error_f1': float(test_f1_a[1]),
         'error_precision': err_p, 'error_recall': err_r,
     }
-    with open(multiseed_dir / f"metrics_seed{seed}.json", 'w') as f:
-        json.dump(std_metrics, f, indent=2)
+    write_results(multiseed_dir / f"metrics_seed{seed}.json", std_metrics,
+                  script=__file__, training_seed=int(seed), checkpoint=model_ckpt,
+                  batch_size=BATCH_SIZE, group_by_length=False, test_shuffle=False,
+                  sampler_note='same run as the sibling results file; see its stamp. '
+                               'Padded batches + bidirectional LSTM, so BATCH_SIZE is '
+                               'part of the result, not just a speed knob.')
     print(f"✅ Multi-seed metrics saved to {multiseed_dir / f'metrics_seed{seed}.json'}")
 
 if __name__ == "__main__":

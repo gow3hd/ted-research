@@ -142,6 +142,25 @@ OUTPUT_DIR = BASE_DIR / "synthetic_dataset" / "results" / "final_ted"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 _stem = Path(_PRED_FILE).stem  # e.g. "predicted_tones_lora" or "predicted_tones_hubert"
 _out_file = OUTPUT_DIR / f'results_ted_{_stem}.json'
-with open(_out_file, 'w') as f_out:
-    json.dump(results, f_out, indent=2)
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+from provenance import write_results, input_fingerprint
+# This script loads no weights — it scores somebody else's prediction dump. So the
+# checkpoint/seed/batch/sampler that produced these numbers live in the INPUT file's
+# stamp, and are copied forward here (upstream_provenance) rather than left implicit.
+write_results(_out_file, results, script=__file__, prediction_file=_PRED_FILE,
+              prediction_input=input_fingerprint(PREDICTED_TONES_PATH),
+              reference_metadata=input_fingerprint(TEST_METADATA_PATH),
+              checkpoint_note='no checkpoint loaded here; the weights, seed, batch size '
+                              'and group_by_length that produced these predictions are '
+                              'under prediction_input.upstream_provenance.',
+              seed_note='no seed of its own: scoring is deterministic. The seed that '
+                        'matters is the one in prediction_input.upstream_provenance.',
+              sampler_note='no batch_size / group_by_length of its own: this script does '
+                           'no inference. Read them off '
+                           'prediction_input.upstream_provenance — and note that if that '
+                           'says group_by_length=true, the global-position alignment '
+                           'below is INVALID and this file must be discarded in favour '
+                           'of Step_2/07_redecode_predictions.py output.',
+              alignment='GLOBAL POSITION against a flat metadata concat — INVALID for any\n    length-grouped prediction dump; see Step_2/07_redecode_predictions.py')
 print(f"\n✅ Results saved to: {_out_file}")

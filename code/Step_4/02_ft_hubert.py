@@ -202,8 +202,29 @@ def main():
     metrics.update({"model": "hubert", "mode": args.mode, "test_spk": args.test_spk,
                     "n_finetune": n_used, "seed": args.seed})
     out = RESULTS / f"{args.mode}_spk{args.test_spk}_n{n_used}_seed{args.seed}.json"
-    with open(out, "w") as f:
-        json.dump(metrics, f, indent=2)
+    import sys as _sys, pathlib as _pl
+    _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
+    from provenance import write_results
+    # scratch mode fits a fresh LoRA on the general pretrained HuBERT, so no
+    # synthetic-pretrained adapter is loaded and `checkpoint` is absent there.
+    write_results(out, metrics, script=__file__, training_seed=args.seed,
+                  checkpoint=(None if args.mode == "scratch" else ev.HUBERT_BINARY_CKPT),
+                  batch_size=1, group_by_length=False,
+                  mode=args.mode, test_spk=args.test_spk, n_finetune=n_used,
+                  hubert_base=str(HUBERT_BASE),
+                  train_batch_size=(None if args.mode == "synthetic_only" else args.batch),
+                  epochs=(None if args.mode == "synthetic_only" else args.epochs),
+                  lr=(None if args.mode == "synthetic_only" else args.lr),
+                  real_class_weights=(list(cls_w) if cls_w else None),
+                  sampler_note='batch_size=1 / group_by_length=False describe EVALUATION, '
+                               'which is a per-utterance loop in evaluate() and never '
+                               'goes through the Trainer — so syllable pooling reads the '
+                               'true length and no padding can leak in. Training (when it '
+                               'runs) uses train_batch_size above with the Trainer default '
+                               'group_by_length=False.',
+                  checkpoint_note=('scratch mode: fresh LoRA on the general pretrained '
+                                   'HuBERT, no synthetic adapter loaded'
+                                   if args.mode == "scratch" else None))
     print(json.dumps(metrics, indent=2))
     print("saved:", out)
 
