@@ -162,13 +162,13 @@ cols = [
     (35.5, BLUE, "Wav2Vec2 (XLSR-53, large)", [
         ("Audio Input", "16,000 Hz raw waveform"),
         ("CNN Feature Encoder", "pre-trained · frozen"),
-        ("Transformer Encoder ×24", "LoRA r=32 α=64 on q,k,v,out projections\nlast 2 layers unfrozen"),
+        ("Transformer Encoder ×24", "LoRA r=32 α=64 on q,k,v,out projections\nencoder frozen · adapters + head only"),
         ("CTC Head (5 tones + blank)", "greedy decode · AdamW 1e-4 · 10 epochs"),
     ]),
     (68.5, PURPLE, "HuBERT-Binary (Tencent, base)", [
         ("Audio Input", "16,000 Hz raw waveform"),
         ("CNN Feature Encoder", "pre-trained · frozen"),
-        ("Transformer Encoder ×12", "LoRA r=8 α=16 on q,k,v,out projections\nlast 2 layers unfrozen"),
+        ("Transformer Encoder ×12", "LoRA r=8 α=16 on q,k,v,out projections\nencoder frozen · adapters + head only"),
         ("Per-Syllable Binary Head (768→2)", "uniform segment mean-pooling\nweighted CE (1.0 / 2.33) · AdamW 2e-5 · 15 epochs"),
     ]),
 ]
@@ -190,9 +190,190 @@ ax.add_patch(FancyBboxPatch((8, 2), 84, 9, boxstyle="round,pad=0.4",
              facecolor="#EAF3EA", edgecolor=GREEN, linewidth=1.6))
 ax.text(50, 8.2, "Binary Tone-Error Decision", ha="center", fontsize=12, fontweight="bold", color=GREEN)
 ax.text(50, 4.6, "Baseline & HuBERT-Binary: direct per-syllable binary output   ·   "
-                 "Wav2Vec2: greedily decoded tone ≠ reference tone → Error (positional alignment)",
+                 "Wav2Vec2: greedily decoded tone ≠ reference tone → Error (per-utterance positional alignment)",
         ha="center", fontsize=9.5, color="#333333")
 for xc in (17, 50, 83):
     arrow(xc, 13.2, 11.6)
 plt.savefig(OUT / "fig4_architecture_v2.png", dpi=100, bbox_inches="tight"); plt.close()
 print("figures written")
+
+# ===========================================================================
+# FIGURE 3 — tone distributions (ported into this script 2026-08-18).
+# Previously the .docx carried a Figure 3 with NO generator anywhere in the
+# repo, in violation of the figures-from-code rule. Data sources:
+#   left  : LATIC  = 1 - diagonal of synthetic_dataset/tone_confusion_matrix.json
+#           synth  = per-tone realized error rate over ALL splits (all_metadata.json)
+#   right : reference vs produced tone distribution over the TEST split only
+# The two panels deliberately use different populations (all splits vs test);
+# that is what the previous figure showed and it is stated in the figure note.
+# ===========================================================================
+import collections
+
+META = BASE / "synthetic_dataset" / "metadata"
+TONE_NAMES = {1: "T1\n(Flat)", 2: "T2\n(Rising)", 3: "T3\n(Dipping)",
+              4: "T4\n(Falling)", 5: "Neutral"}
+
+with open(BASE / "synthetic_dataset" / "tone_confusion_matrix.json") as f:
+    _latic_cm = json.load(f)
+_latic_err = [100.0 * (1.0 - _latic_cm[str(t)][str(t)]) for t in range(1, 6)]
+
+def _per_tone_error(path):
+    tot, err = collections.Counter(), collections.Counter()
+    with open(path) as f:
+        for r in json.load(f):
+            for ref, prod in zip(r["ref_tones"], r["prod_tones"]):
+                tot[ref] += 1
+                if ref != prod:
+                    err[ref] += 1
+    return [100.0 * err[t] / tot[t] for t in range(1, 6)], sum(tot.values())
+
+_synth_err, _n_all = _per_tone_error(META / "all_metadata.json")
+
+_ref_c, _prod_c = collections.Counter(), collections.Counter()
+with open(META / "test_metadata.json") as f:
+    for r in json.load(f):
+        _ref_c.update(r["ref_tones"]); _prod_c.update(r["prod_tones"])
+_n_test = sum(_ref_c.values())
+_ref_pct  = [100.0 * _ref_c[t]  / _n_test for t in range(1, 6)]
+_prod_pct = [100.0 * _prod_c[t] / _n_test for t in range(1, 6)]
+
+fig, (axL, axR) = plt.subplots(1, 2, figsize=(10.83, 5.18), dpi=100)
+x = np.arange(5); w = 0.38
+
+axL.bar(x - w/2, _latic_err, w, label="LATIC Corpus\n(Empirical)", color="#4878A8")
+axL.bar(x + w/2, _synth_err, w, label="Synthetic Corpus\n(Generated)", color="#C55A11")
+for xi, v in zip(x - w/2, _latic_err):
+    axL.text(xi, v + 0.6, f"{v:.1f}%", ha="center", fontsize=8, color="#4878A8", fontweight="bold")
+for xi, v in zip(x + w/2, _synth_err):
+    axL.text(xi, v + 0.6, f"{v:.1f}%", ha="center", fontsize=8, color="#C55A11", fontweight="bold")
+axL.set_title("Per-Tone Error Rate: LATIC vs Synthetic", fontsize=11, fontweight="bold")
+axL.set_ylabel("Error Rate (%)"); axL.set_ylim(0, 40)
+axL.set_xticks(x); axL.set_xticklabels([TONE_NAMES[t] for t in range(1, 6)], fontsize=8)
+axL.legend(fontsize=8, loc="upper left"); axL.grid(axis="y", alpha=0.3)
+
+axR.bar(x - w/2, _ref_pct,  w, label="Reference Tones\n(Ground Truth)", color="#3EA08C")
+axR.bar(x + w/2, _prod_pct, w, label="Produced Tones\n(Synthetic)",     color="#7030A0")
+for xi, v in zip(x - w/2, _ref_pct):
+    axR.text(xi, v + 0.6, f"{v:.1f}%", ha="center", fontsize=8, color="#3EA08C", fontweight="bold")
+for xi, v in zip(x + w/2, _prod_pct):
+    axR.text(xi, v + 0.6, f"{v:.1f}%", ha="center", fontsize=8, color="#7030A0", fontweight="bold")
+axR.set_title("Tone-Class Distribution: Reference vs Produced\n(Test Set)", fontsize=11, fontweight="bold")
+axR.set_ylabel("Proportion (%)"); axR.set_ylim(0, 40)
+axR.set_xticks(x); axR.set_xticklabels([TONE_NAMES[t] for t in range(1, 6)], fontsize=8)
+axR.legend(fontsize=8, loc="upper left"); axR.grid(axis="y", alpha=0.3)
+
+fig.text(0.5, 0.015,
+         f"Left: per-tone error rates (LATIC = empirical confusion diagonal; Synthetic = realized rate "
+         f"over all {_n_all:,} generated syllables).  Right: tone-class distribution over the "
+         f"{_n_test:,} test syllables (reference vs produced).",
+         ha="center", fontsize=7.5, color="#555555", style="italic")
+plt.tight_layout(rect=[0, 0.035, 1, 1])
+plt.savefig(OUT / "fig3_distribution_v2.png", dpi=100)
+plt.close()
+print(f"fig3: LATIC err {[f'{v:.1f}' for v in _latic_err]} | "
+      f"synth err {[f'{v:.1f}' for v in _synth_err]} (n={_n_all:,}) | test n={_n_test:,}")
+
+# ===========================================================================
+# FIGURE 1 — pitch-contour comparison (ported into this script 2026-08-18).
+#
+# WHY THIS IS NOT A PORT OF THE OLD FIGURE. The Figure 1 previously embedded in
+# the .docx had no generator, and its panel titles are FALSE against the
+# metadata (verified 2026-08-18 by enumerating all 20 s0368 variations):
+#   - it claimed "v00: ground truth Correct for all syllables", but NO s0368
+#     variation is error-free; 0010_s0368_v00 has errors at positions 4 and 7;
+#   - it claimed "T3->T2 error injected at syllable 1 (v01)", but
+#     0010_s0368_v01's errors are pos 2 (T4->T1) and pos 4 (T3->T1) - it
+#     contains no T3->T2 error at all.
+# This generator therefore SELECTS A REAL PAIR from the metadata rather than
+# reproducing an unsupported illustration, and prints the ids it used.
+#
+# Selection rule (deterministic): among all (sentence, voice-profile) groups,
+# find a syllable whose intended tone is T3 whereproduced tone is T3 in one
+# variation and T2 in another - same sentence, same speaker profile, so the
+# contrast isolates the injected error rather than the voice.  Ties broken by
+# (fewest syllables, fewest total errors, sentence_idx, syllable index).
+#
+# Syllable boundaries are NOT force-aligned; the shaded band is a uniform
+# proportional segment, the same approximation the HuBERT head uses for
+# segment mean-pooling. It is labelled as approximate in the figure.
+# ===========================================================================
+try:
+    import librosa
+except ImportError:
+    raise SystemExit(
+        "FATAL: Figure 1 needs librosa (F0 extraction).\n"
+        "       Run this script with the Windows venv: code\\scripts\\venv\\Scripts\\python.exe")
+
+with open(META / "all_metadata.json") as f:
+    _all = json.load(f)
+
+_groups = collections.defaultdict(list)
+for _r in _all:
+    _groups[(_r["source_file"], _r["sentence_idx"],
+             _r["voice_model"], _r["pitch_shift"], _r["speed_factor"])].append(_r)
+
+_cands = []
+for _key, _rs in _groups.items():
+    if len(_rs) < 2:
+        continue
+    for _p in range(_rs[0]["num_syllables"]):
+        if _rs[0]["ref_tones"][_p] != 3:
+            continue
+        _ok  = [r for r in _rs if r["prod_tones"][_p] == 3]
+        _bad = [r for r in _rs if r["prod_tones"][_p] == 2]
+        if _ok and _bad:
+            _c, _e = _ok[0], _bad[0]
+            _cands.append((_c["num_syllables"], _c["num_errors"] + _e["num_errors"],
+                           _key[1], _p, _c["id"], _e["id"]))
+if not _cands:
+    raise SystemExit("FATAL: no T3-correct / T3->T2 pair found in all_metadata.json")
+_cands.sort()
+_nsyl, _, _sidx, _pos, _cid, _eid = _cands[0]
+_byid = {r["id"]: r for r in _all}
+_crec, _erec = _byid[_cid], _byid[_eid]
+_syl = _crec["original_pinyin"].split()[_pos]
+
+def _f0_semitones(rec):
+    y, sr = librosa.load(rec["audio_path"].replace("\\", "/"), sr=22050)
+    f0 = librosa.yin(y, fmin=80, fmax=400, sr=sr)          # autocorrelation-family
+    t = librosa.times_like(f0, sr=sr)
+    st = 12.0 * np.log2(np.clip(f0, 1e-6, None) / 100.0)   # semitones re 100 Hz
+    st[(f0 < 80) | (f0 > 400)] = np.nan
+    return t, st, len(y) / sr
+
+_tc, _sc, _durc = _f0_semitones(_crec)
+_te, _se, _dure = _f0_semitones(_erec)
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.62, 5.84), dpi=100)
+for _ax, (_t, _s, _dur, _rec, _color, _shade, _title, _note) in zip(
+    (ax1, ax2),
+    [(_tc, _sc, _durc, _crec, "#2E75B6", "#D6E4F2",
+      f"(a) Correct T3 production — syllable {_pos+1} ({_syl})",
+      f"{_crec['id']}: intended T3 produced as T3"),
+     (_te, _se, _dure, _erec, "#C0392B", "#F5D6D2",
+      f"(b) T3→T2 error injected at syllable {_pos+1} ({_syl})",
+      f"{_erec['id']}: Phase Vocoder reshapes the F0 trajectory")]):
+    _ax.plot(_t, _s, color=_color, lw=2.0)
+    _seg = _dur / _rec["num_syllables"]
+    _ax.axvspan(_pos * _seg, (_pos + 1) * _seg, color=_shade, alpha=0.85, zorder=0)
+    for _lbl, _hz, _c in (("T1", 200, "#7030A0"), ("T2", 168, "#1E7145"),
+                          ("T3", 133, "#2E75B6"), ("T4", 112, "#C0392B")):
+        _y = 12.0 * np.log2(_hz / 100.0)
+        _ax.axhline(_y, color=_c, ls=":", lw=0.9, alpha=0.55)
+        _ax.text(_dur * 1.005, _y, _lbl, fontsize=8, color=_c, va="center")
+    _ax.set_title(_title + f"\n{_note}", fontsize=11, fontweight="bold")
+    _ax.set_xlabel("Time (s)"); _ax.set_xlim(0, _dur * 1.03)
+    _ax.grid(axis="y", alpha=0.25)
+ax1.set_ylabel("F0 (semitones re 100 Hz)")
+fig.text(0.5, 0.015,
+         f"Same sentence (index {_sidx}) and identical speaker profile "
+         f"({_crec['voice_model']}, pitch {_crec['pitch_shift']:+g} st, speed {_crec['speed_factor']:g}) "
+         f"in both panels, so the contrast isolates the injected tone error. "
+         f"F0 via YIN (80–400 Hz). Shaded band = uniform proportional segment for syllable "
+         f"{_pos+1} of {_rec['num_syllables']} (approximate; not force-aligned).",
+         ha="center", fontsize=7.5, color="#555555", style="italic")
+plt.tight_layout(rect=[0, 0.035, 1, 1])
+plt.savefig(OUT / "fig1_pitch_contour_v2.png", dpi=100)
+plt.close()
+print(f"fig1: correct={_cid} error={_eid} syllable={_pos+1}/{_nsyl} ({_syl}) "
+      f"profile={_crec['voice_model']}")

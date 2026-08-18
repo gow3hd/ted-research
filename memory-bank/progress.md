@@ -1,6 +1,26 @@
 # Progress
 
-_Last updated: 2026-08-17 (**MOTIVATION REFRAMED + STAGE 3 COMPLETE** — the paper's premise changed:
+_Last updated: 2026-08-18 (**INDEPENDENT AUDIT REMEDIATED — 3 SERIOUS / 4 MEDIUM / 5 MINOR ALL CLOSED.**
+Every finding re-verified against the artifacts before editing; all 12 reproduced. **S1:** both §5
+case studies described utterances absent from the test set (one absent from the whole corpus) —
+replaced with real, id-named tokens `0012_s0099_v03` and `0011_s0045_v03`, selected by a
+deterministic rule now shipped as `code/Step_2/10_select_case_studies.py`; the Baseline's per-token
+predictions had **never been persisted**, so `code/Step_2/09_dump_baseline_predictions.py` was added.
+**GATE CLOSED same day:** the dumps were re-run on Windows/CUDA and reproduce the selection exactly
+(230/602 filters, 171/418 pools, same winners and alternates); CPU vs CUDA agree on all 24,965
+tokens at batch 1 and on all but one at batch 32, and the CPU diagnostics are deleted. Both ids and
+the full selection rule are now declared in the passport under STEP2. **S2:** `passport.yaml` had lost all five experiment
+declarations to an adapter that dumped only `literature_corpus`; rebuilt at CURRENT numbers (21
+assertion-guarded corrections — HuBERT 0.7023→0.7093, W2V2 0.3877→0.7661 and 0.2864→0.4236, recall
+trap + T2→T4 negative results deleted) and moved to a **git-tracked** source
+`tools/experiment_declarations.yaml` + `tools/merge_declarations.py`; adapter merge verified
+end-to-end; `check_experiment_provenance.py` OK. **S3:** Laméris fixed at both sites, with the
+four-way account of why it fell through recorded (bundled finding closed on one limb; re-citation
+[3]→[15] without probing [15]; citation deleted instead of claim; recorded probe never re-run).
+**M1** 9.1→9.9, **M2** 1,934→1,935 (docx + techContext), **M3** [1] dropped/[7] narrowed, **M4**
+supplementary promise removed, **m1-m5** all bases labelled. Gate re-run PASS: w:p/tbl/drawing/OMML
+all unchanged, 7 image hashes identical, refs [1]-[39] clean both ways, 9 retired strings at zero.
+Backup `.pre-audit-fixes.bak.docx`. Body +384 words.) Prior same-day: (**FIGURES CLOSED — all 7 hash-verified against their generated sources; Figs 1+3 ported into `regenerate_figures_v2.py`; Fig 4 labels corrected; stale Figs 5+6 (which still showed W2V2 0.388 and P=0.295/R=0.744) replaced. NEW DEFECT FOUND AND FIXED: caption [58] asserted a T3->T2 error in `0010_s0368_v01`, which contains none — a false claim that survived Stage 2.5, 3 and 4.5 because none of them opened the metadata. Captions [58] and [74] rewritten; gate re-run PASS.** Prior same-day: (**STAGES 4 + 4.5 COMPLETE — decision minor_revision, cross-model AGREEMENT.** Refs 32->39 applied ([33]-[39], all verified vs primary sources); all 16 Stage-3 roadmap items closed (audit found 4/8/11 silently open — the 08-17 'items 1-11 DONE' claim was wrong); R2-DeepSeek re-check: W1-W7 all addressed, D2 block->pass, F2 cleared; fresh DA answered **'No'** on contribution survival (verbatim in `Stage45_Review_Report.md`; adjudicated contingent — it ignored the calibration decomposition; blind checkpoint independently ruled the contribution survives, minor_revision/medium vs committed minor_revision/high). 9 same-day fixes from DA triage + checkpoint drivers + 2 own-insert catches. Gate re-run PASS. Abstract 196 w, body 11,455 (same-method). Backup `.pre-refs.bak.docx`. **Remaining: all administrative** — R1 author block, R2 title (marker still in docx), refs ->~45, Elsevier package + ref-order sweep, lab-venue confirmation.) Prior same-day: (**PASSPORT REBUILT 29 -> 37, ARS SCHEMA CHECK PASSES** — user's Zotero step landed; `zotero_to_passport.py` accepted 37 / rejected 0 (+8, -0); schema check clean on both YAMLs. 8 citation-insertion diffs DRAFTED AND SHOWN, **not yet applied** — refs 32 -> 39, numbering [33]-[39] in first-citation order. Two flags: (a) LoRA-Whisper and speechocean762 have NO PDF attached, so their `source_pointer` is a URL not `file://`; (b) my own `Refs_Expansion_Candidates.md` had Lipton's pages WRONG (3128-3136) — PMLR v80 says **3122-3130**; the Zotero record was correct, file fixed in place. Env: the schema checker needs `ruamel.yaml` and **exits 0 even on errors — judge by stdout**. Next: apply the 8 diffs on approval, then Stage 4.5. Prior: 2026-08-17 (**ROADMAP BATCHES A+B APPLIED** — IL-MEDIUM-1 closed via new ref [32] LoRA-Whisper (claim narrowed to what it shows); §5.1 now names covariate shift and label-noise ceilings as undiscriminated alternatives; a 4th Mode-5 residue found and fixed at [209] ("catastrophic false positive rate" contradicted [208] and the CMs); sign tests p=0.699/p=0.418 added; "from scratch"->precise at 5 sites; epistemic/aleatoric misuse fixed at 5. **S1 VOID — the .bib was always correct, 8th referent-before-defect instance.** Refs 31->32, abstract 192 w. Next: refs ->~45 + Zotero/passport for [32]. Prior same-day: (**MOTIVATION REFRAMED + STAGE 3 COMPLETE** — the paper's premise changed:
 §1 argued annotated L2 Mandarin data *does not exist*; the truth is it exists (iCALL 142 h/305 spk)
 but is **not openly distributed**, while the open alternative LATIC has 4 speakers. 8 sites reframed
 to inaccessibility at field level; two further factual errors fixed in the same argument
@@ -81,12 +101,24 @@ edited. Next: apply roadmap, R1, R2, refs 31→45). Prior: 2026-08-16 (**STAGE 2
   Discussion. S2/S4 consumed; 5-bullet §1.4 applied. Post-R7 sweep: 0 retracted strings.
 - [ ] ~~R7: consolidate structure~~ — 9 top-level/~30 subsections → ~6-7 top-level/≤14 subsections (model paper: 6/11). Abstract also shorten ~450 → ≤200 words (model: 137). Title: single clause, no colon, "based on" pattern.
 - [ ] Venue: Applied Acoustics proposed (Q1, ~3.5 mo, non-OA); user to confirm lab hasn't used it since 2023 (do NOT search supervisor's publications).
-- [ ] Expand references 31 → ~45. **Method decided 2026-08-14:** add each new reference to Zotero
+- [~] **Expand references 31 → ~45 — IN PROGRESS 2026-08-17. At 32; 8 verified candidates ready.**
+  `Refs_Expansion_Candidates.md` (repo root) holds the full table: verified pages, DOIs, and the
+  specific citation site each one fills. [32] LoRA-Whisper is ALREADY cited in §2.2 but still owes its
+  Zotero entry. ~~**BLOCKED ON THE USER'S ZOTERO STEP**~~ **UNBLOCKED 2026-08-18: Zotero step DONE; passport
+  rebuilt 29 -> 37 (accepted 37 / rejected 0), ARS schema check PASSES, 8 citation diffs drafted and
+  shown (refs 32 -> 39, numbered [33]-[39]) — awaiting approval to apply.** Original instruction kept: add each with PDF attached, export
+  **BetterBibTeX JSON** (not `.bib`; only BBT carries attachment paths for `source_pointer`) to
+  `References/zotero.json`, then I run `tools/zotero_to_passport.py` + the ARS schema check and insert
+  the citations as diffs. Highest-value entry: **Saerens et al. 2002** — prior correction is the
+  paper's headline method and currently has NO methodological citation at all.
+  Original method note, unchanged: **Method decided 2026-08-14:** add each new reference to Zotero
   with its PDF attached, then rebuild `passport.yaml` via `tools/zotero_to_passport.py` — routing
   every addition through the deterministic existence gate + `ARS_CLAIM_AUDIT` against local
   sources, matching the coverage of the existing 29. No grounded cross-model API will be set up
   for this.
 - [ ] Elsevier submission package: title page, highlights, declaration of interests, cover letter (Editorial Manager, format-free initial submission).
+  - [x] ~~**Figures 1 and 3 are UNREPRODUCIBLE**~~ **CLOSED 2026-08-18** — both ported into `figures/regenerate_figures_v2.py`, regenerated on Windows, re-embedded and hash-verified. The figures-from-code rule now holds for all seven figures. Porting Figure 1 exposed a FALSE CAPTION (see below).
+  - [x] **Verify embedded figure hashes** — **ALL 7 MATCH as of 2026-08-18.** Re-run this check at packaging: regenerating a PNG does NOT update the .docx, and figure rendering is environment-dependent (Windows only).
 - [x] ~~CSL plan~~ DEAD (lab 3-year rule). ~~SPL letter~~ DEAD (不用投letter). Letter draft + IEEE template retained, unused.
 
 ## Known issues / risks

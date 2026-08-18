@@ -16,6 +16,7 @@ Then validate:
 import argparse
 import datetime
 import json
+import os
 import re
 import urllib.parse
 
@@ -129,8 +130,24 @@ def main():
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     corpus, rejected = build(data["items"], now)
 
+    # MERGE, never replace. The passport also carries experiment_intake_declaration and
+    # experiment_provenance[], which this adapter does not own. An earlier version of this
+    # script dumped only literature_corpus and silently destroyed them on every rebuild
+    # (found by independent audit 2026-08-18). Read first, update one key, write back.
+    existing = {}
+    if os.path.exists(args.passport):
+        with open(args.passport, encoding="utf-8") as handle:
+            existing = yaml.safe_load(handle) or {}
+        if not isinstance(existing, dict):
+            raise SystemExit(f"ERROR: {args.passport} is not a YAML mapping; refusing to overwrite.")
+        preserved = [k for k in existing if k != "literature_corpus"]
+        if preserved:
+            print(f"preserving existing passport keys: {', '.join(sorted(preserved))}")
+
+    existing["literature_corpus"] = corpus
+
     with open(args.passport, "w", encoding="utf-8") as handle:
-        yaml.safe_dump({"literature_corpus": corpus}, handle, allow_unicode=True, sort_keys=True)
+        yaml.safe_dump(existing, handle, allow_unicode=True, sort_keys=True)
 
     with open(args.rejection_log, "w", encoding="utf-8") as handle:
         yaml.safe_dump(

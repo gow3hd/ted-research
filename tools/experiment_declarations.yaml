@@ -1,0 +1,552 @@
+experiment_intake_declaration:
+  declared_at: '2026-08-13T00:00:00Z'
+  declared_by: scholar
+  last_rebuilt_at: '2026-08-18T00:00:00Z'
+  rebuild_note: Declarations rebuilt at current verified numbers after tools/zotero_to_passport.py was
+    found to overwrite passport.yaml wholesale, destroying this block and experiment_provenance[]. This
+    file is the git-tracked source of truth; passport.yaml is gitignored. Merge it with tools/merge_declarations.py
+    after any literature rebuild.
+  status: experiments_declared
+experiment_provenance:
+- description: 'Extracts a 5x5 tone confusion matrix from the real LATIC learner corpus (33,788 tone-bearing
+    syllables, 2,579 utterances, 4 speakers), then generates a 12,895-utterance synthetic corpus via Piper
+    TTS (zh_CN-huayan-medium, 22.05 kHz) with per-syllable Bernoulli(0.30) error candidacy, confusion-matrix-weighted
+    tone substitution, WORLD/phase-vocoder pitch shifting (~8% F0 per register step), and 3 virtual speaker
+    profiles. Validated against LATIC by chi-square goodness-of-fit. Code: code/Step_1/00_extract_latic_tone_confusion.py,
+    01_generate_synthetic_audio.py, 02_validate_tone_distribution.py, 03_extract_baseline_features.py.'
+  experiment_id: STEP1-synthetic-corpus
+  known_limitations:
+  - description: 'DISAMBIGUATED 2026-08-13 (ARS Stage 2.5, IL-MINOR-15; supersedes a withdrawn IL-SERIOUS-5
+      finding). This unit previously declared only "p > 0.05 for most tone classes", with no statement
+      of WHICH chi-square test, which read as contradicting manuscript section 6.3 ("p < 0.001 for all
+      five"). Recomputation shows both records were correct about different tests: error-conditional p
+      = 0.297-0.521 (MATCH, all five -- the prior entry understated this as "most"), full-row p < 1e-300
+      (DIFFER, all five, by design). Both are now stated explicitly with their statistics. No manuscript
+      claim was contradicted; section 6.3 already names the full-row test. Opportunity, not defect: section
+      6.3 asserts the off-diagonal match "by construction" without quantifying it -- the error-conditional
+      statistics above would substantiate it.'
+  - description: 'Text-level overlap: the synthetic corpus is built from the transcripts of all four LATIC
+      speakers, so synthetic and real evaluation sets share sentence text. This biases TOWARD finding
+      a synthetic-pretraining benefit, making the Step_4 null result conservative rather than optimistic.
+      Disclosed in the manuscript Limitations section.'
+  - description: Only three pitch/speed virtual speaker profiles exist in code (Huayan_Orig, Virtual_Male
+      -4.5 st x0.9, Virtual_High +2.5 st x1.05). The manuscript's "Noisy Channel" is additive Gaussian
+      noise (NOISE_LEVEL=0.002) applied across generated audio, not a fourth speaker profile.
+  - description: A single TTS voice (zh_CN-huayan-medium) underlies the whole corpus, so generative-signature
+      diversity is bounded by one synthesiser.
+  - description: No artifact-balanced control condition (vocoded-but-correct tokens) was generated, so
+      artifact-overfitting claims rest on indirect evidence.
+  negative_results: []
+  planned_vs_executed:
+  - executed: true
+    metric: tone-bearing syllables analysed
+    planned: Extract 5x5 empirical tone confusion matrix from LATIC annotation pairs
+    result_file: synthetic_dataset/tone_confusion_matrix.json
+    value: 33788
+  - executed: true
+    metric: utterances generated
+    planned: Generate synthetic corpus of 2,579 sentences x 5 variations
+    result_file: synthetic_dataset/metadata/
+    value: 12895
+  - executed: true
+    metric: chi-square GoF p-value -- TWO tests, reported separately because they answer different questions
+    planned: Chi-square goodness-of-fit validation of synthetic vs LATIC error distribution
+    result_file: synthetic_dataset/validation_plots/
+    value: 'error-conditional test (diagonal dropped, rows renormalised -- the distribution the injector
+      samples from): chi2(3) = 2.26-3.69, p = 0.297-0.521, MATCH for all five tone classes. Full-row test
+      (diagonal included, as computed by 02_validate_tone_distribution.py): chi2(4) = 6,651-58,360, p
+      < 1e-300, DIFFER for all five -- expected, because lambda = 0.30 deliberately shifts ~23 pp of mass
+      off the diagonal. Neither test validates generalisability; together they confirm the injection executed
+      as designed.'
+  - executed: true
+    metric: feature dimensionality
+    planned: Extract 252-dim per-syllable handcrafted features (MFCC+F0, segmental pooling)
+    result_file: synthetic_dataset/features/
+    value: 252
+  repro_lock:
+    ars_version: 3.19.0
+    cross_model:
+      enabled: false
+      secondary_model_id: null
+    external_protocols:
+      s2_api_protocol_version: not-applicable-scholar-run
+      s2_snapshot_available: false
+    materials:
+      count: 1
+      list_hash: sha256:db886e96efc82cb6
+    model:
+      family: piper-tts
+      id: zh_CN-huayan-medium
+      weight_stable: true
+    prompts:
+      agents_bundle_hash: sha256:c3edd5f7e78d806b
+      hash_timing: skill-load
+      skill_md_hash: sha256:d6c8eb49048ec538
+    schema_version: '1.0'
+    stochasticity_declaration: random.seed(42) and np.random.seed(42) fixed at module import in code/Step_1/01_generate_synthetic_audio.py.
+      Error injection is stochastic (Bernoulli(0.30) candidacy + confusion-row sampling); realized synthetic
+      test TER = 30.02% against injection lambda = 0.30. Split is 70/15/15 at SENTENCE level (all 5 variations
+      of a sentence stay in one split) — the anti-leakage invariant. Not a deterministic replay guarantee
+      across Piper/onnxruntime versions.
+  title: Empirically guided synthetic Mandarin tone-error corpus construction
+- description: 'Trains and evaluates three detectors on the synthetic corpus for binary per-syllable tone-error
+    detection: (a) CNN-LSTM baseline on 252-dim handcrafted features, (b) Wav2Vec2 XLSR-53-Chinese + LoRA
+    with a CTC 5-tone head, (c) Tencent chinese-hubert-base + LoRA with a per-syllable binary head. Includes
+    McNemar significance testing. Code: code/Step_2/01..06, code/08_aggregate_seeds.py.'
+  experiment_id: STEP2-synthetic-training
+  known_limitations:
+  - description: RESOLVED 2026-08-15 (was IL-SERIOUS-7). Step_2/05 scored Wav2Vec2 by aligning a flat,
+      length-grouped prediction dump to a flat concatenation of references by GLOBAL position; on that
+      file prediction and reference are statistically independent (tone agreement 0.2432 against a shuffled-control
+      floor of 0.2326). Every number derived from it -- macro-F1 0.3877, the "75.3% of tokens flagged"
+      recall trap (= 1 - 0.2432), and the tone-2 decode pattern -- was an artifact of that alignment.
+      All three have been recomputed under per-utterance keyed alignment and the corrected values are
+      what this unit now declares. No retraining was required; the checkpoint was always sound.
+  - description: The HuBERT checkpoint is TencentGameMate/chinese-hubert-base — a BASE model of roughly
+      95M parameters, 12 layers. Any manuscript wording implying a "massive" or "gigant-scale" model overstates
+      it.
+  - description: The three model paradigms are deliberately asymmetric (different input rates, heads,
+      and losses), so the comparison is between complete detection pipelines, not a controlled architecture
+      ablation.
+  - description: Code uses gradient_accumulation_steps=1 for the Wav2Vec2 run; the manuscript text states
+      2. Code is ground truth.
+  - description: Synthetic test token counts appear inconsistently in the manuscript (25,350 vs 24,965);
+      24,965 is canonical per the Table 1 footnote.
+  - description: 'The CNN-LSTM Baseline has NO saved prediction artifact prior to 2026-08-18: 06_statistical_significance.py
+      regenerated its predictions in-loop for McNemar and discarded them, so every per-token claim about
+      the Baseline was unverifiable while both SSL models had utterance-keyed dumps. 09_dump_baseline_predictions.py
+      closes that gap. Two sensitivities are now MEASURED rather than assumed. (1) BATCH: collate_fn_pad
+      zero-pads with no length mask and the LSTM is bidirectional, so 602 of 24,965 tokens change verdict
+      between batch 1 and batch 32, and the flag rate moves 0.3909 -> 0.3815. Batch size is part of the
+      result. (2) DEVICE: CPU and CUDA runs of the same checkpoint agree on ALL 24,965 tokens at batch
+      1, and differ on exactly ONE token at batch 32 (0010_s0531_v01 position 6, 0.0040%) -- device noise
+      surfaces only where padding already makes the decision marginal. That token is excluded from case-study
+      candidacy twice over (its utterance fails the CTC-length filter, and it satisfies neither case condition),
+      and both selected case-study tokens agree across all four device x batch combinations.'
+  negative_results:
+  - description: 'The two non-seed-42 LoRA-Wav2Vec2-CTC runs were ABANDONED AT EPOCH 1, not trained to
+      completion and then collapsed: they decode only 2,189 and 2,594 of 24,965 tokens (8.8% / 10.4%).
+      The reported seed-42 run rose monotonically 0.6034 -> 0.6788 over ten epochs. No seed distribution
+      exists for this model, so it is reported single-seed; "training instability" is NOT an accurate
+      description and must not be restored.'
+  - description: The study's own artifact-overfitting hypothesis is NOT borne out in domain. Both SSL
+      models outperform the handcrafted CNN-LSTM baseline on synthetic data (Wav2Vec2 0.7661, HuBERT-Binary
+      0.7093 +/- 0.0022, baseline 0.6106 +/- 0.0007), and all three over-flag only mildly against the
+      30.02% ground-truth error rate (predicted-error rates 38.1% / 39.6% / 34.9%). No in-domain signature
+      of artifact overfitting survives. This declaration replaces two earlier negative results (a Wav2Vec2
+      "collapse"/recall trap and a tone-2 to tone-4 attractor) that were artifacts of aligning a length-grouped
+      prediction dump by global position.
+    result_file: synthetic_dataset/results/final_ted/recomputed_tables.json
+  planned_vs_executed:
+  - executed: true
+    metric: macro-F1 (synthetic, mean +/- std over seeds 42/123/456)
+    planned: CNN-LSTM baseline macro-F1 on synthetic test split, 3 seeds
+    result_file: synthetic_dataset/results/multiseed/aggregate_summary.json
+    value: 0.6106 +/- 0.0007
+  - executed: true
+    metric: macro-F1 (synthetic, mean +/- population std over seeds 42/123/456, batch_size=1, group_by_length=False;
+      per-seed 0.7094/0.7119/0.7064, distinct adapter md5s)
+    planned: LoRA-HuBERT-Binary macro-F1 on synthetic test split, 3 seeds
+    result_file: synthetic_dataset/results/multiseed/aggregate_summary.json
+    value: 0.7093 +/- 0.0022
+  - executed: true
+    metric: macro-F1 (synthetic, seed 42 only, per-utterance keyed alignment)
+    planned: LoRA-Wav2Vec2-CTC macro-F1 on synthetic test split, 3 seeds
+    result_file: synthetic_dataset/results/final_ted/recomputed_tables.json
+    value: 0.7661 macro-F1 (accuracy 0.7877, error-F1 0.6952) over 24,830 of 24,965 tokens = 99.5% decode
+      coverage
+  - executed: true
+    metric: McNemar chi-square p-value
+    planned: McNemar paired significance test, baseline vs each SSL model
+    result_file: synthetic_dataset/results/final_ted/
+    value: 'Baseline vs Wav2Vec2: chi2 = 1154.4592, p = 4.82e-253, b/c = 3,432/6,884 over the 24,830 decoded
+      positions. Baseline vs HuBERT-Binary: chi2 = 652.6390, p = 5.96e-144, b/c = 3,273/5,693 over 24,965.
+      Both discordance ratios favour the SSL model.'
+  - executed: true
+    metric: selected utterance ids and the size of each candidate pool
+    planned: Section 5 case-study token selection -- two single tokens drawn from real test-set records
+      by a deterministic rule, replacing two fabricated exemplars
+    result_file: synthetic_dataset/evaluation_data/predicted_labels_baseline_utt_b1.json + _b32.json (produced
+      by code/Step_2/09_dump_baseline_predictions.py); selection by code/Step_2/10_select_case_studies.py
+    value: 'Case 1 (Baseline flags a real error that BOTH self-supervised detectors miss) = 0012_s0099_v03
+      position 0, zhe4 T4->T1, 171 candidates. Case 2 (both self-supervised detectors flag a token that
+      is in fact CORRECT while the Baseline does not) = 0011_s0045_v03 position 0, si4, correct T4, 418
+      candidates. Admissibility: test split; Wav2Vec2 decode length == reference length (230 of 1,935
+      utterances excluded, because positional pairing that is sound across 24,830 aggregate positions
+      is not sound for a claim about ONE token); Baseline verdict identical at batch 1 and batch 32 (602
+      tokens excluded). Tie-break (num_syllables, num_errors, sentence_idx, position, id). Both dumps
+      produced on CUDA (RTX 4060 Laptop), checkpoint md5 edf2087f, 1,935 utterances / 24,965 tokens, flag
+      rates 0.3909 (batch 1) and 0.3815 (batch 32).'
+  repro_lock:
+    ars_version: 3.19.0
+    cross_model:
+      enabled: false
+      secondary_model_id: null
+    external_protocols:
+      s2_api_protocol_version: not-applicable-scholar-run
+      s2_snapshot_available: false
+    materials:
+      count: 22
+      list_hash: sha256:21167e6afa912721
+    model:
+      family: mixed-baseline-and-ssl
+      id: CNN-LSTM + wav2vec2-large-xlsr-53-chinese-zh-cn + TencentGameMate/chinese-hubert-base
+      weight_stable: true
+    prompts:
+      agents_bundle_hash: sha256:c3edd5f7e78d806b
+      hash_timing: skill-load
+      skill_md_hash: sha256:d6c8eb49048ec538
+    schema_version: '1.0'
+    stochasticity_declaration: 'Canonical seed 42; multi-seed {42, 123, 456} for the baseline and LoRA-HuBERT-Binary.
+      Non-42 outputs carry _seed{S} suffixes. LoRA-Wav2Vec2-CTC is SINGLE-SEED (42) only: two of three
+      re-runs collapsed and are not reported as a seed distribution. Mixed-precision BF16/FP16 selected
+      automatically by hardware, so bitwise replay is not guaranteed across GPUs.'
+  title: Three-detector training and in-domain synthetic evaluation
+- description: 'Evaluates the synthetically trained detectors directly on real LATIC learner audio with
+    no adaptation, measuring whether synthetic-domain model rankings transfer to real speech. Code: code/Step_3/07_evaluate_real_latic.py.'
+  experiment_id: STEP3-zeroshot-real
+  known_limitations:
+  - description: WITHDRAWN 2026-08-14 (was IL-SERIOUS-3). The claim that no checkpoint reproduces Table
+      3's Wav2Vec2 row was wrong. Step_3's --seed flag resolves the Wav2Vec2 checkpoint asymmetrically,
+      so the "independent re-run" loaded a different, degenerate model and returned 0.2864. The default
+      checkpoint (models/lora_unfrozen/final_best, adapter md5 26b91c34) reproduces macro-F1 0.4236 at
+      99.8% coverage exactly as published. The "sim-to-real collapse is worse than reported" conclusion
+      drawn from it is dead and must not be reinstated.
+  - description: Step_3 deliberately applies the SYNTHETIC-fitted feature scaler to real audio. This is
+      the sim-to-real question under test, not a bug; refitting the scaler on real data would answer a
+      different question.
+  - description: The real corpus has only 4 speakers. Its own speaker table records NATIONALITY (Korean,
+      Chadian, Russian, Russian), not L1; the L1 list quoted in the manuscript (Russian, Korean, French,
+      Arabic) is the corpus publisher's corpus-level statement and does not assign one language per speaker.
+      One speaker (0011) carries a 18.96% error rate against 2.86-5.14% for the others, so pooled real-domain
+      statistics are dominated by inter-speaker heterogeneity.
+  - description: Real LATIC label prior is 7.62% errors against the synthetic corpus's 30%, so raw zero-shot
+      numbers confound distribution shift with discrimination failure — this is what STEP4-calibration
+      decomposes.
+  negative_results:
+  - description: Zero-shot sim-to-real transfer FAILED for every model, at or BELOW the majority-class
+      null of approximately 0.48. Baseline 0.4219 +/- 0.0027, LoRA-Wav2Vec2 0.4236 (single seed) and LoRA-HuBERT-Binary
+      0.4586 +/- 0.0188 all fall into a narrow 0.42-0.46 band. No model beats trivially predicting the
+      majority class. The previously declared Wav2Vec2 value of 0.2864 is WITHDRAWN -- it came from a
+      degenerate re-run, not from the evaluated checkpoint.
+    result_file: synthetic_dataset/results/multiseed/aggregate_summary.json
+  - description: Synthetic-domain model rankings do NOT transfer. HuBERT-Binary's decisive in-domain win
+      over the baseline (0.7093 vs 0.6106) narrows to 0.4586 vs 0.4219 on real speech, within overlapping
+      variance. In-domain synthetic performance is not predictive of real-speech performance, so synthetic
+      benchmarking cannot be used to select a detector.
+    result_file: synthetic_dataset/results/multiseed/aggregate_summary.json
+  - description: 'Error-detection precision collapses on real speech: baseline error-F1 falls to 0.1366
+      (precision 0.0804) and HuBERT to 0.1504 (precision 0.0919), against synthetic-domain error-F1 of
+      0.4865 and 0.5981 respectively.'
+    result_file: synthetic_dataset/results/multiseed/aggregate_summary.json
+  planned_vs_executed:
+  - executed: true
+    metric: macro-F1 (real, pooled, mean +/- std over 3 seeds)
+    planned: CNN-LSTM baseline pooled macro-F1 on real LATIC, zero-shot
+    result_file: synthetic_dataset/results/multiseed/aggregate_summary.json
+    value: 0.4219 +/- 0.0027
+  - executed: true
+    metric: macro-F1 (real, pooled, mean +/- std over 3 seeds)
+    planned: LoRA-HuBERT-Binary pooled macro-F1 on real LATIC, zero-shot
+    result_file: synthetic_dataset/results/multiseed/aggregate_summary.json
+    value: 0.4586 +/- 0.0188
+  - executed: true
+    metric: macro-F1 (real, pooled, seed 42 only)
+    planned: LoRA-Wav2Vec2-CTC pooled macro-F1 on real LATIC, zero-shot
+    result_file: synthetic_dataset/results/real_latic/results_real_latic_ckpt_default.json
+    value: 0.4236 macro-F1 (accuracy 0.5076) over 33,729 of 33,788 tokens = 99.8% decode coverage
+  - executed: true
+    metric: tone error rate
+    planned: Real-corpus tone error rate, pooled and per speaker
+    result_file: synthetic_dataset/results/real_latic/results_real_latic.json
+    value: 7.62% pooled; 2.86/3.54/5.14/18.96% per speaker
+  repro_lock:
+    ars_version: 3.19.0
+    cross_model:
+      enabled: false
+      secondary_model_id: null
+    external_protocols:
+      s2_api_protocol_version: not-applicable-scholar-run
+      s2_snapshot_available: false
+    materials:
+      count: 4
+      list_hash: sha256:a4e045376cc85c4b
+    model:
+      family: mixed-baseline-and-ssl
+      id: Step_2 checkpoints evaluated zero-shot on real LATIC
+      weight_stable: true
+    prompts:
+      agents_bundle_hash: sha256:c3edd5f7e78d806b
+      hash_timing: skill-load
+      skill_md_hash: sha256:d6c8eb49048ec538
+    schema_version: '1.0'
+    stochasticity_declaration: Evaluation is deterministic given a fixed checkpoint; the reported spread
+      comes from the three training seeds {42, 123, 456} of the upstream Step_2 models, not from evaluation
+      randomness. Wav2Vec2 is single-seed (42).
+  title: Zero-shot sim-to-real evaluation on real LATIC learner speech
+- description: 'Decomposes the zero-shot collapse into a fixable label-prior component and a residual
+    discrimination component (raw vs pool-prior-corrected vs oracle threshold), then runs a leave-one-speaker-out
+    label-efficiency grid comparing synthetic-pretrained fine-tuning against from-scratch training on
+    the same real utterances, to isolate the value of synthetic pretraining. Code: code/Step_4/01_ft_baseline.py,
+    02_ft_hubert.py, 03_calibrate_floor.py, 04_aggregate_efficiency.py, latic_split.py.'
+  experiment_id: STEP4-calibration-efficiency
+  known_limitations:
+  - description: The HuBERT efficiency grid is reduced (seed 42 only on folds 0012/0013), so HuBERT aggregates
+      rest on n=8 runs at most budgets and n=6 at n=680, against n=12 for the baseline. HuBERT comparisons
+      are correspondingly less precise.
+  - description: The one exception to the scratch-wins pattern is the error-dense speaker 0011 under HuBERT
+      (finetune wins 12/13), so the null is an aggregate statement and is fold-dependent, not universal.
+  - description: Step_4 refits the feature scaler on real fine-tuning data whereas Step_3 keeps the synthetic-fitted
+      scaler. This asymmetry is deliberate and documented, but it means Step_3 and Step_4 numbers are
+      not drop-in comparable.
+  - description: The oracle threshold is a diagnostic upper bound selected with test labels. It is not
+      an achievable operating point and must never be reported as attainable performance.
+  - description: With only 4 LATIC speakers, LOSO yields 4 folds; fold-level variance is large (std up
+      to 0.09 for HuBERT) relative to the effects being measured.
+  negative_results:
+  - description: 'The synthetic-pretraining hypothesis was REFUTED. From-scratch models trained on the
+      same real utterances match or exceed synthetic-pretrained fine-tuning at EVERY aggregate budget,
+      for both architectures. Synthetic pretraining confers no head start in the low-label regime. Matched-pair
+      counts favour scratch: 32/60 and 22/38.'
+    result_file: synthetic_dataset/results/efficiency/aggregate_efficiency.json
+  - description: Even an ORACLE threshold — selected using the test labels, therefore an unattainable
+      upper bound — reaches only about 0.505/0.511 macro-F1. After the label-prior shift is fully removed,
+      residual transferable discrimination is near zero. The collapse is only partly a calibration artifact;
+      the remainder is genuine absence of transferable signal.
+    result_file: synthetic_dataset/results/efficiency/calibration/
+  - description: 'Pool-prior correction is not uniformly beneficial: on fold 0011 (the error-dense speaker)
+      correction HURTS, moving macro-F1 from 0.483 to 0.453.'
+    result_file: synthetic_dataset/results/efficiency/calibration/calibration_baseline_spk0011.json
+  planned_vs_executed:
+  - executed: true
+    metric: macro-F1 (baseline / HuBERT, LOSO fold means)
+    planned: Raw vs pool-prior-corrected vs oracle-threshold macro-F1, LOSO fold means
+    result_file: synthetic_dataset/results/efficiency/calibration/
+    value: raw 0.413/0.436 -> prior-corrected 0.486/0.487 -> oracle 0.505/0.511
+  - executed: true
+    metric: macro-F1 at n=680 (finetune vs scratch)
+    planned: Baseline label-efficiency grid, finetune vs scratch, n in {0,42,85,170,340,680}
+    result_file: synthetic_dataset/results/efficiency/aggregate_efficiency.json
+    value: 0.5175 +/- 0.0265 vs 0.5284 +/- 0.0274
+  - executed: true
+    metric: macro-F1 at n=680 (finetune vs scratch)
+    planned: HuBERT label-efficiency grid, finetune vs scratch
+    result_file: synthetic_dataset/results/efficiency/aggregate_efficiency.json
+    value: 0.4774 +/- 0.0475 vs 0.5013 +/- 0.0315
+  - executed: true
+    metric: macro-F1 (synthetic_only_n0, baseline / HuBERT)
+    planned: Zero-shot LOSO fold-mean reference (n=0)
+    result_file: synthetic_dataset/results/efficiency/aggregate_efficiency.json
+    value: 0.4131 +/- 0.041 / 0.4359 +/- 0.0387
+  - executed: true
+    metric: superseded by experiment STEP5-artifact-control
+    planned: Artifact-balanced control condition (vocoded-but-correct tokens) to isolate the artifact-overfitting
+      mechanism directly
+    result_file: synthetic_dataset/results/artifact_control/artifact_control_results.json
+    value: EXECUTED as STEP5-artifact-control (2026-08-13). See that unit for the pre-registered thresholds,
+      the per-variant verdicts (C0 FLAT, C1 EQUIVOCAL, C2 FLAT) and its negative results. The indirect
+      evidence this entry previously deferred to -- the recall trap and the tone-2 decode pattern -- has
+      since been RETRACTED as an alignment artifact, so the artifact-overfitting account now rests on
+      STEP5 alone.
+  repro_lock:
+    ars_version: 3.19.0
+    cross_model:
+      enabled: false
+      secondary_model_id: null
+    external_protocols:
+      s2_api_protocol_version: not-applicable-scholar-run
+      s2_snapshot_available: false
+    materials:
+      count: 447
+      list_hash: sha256:25f22fe041a3f806
+    model:
+      family: mixed-baseline-and-ssl
+      id: CNN-LSTM + TencentGameMate/chinese-hubert-base under LOSO fine-tuning
+      weight_stable: true
+    prompts:
+      agents_bundle_hash: sha256:c3edd5f7e78d806b
+      hash_timing: skill-load
+      skill_md_hash: sha256:d6c8eb49048ec538
+    schema_version: '1.0'
+    stochasticity_declaration: Seeds {42, 123, 456} for the baseline (4 folds x 3 seeds x 5 budgets);
+      HuBERT runs a REDUCED grid (3 seeds on folds 0010/0011, seed 42 only on folds 0012/0013), so HuBERT
+      aggregate n is 8 at most budgets and 6 at n=680, versus 12 for the baseline. Leave-one-speaker-out
+      over 4 LATIC speakers; fine-tune pool is always the other 3. Prior correction uses POOL-speaker
+      priors only, never the test speaker.
+  title: Calibration decomposition and LOSO label-efficiency ablation
+- description: 'PRE-REGISTERED AND EXECUTED. Interpretation was fixed BEFORE any code was written and
+    BEFORE any numbers were seen, and the pre-registered thresholds were applied unchanged to the results
+    (ARS Stage 2.5, Mode 4 shortcut-reliance check). Purpose -- test directly whether the trained detectors
+    respond to synthesis artifacts as such, rather than to tone. Design is evaluation-only: the existing
+    Step_2 checkpoints are re-evaluated on re-vocoded copies of the EXISTING synthetic test audio. No
+    Piper TTS, no regeneration, no retraining. Labels are reused verbatim from synthetic_dataset/metadata/test_metadata.json
+    (ref_tones / prod_tones), which re-vocoding does not change. Population -- the 17,470 CORRECT tokens
+    inside the 1,935 test utterances; only 6 utterances are wholly error-free, so the control must be
+    syllable-level, not utterance-level. PRIMARY OUTCOME for every variant -- the false-positive rate
+    on those correct tokens in the control audio, compared against the same tokens in the unmodified audio,
+    reported per model (CNN-LSTM Baseline, LoRA-Wav2Vec2-CTC, LoRA-HuBERT-Binary). DECISION THRESHOLDS
+    fixed in advance -- an increase of 20 percentage points or more is ELEVATED; a change within plus
+    or minus 5 points is FLAT; anything in between is EQUIVOCAL and must be reported as equivocal rather
+    than rounded to either verdict.'
+  experiment_id: STEP5-artifact-control
+  known_limitations:
+  - description: PRE-REGISTERED CONSEQUENCES OF A FLAT C1, the outcome adverse to the paper. If C1 shows
+      no elevation, the artifact-overfitting mechanism is not demonstrated and the following revisions
+      are mandatory, not optional. Section 1.4 -- delete "mathematical and empirical evidence" and "direct
+      evidence"; the Identification of Artifact Overfitting contribution bullet must be withdrawn or restated
+      as an unconfirmed hypothesis. Section 6.5 -- "clear evidence of Artifact Overfitting" must become
+      an explicitly unverified conjecture. Section 8.3 -- "strong evidence" and "signal-processing inevitable"
+      must both go, and the tone-2 to tone-4 decode asymmetry must be reported as an unexplained pattern
+      rather than as a mechanism. Central narrative -- the sim-to-real collapse and the refuted pretraining
+      hypothesis are UNAFFECTED, being measured results independent of the mechanism, but the paper's
+      explanation for WHY transfer fails would become open, and the title and abstract framing around
+      artifact overfitting would have to be rebuilt around the observed failure rather than around its
+      proposed cause.
+  - description: SCOPE LIMIT, pre-registered. This is an evaluation-only control. It answers "do the trained
+      models respond to synthesis artifacts?" It does NOT answer "would these models have learned tone
+      had they been trained on artifact-free audio?" That counterfactual requires a regenerated clean
+      corpus plus full retraining, which does require Piper TTS (currently path-broken at 01_generate_synthetic_audio.py
+      line 61) and is a days-scale job. No result from C0, C1 or C2 may be reported as answering the retrained
+      counterfactual.
+  - description: Pre-registered confound acknowledgement for C1. A reviewer may object that an 8 percent
+      register shift is not perfectly tone-neutral. This is mitigated by using the smallest tone-index
+      step and by reporting C0, which has zero tone change, alongside it -- but it is not eliminated.
+      If C1 is ELEVATED while C0 is FLAT, the register-shift objection is the leading alternative explanation
+      and must be stated as such in the manuscript rather than dismissed.
+  - description: 'PRE-REGISTERED CONSEQUENCES OF AN EQUIVOCAL C1 (increase of more than 5 but less than
+      20 percentage points). Added 2026-08-13, before execution, because the original pre-registration
+      specified only the ELEVATED and FLAT endpoints and left the middle band open -- the outcome most
+      exposed to post-hoc reframing. Meaning: partial artifact sensitivity is demonstrated, but artifact
+      overfitting is NOT established as the dominant mechanism. Required wording. Section 1.4 -- "direct
+      evidence" and "mathematical and empirical evidence" must still be deleted, exactly as in the FLAT
+      case, because both assert establishment and an equivocal result does not license it; but unlike
+      FLAT the contribution bullet is NOT withdrawn -- it is restated from "Identification of Artifact
+      Overfitting" to a quantified partial claim naming the measured increase. Section 6.5 -- "clear evidence
+      of Artifact Overfitting" becomes "partial evidence that artifact sensitivity contributes", with
+      the measured percentage-point increase reported inline and at least one competing explanation named
+      (domain shift in speaker, channel, prosody and fluency; or the C1 register-shift confound). Section
+      8.3 -- "strong evidence" becomes "partial support", and "signal-processing inevitable" must be deleted
+      in this band exactly as in FLAT, since no outcome in the 5-20 point range supports a deterministic
+      mechanism claim. Abstract and title -- the artifact framing is neither rebuilt (as FLAT requires)
+      nor strengthened; it stays a hypothesis carrying quantified partial support.'
+  - description: PRE-REGISTERED ANTI-REFRAMING RULES for all variants and all bands. (1) CROSS-MODEL AGGREGATION
+      -- the verdict is computed per model (CNN-LSTM Baseline, LoRA-Wav2Vec2-CTC, LoRA-HuBERT-Binary).
+      Where models disagree, the manuscript must report all three and adopt the WEAKEST verdict as the
+      headline claim; a single elevated model must never be reported as establishing the mechanism, and
+      results must not be pooled across models to cross a threshold. (2) NO QUALITATIVE SUBSTITUTION --
+      the measured percentage-point change must appear as a number in the manuscript. Adjectives such
+      as "substantial", "marked", "clear" or "dramatic" may not stand in place of the figure. (3) THRESHOLDS
+      ARE FROZEN -- the 20-point ELEVATED and 5-point FLAT boundaries may not be revised after any number
+      is seen; an argument for different thresholds must be raised as a separate, dated amendment that
+      explicitly states the already-observed values it is responding to. (4) NO VARIANT SUBSTITUTION --
+      C1 is the decisive variant, fixed in advance. An elevated C0 or C2 does not substitute for an equivocal
+      or flat C1, and the headline mechanism claim rests on C1 alone. (5) FULL REPORTING -- all three
+      variants and all three models are reported whatever the outcome; no cell may be dropped for being
+      uninformative.
+  negative_results:
+  - description: The artifact-overfitting mechanism was NOT established. C1, the decisive pre-registered
+      variant, returned EQUIVOCAL (+5.03 / +7.86 / +8.09 percentage points) against a pre-registered ELEVATED
+      bar of 20 points. Partial artifact sensitivity is demonstrated and its direction is consistent across
+      all three detectors, but artifact overfitting is not supported as the dominant mechanism. The mandatory
+      wording changes to sections 1.4, 6.5 and 8.3 recorded in the EQUIVOCAL known_limitations entry are
+      now in force.
+    result_file: synthetic_dataset/results/artifact_control/artifact_control_results.json
+  - description: 'The C1 register-shift confound could NOT be eliminated and is now the leading alternative
+      explanation. C0 and C1 differ in exactly one respect -- F0 scaling by delta = 0.92/1.08 on correct
+      syllables -- so the entire C1 effect is attributable to that operation. But the operation changes
+      two things at once: it produces the spectral smearing the manuscript blames AND it genuinely shifts
+      the syllable''s pitch register by about 1.3 semitones. A detector responding to a real 8% F0 change
+      on a tone-bearing syllable is not necessarily exploiting a shortcut. The control therefore cannot
+      separate "responds to the artifact" from "responds to the pitch change", and the manuscript must
+      state this rather than dismiss it.'
+    result_file: synthetic_dataset/results/artifact_control/artifact_control_results.json
+  - description: C1 degrades overall detector quality substantially, most of all for the model the manuscript
+      credits with resisting artifacts. On C1, HuBERT-Binary macro-F1 falls 0.7093 -> 0.5998 (-10.9 points)
+      and error-F1 0.6063 -> 0.4634; the CNN-LSTM Baseline falls 0.6084 -> 0.5566; Wav2Vec2 falls 0.7665
+      -> 0.7141. The handcrafted-feature baseline is therefore NOT uniformly more robust to this manipulation
+      than the SSL models, which qualifies the manuscript's information-bottleneck argument.
+    result_file: synthetic_dataset/results/artifact_control/artifact_control_results.json
+  planned_vs_executed:
+  - executed: true
+    metric: change in false-positive rate on tone-correct tokens, percentage points
+    planned: C0 null-delta vocoder round trip. Every test utterance passed through pyworld wav2world then
+      synthesize, with F0 left untouched. Tone identity is exactly preserved; the audio gains WORLD reconstruction
+      artifacts and nothing else. PRE-REGISTERED INTERPRETATION. ELEVATED means the models flag audio
+      purely because it has been vocoded, with no tone change whatsoever -- direct evidence of artifact
+      sensitivity, which would convert the artifact-overfitting account from inference to measurement
+      and would support section 1.4's "direct evidence" wording as written. FLAT means C0 FAILS TO CONFIRM;
+      it does NOT clear the paper. This asymmetry is recorded deliberately -- a delta = 1.0 round trip
+      carries WORLD's reconstruction artifacts but NOT the F0-scaling spectral smearing that the manuscript
+      actually blames, so a flat C0 leaves the central claim untested rather than refuted, and C1 becomes
+      the decisive variant. A flat C0 must never be reported as evidence that artifact overfitting does
+      not occur.
+    result_file: synthetic_dataset/results/artifact_control/artifact_control_results.json
+    value: FLAT (headline, all three models). Baseline +3.46, Wav2Vec2 +4.95, HuBERT-Binary -0.23. Per
+      the pre-registered asymmetry this FAILS TO CONFIRM and does NOT clear; note additionally that manuscript
+      section 3 derives the artifact FROM the delta scaling, so a delta = 1.0 round trip is expected to
+      be near-clean and C0 therefore cannot discriminate the artifact hypothesis from its alternatives.
+      C0 is uninformative here, not exculpatory.
+  - executed: true
+    metric: change in false-positive rate on tone-correct tokens, percentage points
+    planned: C1 matched-delta scaling on correct syllables. The injector's own operation (delta = 1 +
+      0.08 times the tone-index difference, 01_generate_synthetic_audio.py line 294) applied to CORRECT
+      syllables at the smallest step, absolute difference 1, giving delta = 0.92 or 1.08, about 1.3 semitones.
+      This reproduces the exact artifact-generating operation while preserving tone category, since a
+      uniform per-syllable F0 scale shifts register but preserves contour shape. Labels remain "correct".
+      PRE-REGISTERED INTERPRETATION. ELEVATED is the decisive positive result -- the models flag tone-correct
+      audio carrying the artifact signature, which is exactly the shortcut the manuscript alleges; failure-mode
+      Mode 4 would clear and IL-SERIOUS-6 would dissolve. FLAT is a genuine negative for the paper's central
+      mechanism, because C1 does carry the blamed artifact; the mandatory revisions are enumerated in
+      known_limitations. EQUIVOCAL must be reported as equivocal, with the artifact account retained only
+      as one hypothesis among several.
+    result_file: synthetic_dataset/results/artifact_control/artifact_control_results.json
+    value: 'EQUIVOCAL (headline; all three models individually EQUIVOCAL). Baseline +5.03 (0.3179 -> 0.3682),
+      Wav2Vec2 +7.86 (0.2197 -> 0.2983), HuBERT-Binary +8.09 (0.2139 -> 0.2947), over 17,470 tone-correct
+      tokens (17,352 for Wav2Vec2 at 99.3% decode coverage). Direction is consistent across all three
+      models but the magnitude is far below the 20-point bar. THRESHOLD FRAGILITY, disclosed: the Baseline
+      sits 0.03 points above the 5.0-point FLAT boundary. Had it landed at or below 5.0 the weakest-model
+      rule would have made the headline FLAT, which mandates WITHDRAWING the section 1.4 contribution
+      bullet rather than restating it. The thresholds are frozen and EQUIVOCAL stands, but the manuscript
+      must disclose that the verdict turned on 0.03 percentage points.'
+  - executed: true
+    metric: change in false-positive rate on tone-correct tokens, percentage points
+    planned: C2 jitter cue. Random time-stretch drawn from U(0.85, 1.00) -- the perturbation that Limitation
+      3 states was applied ONLY to error-bearing utterances -- applied here to correct-token utterances.
+      Tests the second label-correlated cue the manuscript already confesses to but never measured. PRE-REGISTERED
+      INTERPRETATION. ELEVATED means tempo, not tone and not vocoder phase, is itself a learned shortcut;
+      Limitation 3 must be promoted from a caveat to a finding, and the manuscript must state that at
+      least two independent label-correlated cues were available to the models. FLAT means the jitter
+      cue was not exploited, and Limitation 3 can be reported as a disclosed but inert confound, which
+      strengthens the paper.
+    result_file: synthetic_dataset/results/artifact_control/artifact_control_results.json
+    value: 'FLAT (headline, all three models). Baseline -0.01, Wav2Vec2 +2.82, HuBERT-Binary +3.12. The
+      time-stretch jitter cue was NOT exploited. Per the pre-registration this is a positive result for
+      the paper: Limitation 3''s label-correlated jitter is a disclosed but INERT confound, and may now
+      be reported as measured rather than merely acknowledged.'
+  repro_lock:
+    ars_version: 3.19.0
+    cross_model:
+      enabled: false
+      secondary_model_id: null
+    external_protocols:
+      s2_api_protocol_version: not-applicable-scholar-run
+      s2_snapshot_available: false
+    materials:
+      count: 4
+      list_hash: sha256:a4e045376cc85c4b
+    model:
+      family: mixed-baseline-and-ssl
+      id: Step_2 checkpoints re-evaluated on re-vocoded synthetic test audio
+      weight_stable: true
+    prompts:
+      agents_bundle_hash: sha256:c3edd5f7e78d806b
+      hash_timing: skill-load
+      skill_md_hash: sha256:d6c8eb49048ec538
+    schema_version: '1.0'
+    stochasticity_declaration: Planned as fully deterministic. WORLD analysis/synthesis and librosa time-stretch
+      are deterministic given fixed inputs, and model inference is deterministic given a fixed checkpoint.
+      The only stochastic element is the C2 jitter factor, drawn with fixed seed 42 from the same U(0.85,
+      1.00) used by 01_generate_synthetic_audio.py; the drawn factors are persisted alongside the control
+      audio so the run is replayable.
+  title: Artifact-balanced control -- vocoded-but-correct tokens (PRE-REGISTERED 2026-08-13, EXECUTED
+    2026-08-13)

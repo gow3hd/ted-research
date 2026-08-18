@@ -2341,3 +2341,783 @@ opens at [3]. Moving [14]'s first citation into §1 did not create this. Elsevie
 `Stage3_Review_Report.md` roadmap item 1 has been **rewritten** to record the corrected diagnosis,
 all three defects, the applied fix, and the AISHELL number provenance — so the report no longer
 carries my wrong version of the finding.
+
+
+---
+
+## Session 2026-08-17 (cont.) — Roadmap batches A + B APPLIED · S1 VOID · ref [32] added
+
+Backup: `paper/..._v4.4.pre-batchAB.bak.docx`. 16 edits + 1 new reference, all fail-closed.
+Integrity: `<w:p>` 414 -> **415** (+1 = the new reference, intended); tbl 5, drawing 7, oMath 72,
+hyperlink 17, 27 zip parts — unchanged. Abstract **192 w**. Refs **31 -> 32**.
+
+### Batch A
+- **A1 / IL-MEDIUM-1 CLOSED.** §2.2's "successfully applied to ASR domain adaptation [25]" removed —
+  [25] is the LoRA paper (LM tasks only). Re-cited to **[32] Song Z, Zhuo J, Yang Y, Ma Z, Zhang S,
+  Chen X 2024 LoRA-Whisper: Parameter-efficient and extensible multilingual ASR, Interspeech 2024
+  pp 3934–8 (doi 10.21437/Interspeech.2024-892)** — verified real. **The claim was NARROWED to what
+  that paper shows** (extending a multilingual ASR model to new languages, mitigating language
+  interference), NOT "domain adaptation", which would have been a fresh stretch.
+  **Zotero + PDF + `zotero_to_passport.py` rebuild still owed for [32]** — carry into the refs pass.
+- **A2 — NEW defect found by reading, not by the panel. FIXED.** [209] asserted the models
+  "conflated speaker identity modification with tone error injection, leading to a **catastrophic
+  false positive rate**" — flatly contradicting [208] ("no in-domain signature of artifact
+  overfitting") two paragraphs earlier AND the confusion matrices: FP counts are **highest for the
+  handcrafted Baseline (5,410)** and lowest for the SSL models (3,822 / 3,736), with in-domain
+  over-flagging only mild (34.9–39.6% vs 30.0%). Now stated hypothetically and explicitly scoped to
+  the real-domain collapse. **Fourth instance of Mode 5 residue**; the R0 sweep missed it because
+  its 29-string list did not contain this phrasing. *Never trust a previously-written site list.*
+- **A3 (DA-1) FIXED** — §5.1 now names ordinary acoustic covariate shift (channel, recording
+  conditions, speaker population) as predicting the same collapse with no appeal to learned cues,
+  and states that **no condition in the study holds acoustic domain constant while varying only the
+  artifact**, so the artifact account is one hypothesis among several. This puts the internal
+  Mode-4 Part A epistemic state into the manuscript for the first time.
+- **A4 (DA-2) FIXED** — §4.3 now qualifies the ≈0.51 oracle: LATIC labels are expert judgements on
+  ambiguous productions with known low inter-annotator agreement, so the ceiling **bounds
+  transferable discrimination and annotation consistency together** and one corpus cannot separate them.
+- **A5 skipped by user decision** — redundant with A3; R7 cut for concision, don't reintroduce it.
+
+### Batch B
+- **B1** — Coverage note now reports the exact binomial sign tests: **32/60 p = 0.699, 22/38
+  p = 0.418**, replacing the bare "indistinguishable from parity".
+- **B2** — "from scratch" -> precise wording at 5 sites ([5] abstract, [24], [185] Fig 7 caption,
+  [217], [226]). **[16] deliberately untouched** — "train Transformers from scratch" is correct there.
+  The DA-3 point: both LOSO arms share the same pretrained HuBERT encoder, so only the ADAPTERS are
+  scratch; §3.4 already disclosed this precisely, the summaries did not.
+- **B3** — epistemic/aleatoric fixed at 5 sites. **"Aleatoric" usage was fine** (inherent data
+  noise); only "epistemic" was wrong. [213] is now "Systematic pipeline bias", saying in-line that
+  this is **dataset bias rather than epistemic uncertainty**. [67]'s "epistemic uncertainty of actual
+  L2 learning" -> "empirical error structure". **`productContext.md` vocabulary updated to match.**
+
+### **S1 IS VOID — do not "fix" `Exported Items.bib:481`. EIGHTH referent-before-defect instance.**
+`VERIFIED-BY-EXECUTION` (read both entries):
+- Line 481's `10.1109/TASLPRO.2025.3577374` belongs to `maPretrainingFineTuningTechniques2025a`
+  (Ma/Violeta/Kobayashi/Toda 2025, electrolaryngeal speech, IEEE TASLP 33 3189–3201) — **correct there**.
+- `yangSpeechRecognitionAccented2023b` **already** carries `doi = {10.3390/s23084025}`, MDPI url,
+  journal Sensors, vol 23, pages 4025 — **all correct**.
+- Both DOIs present, each correctly assigned. **Editing 481 would corrupt a correct record** (rule 5).
+- The original finding compared "bib contains TASLPRO" with "[18] needs the Sensors DOI" and never
+  asked which entry owned which. Recorded VOID at 3 sites in `Stage2.5_Integrity_Report.md`.
+
+**Next: refs 31 -> ~45.** [32] is in the manuscript but NOT yet in Zotero/passport. Still to verify
+and add: Witt & Young 2000 (GOP), sim-to-real/domain-randomization anchors (R3-W1), plus ~11 more.
+Logged for the Elsevier package, NOT now: reference numbering is not in first-citation order
+(86 inversions / 465 pairs).
+
+
+## Session 2026-08-17 (cont.) — REFS EXPANSION: 8 verified candidates, awaiting the Zotero step
+
+Full table with verified page numbers, DOIs and per-reference citation sites:
+**`Refs_Expansion_Candidates.md`** at the repo root.
+
+**Workflow confirmed by reading `tools/zotero_to_passport.py`:** it reads **BetterBibTeX JSON**
+(`References/zotero.json`, default `--input`), NOT the `.bib` — only BBT JSON carries the attachment
+paths the schema needs for `source_pointer`. So: user adds to Zotero with PDF -> exports BBT JSON ->
+I run the tool -> ARS schema check -> I insert citations as diffs. `literature_corpus[]` is at 29;
+manuscript refs now 32.
+
+**All 8 verified against primary records this session** (none from memory):
+1. **[32] Song et al. 2024 LoRA-Whisper** — Interspeech 2024 3934–8 — ALREADY CITED in §2.2; Zotero owed.
+2. **Witt & Young 2000** — Speech Communication 30(2–3) 95–108 — canonical GOP, §2.1.
+3. **Tobin et al. 2017** — IROS 23–30 — the sim-to-real/domain-randomization anchor (R3-W1).
+4. **Saerens, Latinne & Decaestecker 2002** — Neural Computation 14(1) 21–41 — **highest value: prior
+   correction is the paper's HEADLINE method and currently carries no methodological citation at all.**
+5. **Lipton, Wang & Smola 2018** — ICML 3128–36 — label shift, the standard name for the 30%→7.6% problem.
+6. **Guo et al. 2017** — ICML PMLR 70 1321–30 — calibration.
+7. **Zhang et al. 2021 speechocean762** — Interspeech 3710–4 — an OPEN expert-annotated non-native corpus
+   exists, for English not Mandarin tone: **sharpens the reframed accessibility argument honestly rather
+   than overstating it.**
+8. **Rosenberg et al. 2019** — ASRU 996–1002 — TTS-as-training-data, the practice this paper diagnoses.
+
+=> 31 + 8 = **39**. ~6 short of the ~45 target; candidate directions listed in the file, **none to be
+added unverified**. Deliberately not padded — every one of the 8 fills a site that currently lacks support.
+
+**Elsevier-package item logged, not actioned:** reference numbering is not in first-citation order
+(86 inversions / 465 pairs, opens at [3]). Adding refs moves first-citation positions again, so the
+ordering sweep happens ONCE at submission packaging.
+
+---
+
+# ===== (SUPERSEDED — 2026-08-17 snapshot. Authoritative state block is at the END of this file.) =====
+
+**Manuscript `paper/..._v4.4.docx`:** 11,926 body words · 415 `<w:p>` (309 `Document.paragraphs`) ·
+7 figures · 5 tables · **32 references** · abstract **192 w** · 6 numbered top-level / 14 subsections.
+Backups: `.pre-motivation-reframe.bak.docx`, `.pre-batchAB.bak.docx` (plus the earlier R3/R4/renumber/residual ones).
+
+**Gate/stage status:** Stage 2.5 **PASS**. **Stage 3 COMPLETE** — decision **major_revision**, reached
+independently by the primary panel and by the blind cross-model editorial checkpoint (agreement).
+`Stage3_Review_Report.md` = the 16-item roadmap + all five reviewer cards + verbatim DeepSeek outputs.
+
+**Roadmap progress:** items 1–11 DONE (IL-MEDIUM-1, §5.1 covariate shift + label noise, sign tests,
+"from scratch", epistemic/aleatoric, plus the un-rostered [209] fix). Items 12–14 = the refs expansion,
+IN PROGRESS. Items 15–16 optional, not started.
+
+**THE ONE THING BLOCKING PROGRESS:** refs 31 → ~45 needs the **user's Zotero step** (add 8 refs with
+PDFs → export **BetterBibTeX JSON** → `References/zotero.json`). Then: `tools/zotero_to_passport.py`,
+ARS schema check, citation-insertion diffs. See `Refs_Expansion_Candidates.md`.
+
+**After that:** R1 author block (needs Hongjie Wan's email/ORCID) · R2 final title (provisional in place,
+marker paragraph must be deleted when his pick lands) · Elsevier package · reference-order sweep.
+
+## Items that are CLOSED and must never be re-raised
+| item | status |
+|---|---|
+| IL-SERIOUS-3 / Mode 3 / "Table 3 W2V2 → 0.2864" | WITHDRAWN. 0.4236 @ 99.8% is correct. |
+| STEP1 chi-square "contradiction" | WITHDRAWN — two different tests. |
+| W2V2 "incomplete checkpoint" / retrain needed | RETRACTED — those layers were never trained. |
+| **S1 `[18]` DOI / `Exported Items.bib:481`** | **VOID 2026-08-17. Both DOIs correct on their own entries; editing 481 would corrupt a correct Ma-2025 record. 8th referent-before-defect instance.** |
+| §5.1's "35–54% predicted error rates" | CORRECT (seed-mean referent). Never "fix". |
+| "four to seven times" over-flagging | CORRECT (per-model seed means). |
+| AISHELL-1 = 178 h | **WRONG.** Cited PDF says "over 170 hours"; Table 4 sums to 165 h; "178" appears zero times. 178 is OpenSLR's number. |
+
+## Running failure-mode tallies (both still climbing — check before declaring any new defect)
+- **Referent-before-defect: 8 instances.** Latest = S1. The tell is a finding built by comparing two
+  records without asking whether they describe the same object.
+- **Mode 5 (bug/gap reframed as insight): 4 instances.** recall trap · T2→T4 attractor · "training
+  instability" · **[209]'s "catastrophic false positive rate"** (found 2026-08-17 by reading, not by
+  any sweep — its phrasing was not in the R0 29-string list). **Corollary: string sweeps only catch
+  the phrasings you already thought of. Read the argument.**
+
+---
+
+## Session 2026-08-18 — PASSPORT REBUILT (29 → 37) · schema PASS · 8 citation diffs drafted
+
+**Boundary 1 — provenance.** User completed the Zotero step. `References/zotero.json` re-exported
+(BetterBibTeX JSON, 37 items). `python3 tools/zotero_to_passport.py` → **accepted 37, rejected 0**.
+Key delta vs the previous passport: **+8, −0** — exactly the 8 expected keys, nothing dropped.
+Backups of the pre-rebuild pair in the session scratchpad (`passport.pre-refs.yaml`,
+`rejection_log.pre-refs.yaml`).
+
+**ARS schema check PASSES** — 0 errors on `passport.yaml` (37 entries) and `rejection_log.yaml`
+(`rejected: []`).
+
+### Two environment facts worth keeping
+- `check_literature_corpus_schema.py` needs **`ruamel.yaml`** (via `tortured_phrase_screening.py`).
+  System python3 lacks it; installed into `~/ted-cpu`. **Run the checker with `~/ted-cpu/bin/python`.**
+- **The checker's exit code is 0 EVEN WHEN IT REPORTS ERRORS.** Verified by negative control
+  (removed a required `year`, set `obtained_via: banana` on a copy — both were reported, exit still 0).
+  **Judge it by stdout, never by `$?`.** A silent run is the pass signal. `pymupdf` also installed
+  into `~/ted-cpu` for reading reference PDFs.
+
+### TWO OF THE EIGHT HAVE NO PDF ATTACHED — flagged to the user, not blocking
+`songLoRAWhisperParameterEfficientExtensible2024a` and `zhangSpeechocean762OpenSourceNonNative2021`
+have `attachments: []`, so the adapter fell back to the publisher URL and their `source_pointer`
+is `https://…`, not `file://`. They are ACCEPTED by the schema but sit outside the local-existence
+gate that routing through Zotero exists to provide. The other 6 all resolve to real files on disk
+(verified by `ls`). Pre-existing `https://` entries `zhangFMFCCAChallengingMandarin2022` and
+`zhangLATICNonnativePrelabelled2021b` are unchanged — 4 https / 33 file total.
+
+### **LIPTON PAGINATION — my own record was WRONG. Use 3122–3130.**
+`Refs_Expansion_Candidates.md` said ICML 2018 **3128–3136**. PMLR v80 `lipton18a` gives
+**3122–3130** (fetched from proceedings.mlr.press). The Zotero record was right and my candidates
+file was wrong; the file is now corrected in place with a note. **This is the failure mode rule 5
+warns about, running in the safe direction** — the bad number never reached the manuscript because
+the Zotero record was checked against the publisher rather than assumed to be the defective side.
+
+### All 8 re-verified against PRIMARY sources before drafting any prose
+Six were read from the attached PDFs (`~/ted-cpu` + pymupdf): Witt & Young (GOP = "duration
+normalised log of the posterior probability", p 96, eq 1–3), Tobin (domain randomization, "the real
+world may appear to the model as just another variation"), Saerens (**iterative EM** for UNKNOWN
+priors — our method is the simpler known-prior re-weighting, so the citation must not claim we use
+their EM procedure), Lipton (label shift = p(y) changes, p(x|y) fixed; BBSE is theirs, we do not use
+it), Guo (modern nets poorly calibrated / overconfident; temperature scaling), Rosenberg (**abstract
+states the gap explicitly**: augmentation helps but "there remains a substantial gap in performance
+between recognizers trained on human speech [and] those trained on synthesized speech" — a direct
+precedent for this paper's sim-to-real result). speechocean762 verified from the ISCA archive page
+(no PDF): 5,000 English utts, 250 non-native speakers (half children), five expert annotators at
+sentence/word/phoneme level, free for commercial and non-commercial use, on OpenSLR.
+
+### Citation diffs — DRAFTED AND SHOWN, **NOT APPLIED**
+6 edits, 7 new reference-list entries, numbering **[33]–[39]** assigned in first-citation order to
+avoid adding inversions. [32] LoRA-Whisper needs **no manuscript edit** — already cited at para [49]
+and listed at [307]; only its Zotero/passport entry was owed, and that is now landed.
+
+| new | ref | site (`Document.paragraphs` index) |
+|---|---|---|
+| [33] | speechocean762 | §1 [16] — the access-constraint claim |
+| [34] | Tobin | §1 [18] — first "Sim-to-Real" use in body text |
+| [35] | Witt & Young | §2.1 [35] — the GOP sentence (was [5, 12] only) |
+| [36] | Rosenberg | §2.2 [41] — TTS-augmentation ([8, 9, 20]) |
+| [37] | Saerens | §3.4 [131] — prior-correction method |
+| [38] | Lipton | §3.4 [131] — beside Saerens |
+| [39] | Guo | §4.3 [181] — calibration |
+
+Refs **32 → 39**. Est. +~150 body words (11,926 → ~12,080). Reference numbering is still not in
+first-citation order overall (86 inversions logged) — the sweep stays deferred to Elsevier packaging.
+
+---
+
+## Session 2026-08-18 (cont.) — CITATION DIFFS APPLIED, STAGE 4 CLOSED. Model switched to Fable 5.
+
+User approved the diffs + the 5-step Stage 4.5 plan in one message; model switched before this block.
+
+**Applied to `v4.4.docx`** (backup `..._v4.4.pre-refs.bak.docx` taken BEFORE edits): the 6 prose edits
++ 7 reference entries exactly as drafted and shown last boundary. Fail-closed run assertions (unique
+anchor, single run) all passed; no target paragraph contained hyperlinks or fields.
+
+**Integrity `VERIFIED-BY-EXECUTION`:** difflib shows **exactly 7 changed blocks** (6 prose + 1
+seven-entry insert at the reference list). `w:p` +7 (417→424 *by this session's regex* — the memory
+bank's earlier 415 used a different tokenizer; compare deltas, not absolute counts, across sessions;
+same caveat for oMath 30-vs-72). tbl 5 / drawing 7 / hyperlink 17 / 27 zip parts unchanged. Body
+words +265 (10,947 → 11,212 by same-method count; the 11,926 figure elsewhere is a different method).
+**Citation sweep: all of [1]–[39] cited in body AND listed in refs; zero dangling both directions.**
+Refs **32 → 39**. New sites: [33]@para16, [34]@para18, [35]@para35, [36]@para41, [37]+[38]@para131,
+[39]@para181 (`Document.paragraphs` indices).
+
+**STAGE 4 (refs expansion to 39) IS CLOSED.** Remaining to ~45: the 6 unverified candidate
+directions in `Refs_Expansion_Candidates.md` — deliberately not added.
+
+**Next: Stage 4.5, all five steps approved** — ① roadmap closure audit (items 15–16: I recommend,
+user decides in-scope/waived — must NOT stay open), ② targeted re-review (cards re-fed, "is this
+addressed?"), ③ blind cross-model checkpoint (DeepSeek, max_tokens ≥ 24000, assert non-empty
+content), ④ fresh DA scoped to changed surface — **user's priority: ask directly whether a
+defensible contribution survives the A3/A4 concessions, do not soften**, ⑤ Stage 2.5 gate re-run
+vs the edited docx.
+
+---
+
+## Session 2026-08-18 (cont.) — STAGE 4.5 STEP ① COMPLETE: closure audit; ALL 16 ROADMAP ITEMS NOW CLOSED
+
+**AUDIT FINDING (record straight): the 08-17 "items 1–11 DONE" claim was WRONG.** Batches A+B
+covered items 1,2,3,6,7,9,10 (+ un-rostered [209]); **items 4, 8, 11 had silently fallen through**
+— found by checking the docx text, not the session summaries. All three were VALIDATED-Minor with
+prescribed fixes; applied today:
+- **Item 4** (R2-W5) para 205: "contains sustained high-frequency energy" → "is realized at a
+  sustained high F0 — with correspondingly elevated harmonic energy" (F0 register no longer
+  conflated with spectral brightness).
+- **Item 8** (DA-5) para 217: "appear to key on vocoder artifacts" now cross-refs §4.4 — "partial,
+  quantified support (5.0–8.1 pp, below the pre-registered 20-point bar)". Hedge intact.
+- **Item 11** (DA-6) para 136: rationale sentence for the 20 pp bar — DEFINITIONAL (primary-cue
+  magnitude vs ±5 noise band), because **no historical rationale was recorded** at pre-registration
+  and none was invented.
+
+**User decisions on the three optionals (asked, not left open):** item 5 FIX (para 12: "flat" T3 →
+"realized without its dip — low and level", half-sandhi "(canonically low or low-falling)");
+item 15 RETITLE (para 21 §1.4 bullet → "Cross-Paradigm Comparison with an Objective-Matched
+Detector" — user chose retitle AGAINST my waive recommendation; "Detector" not "Control");
+item 16 FIX (para 217 append: qualitative pipeline-effort-vs-annotation-effort sentence, no
+invented figures).
+
+**Item 14 stays PARTIAL:** refs 39 of ~45; 6 verified-direction candidates in
+`Refs_Expansion_Candidates.md`, none to be added unverified. Not blocking 4.5.
+
+**Stage3_Review_Report.md hygiene line annotated:** the stale "`Exported Items.bib:481` DOI fix
+pending" now carries the S1-VOID marker — cannot be re-raised from that report.
+
+**Integrity after all step-① edits:** w:p 424 / tbl 5 / drawing 7 / oMath 30* / hyperlink 17 / 27
+parts (*this session's tokenizer; compare deltas only). 12 changed blocks vs `.pre-refs.bak.docx`
+covering 13 edits (items 8+16 share para 217). Body words 11,373 (same-method baseline 10,947).
+All-refs sweep still clean: [1]–[39] cited ↔ listed.
+
+**Next: step ② targeted re-review** (cards re-fed, primary seats in-session, R2 via DeepSeek),
+then DA (run BEFORE the checkpoint, matching Stage 3's actual order — better-informed decision),
+then ③ blind checkpoint, then ⑤ gate re-run.
+
+---
+
+## Session 2026-08-18 (cont.) — STAGE 4.5 STEPS ②+④ COMPLETE: re-review clean, DA said "No", triage extracted 5 real fixes
+
+**Step ② targeted re-review.** Primary seats (in-session): R1 W1/W2/W3 all ADDRESSED (sign tests in
+Coverage note; W2V2 "single seed" scoping at para 152 + para 220; covariate-shift/label-noise
+alternatives in §5.1/§4.3). R3 W1/W2 ADDRESSED ([34] Tobin; economics sentence). EIC: W1 PARTIAL
+(39 refs), W2/W3 OPEN BY DESIGN (submission stage). **R2 (DeepSeek, 157 s, reasoning 9,382): all
+W1–W7 ADDRESSED, W4 disposition accepted, D2 RESCORED block(repairable) → pass** — F2, the
+condition that drove Stage 3's major_revision, is cleared. Response non-empty, finish=stop.
+
+**Mid-step gate catch (own work):** 2 defects in the citation insertions, found by claim-strength
+scan and fixed BEFORE the DA replied: para 16 "does not yet exist for Mandarin tone" contradicted
+LATIC's existence → "none of comparable speaker scale"; para 18 "unless" overstated domain
+randomization as sole remedy → "one remedy is". DA payload predates these fixes.
+
+**Step ④ fresh DA (DeepSeek, 215 s, reasoning 10,163).** Asked the direct question per user
+instruction. **Answer: "No."** — verbatim: the residual is "a local, single-corpus negative
+observation… not, as currently framed, a publishable contribution"; "a failed manipulation check
+rather than a finding". Full text: scratchpad `da_content.md`; must be copied into the Stage 4.5
+report. Its needed-for-publication list: artifact-vs-domain-shift isolation, label-noise
+reliability study, powered equivalence test, single-variable controls, case-study framing.
+
+**Triage (every anchor checked verbatim — all 3 CRITICAL quotes REAL):**
+- **C1 CONFIRMED → FIXED** [215]: "Our results suggest…pipeline bias highly correlated with labels"
+  asserted as finding what is true BY CONSTRUCTION, + assertive shortcut-learning conclusion.
+  Now: by-construction statement + "whether detectors exploit these cues…equivocal (Section 4.4)".
+  **5th Mode-5-adjacent residue — again found by reading (a cross-model reader), not by sweep.**
+- **C2 CONFIRMED → FIXED** [181]: "close to nil" clashed with the same paragraph's A4 label-noise
+  qualification → "at most marginal, subject to the qualification below".
+- **C3 CONFIRMED → FIXED** [190]: confounded C1 can't give directional "partial evidence" →
+  upper-bound reframe ("5.0–8.1-point rise…upper bound on the artifact-specific effect"). Weaker
+  than the pre-registered EQUIVOCAL wording, therefore allowed (pre-reg constrains upward only).
+- **M5 CONFIRMED → FIXED** abstract: "no advantage" → "no measurable advantage" (193 w).
+- **Min9 → FIXED** [227]: future-work avenues "help discriminate among the candidate explanations".
+- **REJECTED (attack disclosures/concessions, no action):** M4 (the concession IS deliberate; the
+  practical claims don't need the mechanism), M6 (fragility disclosed, thresholds frozen), M7
+  (one counterexample suffices for "cannot substitute" as caution), Min8, Min10 (both disclosed).
+
+**Adjudication of the "No" (mine, to be stated transparently to the user):** contingent, not
+absolute. The DA never engaged the calibration decomposition — the contribution two Stage 3 seats
+(EIC S3, R3 S1) independently credited. Its "what would be needed" list largely duplicates what
+§5.2 now discloses or scopes. Contribution survives AS a diagnostic/decomposition paper with the
+4 overclaim fixes applied; it does NOT survive as a mechanism paper — which it no longer claims
+to be. Final submission posture is the user's/supervisor's call.
+
+**Next: step ③ blind checkpoint** (commit decision sha256 FIRST, then DeepSeek gets outcomes only,
+never the decision), then **step ⑤ full gate re-run**.
+
+---
+
+## Session 2026-08-18 (final) — STAGE 4.5 COMPLETE: decision minor_revision, CROSS-MODEL AGREEMENT
+
+**Step ③ blind checkpoint (DeepSeek, 101 s, reasoning 5,031):** primary committed
+**minor_revision/high** BEFORE the call (sha256 `ebd1c739…`, file in session scratchpad);
+checkpoint returned **minor_revision/medium** on outcomes+DA only. **AGREEMENT.** Its
+da_adjudication: contribution survives as "a rigorously scoped single-corpus negative
+diagnostic… no new experiments or rejection required." Its 3 residual drivers were then applied:
+abstract "+from four learners" (196 w), §5.1 [217] "Behaviorally," prefix, [186] "buys nothing on
+average" → "shows no detectable average benefit at these budgets".
+
+**Step ⑤ gate re-run: PASS.** 17 changed blocks vs `.pre-refs.bak.docx`, all intended; [1]–[39]
+cited ↔ listed; superseded-phrase sweep clean; cross-refs valid; abstract 196 w; body 11,455
+(same-method). Structure w:p 424 / tbl 5 / drawing 7 / hyperlink 17 / 27 parts.
+
+**Durable artifact: `Stage45_Review_Report.md`** at repo root — full audit table, R2 re-check JSON,
+DA verbatim + triage, checkpoint verbatim, decision provenance.
+
+# ===== (SUPERSEDED — pre-figure-work snapshot; the AUTHORITATIVE state block is at the END of
+# this file. Kept for the Stage 4/4.5 detail it records.) =====
+
+**Manuscript `paper/..._v4.4.docx`:** 39 refs · abstract 196 w · 6/14 structure · body 11,455
+words (same-method; NOT comparable to the older 11,926 figure — different counting).
+Session backup: `.pre-refs.bak.docx` (pre-everything-today). 17 intended changed blocks.
+
+**Stage status: Stages 4 AND 4.5 COMPLETE.** Stage 4.5 decision **minor_revision, cross-model
+agreement**, all 16 Stage-3 roadmap items closed, R2's D2 rescored block→pass (F2 cleared),
+fresh-DA triage yielded 9 further fixes applied same-day (C1/C2/C3/M5/Min9 + 2 own-insert
+catches + would-be-checkpoint 3). Gate PASS.
+
+**The DA's headline "No" on contribution survival is in `Stage45_Review_Report.md` Appendix A
+verbatim — do not launder it.** Adjudicated contingent (never engaged the calibration
+decomposition; checkpoint independently overruled with reasons). The USER decides posture.
+
+**Remaining before submission (all administrative):** R1 author block (needs Hongjie Wan
+email/ORCID) · R2 final title (provisional + marker paragraph STILL IN THE DOCX) · refs 39→~45
+(6 verified-direction candidates, none unverified) · Elsevier package + one-shot reference-order
+sweep (86 inversions) · lab/Applied-Acoustics-since-2023 confirmation.
+
+## Failure-mode tallies (updated)
+- **Referent-before-defect: 8** (unchanged this session).
+- **Mode 5 (bug/gap reframed as insight): 5 instances.** New: [215]'s "Our results suggest…
+  pipeline bias highly correlated with labels" — asserted as finding what is true by construction.
+  Found by the cross-model DA reading the argument, not by any sweep. Corollary stands: sweeps
+  only catch phrasings you already thought of; adversarial READERS catch the rest.
+
+---
+
+## Session 2026-08-18 (cont.) — FIGURES: stale images replaced · Fig 4 labels fixed · Figs 1+3 ported · NEW FINDING on Fig 1
+
+**User-found defect, CONFIRMED and broader than reported.** Embedded images were never checked by
+any gate. 6 of 7 matched nothing in `figures/`; the full-repo hash scan and a pixel diff resolved it:
+
+| Fig | media | verdict |
+|---|---|---|
+| 1 | image6 | no generator anywhere → PORTED this session |
+| 2 | image1 | matched `figures/fig2_pipeline_v2.png` |
+| 3 | image2 | no generator anywhere → PORTED this session |
+| 4 | image3 | **pixel-identical** to its regenerated PNG (0/710,368 px) — never stale; re-embedded for hash-provenance |
+| 5 | image4 | GENUINELY STALE — showed W2V2 **0.388** + red "Artifact-overfitting collapse (CTC)" annotation |
+| 6 | image5 | GENUINELY STALE — showed W2V2 **P=0.295 / R=0.744** and W2V2 with the MOST FPs (13,309) |
+| 7 | image7 | matched `synthetic_dataset/results/efficiency/data_efficiency_curve.png` (NOT in `figures/`) |
+
+Images 3/4/5 replaced by zip rewrite (entry-by-entry, metadata preserved); `document.xml`
+byte-identical afterwards; gate re-run PASS. Backup `..._v4.4.pre-figfix.bak.docx`.
+~~**5 of 7 figures now hash-match; 1 and 3 pending the Windows run.**~~ **SUPERSEDED later the same day — ALL 7 match; see the authoritative block at the end of this file.**
+
+### **FIGURE RENDERING IS ENVIRONMENT-DEPENDENT — never regenerate figures in WSL.**
+`VERIFIED-BY-EXECUTION`: re-running the unmodified script under `~/ted-cpu` gave fig4 6.42% of
+pixels different, fig5 4.14%, and **fig6 a different canvas size (832×729 vs 822×725)** — because
+`bbox_inches="tight"` sizes the canvas from text extents, which depend on font metrics. A WSL render
+would break the docx drawing extents. All three were restored to the Windows-rendered originals.
+This is now an entry in `systemPatterns.md`.
+
+### Figure 4 — labels fixed in the SCRIPT (3 edits, applied; re-render owed on Windows)
+`last 2 layers unfrozen` → `encoder frozen · adapters + head only` (both SSL columns), anchored to
+§3.3 [123]. **`positional alignment` was NOT retracted** — §3.3 [125] states the current method as
+"aligned positionally with the reference sequence"; what died was global-position pairing ACROSS a
+length-grouped dump. Disambiguated to `per-utterance positional alignment`, matching Table 2's
+caption. Deleting it would have contradicted §3.3 — a referent check that changed the fix.
+
+### **NEW FINDING — Figure 1's panel labels are FALSE against the metadata.** `VERIFIED-BY-EXECUTION`
+Enumerated all 20 `s0368` variations in `all_metadata.json`:
+- Panel (a) claims "v00: ground truth Correct for all syllables" — **NO s0368 variation is
+  error-free**; `0010_s0368_v00` has errors at pos 4 and 7.
+- Panel (b) claims "T3→T2 error injected at syllable 1 (v01)" — `0010_s0368_v01`'s errors are pos 2
+  (T4→T1) and pos 4 (T3→T1); it has **no T3→T2 error at all**. Only `v04` has T3→T2 at pos 0.
+- Fails under EVERY candidate referent (all four speaker prefixes checked), so this is not referent
+  ambiguity. **Falsifier:** an earlier metadata revision in which `s0368_v00` is error-free.
+- **Manuscript caption [58] inherits the error** — it asserts "(b) synthetic T3→T2 error" for a file
+  that has none. Caption must be updated when the new figure lands. NOT yet edited.
+
+### Figures 1 and 3 ported into `figures/regenerate_figures_v2.py`
+- **fig3_distribution_v2.png** — left: LATIC = 1 − diagonal of `tone_confusion_matrix.json`; synth =
+  realized per-tone error over ALL splits (`all_metadata.json`, n=169,565). right: ref vs prod tone
+  distribution over TEST only (n=24,965). **Panels deliberately use different populations** — that
+  is what the old figure did; now stated in the figure note. Validated in WSL: reproduces the old
+  image's values EXACTLY (8.2/8.5/6.8/6.2/11.0 · 29.8/30.0/29.8/30.1/30.4 · 16.8…/18.2…).
+- **fig1_pitch_contour_v2.png** — does NOT reproduce the old figure (its claim is unsupported).
+  Deterministically SELECTS a real pair: same sentence + same speaker profile, syllable with
+  intended T3 produced as T3 in one variation and T2 in another. Ties: fewest syllables, fewest
+  total errors, sentence_idx, syllable index. **Selects `0010_s0035_v04` (correct) vs
+  `0010_s0035_v00` (T3→T2), syllable 1 `nai3` of 4, Virtual_Male −4.5 st / 0.9 speed** — and the
+  error record's ONLY error is that syllable. F0 via `librosa.yin` 80–400 Hz, semitones re 100 Hz.
+  Shaded band = uniform proportional segment (same approximation as HuBERT segment pooling),
+  labelled approximate in-figure. **Needs librosa ⇒ Windows venv only.**
+
+**OWED after the Windows run:** re-embed fig1/fig3/fig4, hash-verify all 7, update Figure 1's
+caption [58] and Figure 3's caption [74] if they diverge, re-run the gate.
+
+---
+
+## Session 2026-08-18 (final) — FIGURES CLOSED: all 7 hash-verified · caption [58] defect fixed
+
+**Windows run confirmed the pre-registration exactly** (user-reported, matches my predicted values
+to the digit): fig3 LATIC 8.2/8.5/6.8/6.2/11.0 · synth 29.8/30.0/29.8/30.1/30.4 (n=169,565) ·
+test n=24,965; fig1 correct=`0010_s0035_v04` error=`0010_s0035_v00` syllable 1/4 (`nai3`).
+
+**fig5 and fig6 re-rendered BYTE-IDENTICAL on Windows** (`a0bef0a2…`, `4f4faf59…`) — the script is
+deterministic within one environment, which is what makes hash verification a usable gate.
+
+**Re-embedded** image6 (Fig 1), image2 (Fig 3), image3 (Fig 4, new labels) via zip rewrite with a
+**dimension guard** (all three matched their embedded extents exactly — figsize was deliberately
+chosen to match, so `document.xml` needed no edit).
+
+### **ALL SEVEN FIGURES NOW HASH-MATCH THEIR GENERATED SOURCES**
+| Fig | media | source |
+|---|---|---|
+| 1 | image6 | `figures/fig1_pitch_contour_v2.png` |
+| 2 | image1 | `figures/fig2_pipeline_v2.png` |
+| 3 | image2 | `figures/fig3_distribution_v2.png` |
+| 4 | image3 | `figures/fig4_architecture_v2.png` |
+| 5 | image4 | `figures/fig5_performance_v2.png` |
+| 6 | image5 | `figures/fig6_confusion_v2.png` |
+| 7 | image7 | `synthetic_dataset/results/efficiency/data_efficiency_curve.png` |
+
+### Captions rewritten
+- **[58] — the FALSE CAPTION, now corrected.** Old text asserted a T3→T2 error in
+  `0010_s0368_v01`, which contains none (its errors: pos 2 T4→T1, pos 4 T3→T1), and the image
+  claimed `v00` was "Correct for all syllables" when no `s0368` variation is error-free. New caption
+  describes the real `0010_s0035_v04` / `v00` pair, syllable 1 `nai3`, identical speaker profile.
+  **Deliberately dropped the old "phase-incoherence artifacts (phasiness)" mechanism claim** about
+  this specific token — the new caption says the estimated F0 track shows abrupt discontinuities at
+  the segment boundary "which the analysis here does not attribute to any specific stage of the
+  pipeline". Describes the ESTIMATE, not an unprobed mechanism.
+- **[74]** — now states the all-splits (169,565) vs test-split (24,965) asymmetry explicitly.
+- **[56] is NOT a defect** — its "phasiness" is correct general §3 prose about the phase vocoder and
+  its Figure 1 pointer is already hedged as a "contour-level illustration". Checked, not assumed.
+
+### Gate re-run — PASS
+zip OK · 27 parts · w:p 424 / tbl 5 / drawing 7 / hyperlink 17 · **all 7 figure hashes match** ·
+19 changed text blocks vs session baseline (17 + captions 58, 74) · citations [1]–[39] clean both
+ways · abstract 196 w · body 11,608 · cross-refs OK · `s0368` and `phase-incoherence` both gone.
+Backups: `.pre-figfix.bak.docx` (before image swap), `.pre-fig13.bak.docx` (before Fig 1/3 embed).
+
+**Lesson recorded in `systemPatterns.md`:** figure captions are claim-bearing text and must be
+verified against the GENERATING DATA. The [58] defect survived Stage 2.5, Stage 3, Stage 4.5 and a
+full retraction sweep because every one of those read prose and none opened the metadata. Three
+instruments, three defect classes: sweeps catch known phrasings, adversarial readers catch bad
+arguments, **only the data catches a false caption.**
+
+
+---
+
+# ===== AUTHORITATIVE STATE — END OF 2026-08-18. READ THIS BLOCK FIRST. =====
+_(Two earlier blocks in this file are marked SUPERSEDED; they hold detail, not current state.)_
+
+**Manuscript `paper/Leveraging_Synthetic_Mandarin_Speech_TED_v4.4.docx`**
+39 references · abstract 196 w · 6 numbered top-level / 14 subsections · body **11,608 words**
+(same-method count; NOT comparable to the older 11,926 figure — different tokenizer) ·
+w:p 424 / tbl 5 / drawing 7 / hyperlink 17 / 27 zip parts ·
+**all 7 figures hash-verified against their generated sources.**
+Backups this session, oldest first: `.pre-refs.bak.docx` (pre-everything-today) ·
+`.pre-figfix.bak.docx` (before the image swap) · `.pre-fig13.bak.docx` (before Fig 1/3 embed).
+
+**Stage status: Stages 4 and 4.5 are COMPLETE.**
+Stage 4.5 decision **minor_revision with cross-model agreement** (primary committed
+minor_revision/high before the call, sha256 `ebd1c739…`; blind checkpoint returned
+minor_revision/medium). All 16 Stage-3 roadmap items closed. R2's D2 rescored block→pass, clearing
+F2 — the condition that drove Stage 3's major_revision. Reports: `Stage3_Review_Report.md`,
+`Stage45_Review_Report.md`.
+
+**The fresh DA answered "No" to whether a defensible contribution survives** — verbatim in
+`Stage45_Review_Report.md` Appendix A. **Do not launder it.** Adjudicated contingent: it never
+engaged the calibration decomposition, and the blind checkpoint independently ruled the contribution
+survives as "a rigorously scoped single-corpus negative diagnostic". Submission posture is the
+user's and the supervisor's call, not mine.
+
+**Figures — fully closed.** All seven generate from `figures/regenerate_figures_v2.py`
+(1–6) or `code/Step_4/04_aggregate_efficiency.py` (7), and every embedded copy hash-matches.
+The CLAUDE.md figures-from-code rule now holds without exception. **Re-run the hash check before
+submission** and **never render figures in WSL** (see `systemPatterns.md`).
+
+## Remaining before submission
+| # | item | owner | blocking? |
+|---|---|---|---|
+| 1 | R1 author block — **the asterisk is still on Majoug**: `[2]` reads "El Mehdi Majoug1,*, Hongjie Wan1" and `[4]` gives kodfloks@gmail.com as corresponding author. R1 requires **Wan as sole corresponding author**, so this is a move-the-asterisk edit plus his email/ORCID, not just a missing field | user | YES |
+| 2 | R2 final title — supervisor's pick; provisional title **and marker paragraph** still in the docx | user | YES |
+| 3 | Elsevier package — title page, highlights, declaration of interests, cover letter; IOP→Elsevier styles | me | YES |
+| 4 | Confirm no lab paper at Applied Acoustics since 2023 | user | YES |
+| 5 | Reference-order sweep — **re-measured 2026-08-18: 181 inversions / 741 pairs** (the recorded 86/465 was measured at 31 refs; there are now 39). First-citation order opens [3], [15], [16], [4], [5], [6], [11], [14], [7], [33]. **Note:** the M3 fix moved `[1]`'s first citation out of §1 into §2.2, so it now sits 25th of 39 — absorbed by this pass, which has to happen anyway. Do ONCE, last | me | no |
+| 6 | Refs 39 → ~45 — 6 verified *directions*, zero verified papers. 39 is defensible | me | no |
+| 7 | Re-run the figure-hash check at packaging | me | no |
+| 8 | **Body length +384 words** from the audit remediation (11,343 → 11,727 same-method). Glance against the Song et al. benchmark before packaging | me | no |
+| 9 | **Nothing is committed** — all audit-remediation work is uncommitted in the user's checkout | user | no |
+
+## Failure-mode tallies — check before declaring any new defect
+- **Referent-before-defect: 8.** Unchanged 2026-08-18, but the discipline fired twice more and
+  changed the work both times: (a) "positional alignment" turned out NOT to be retracted — §3.3 [125]
+  states it as the current method, so the Figure 4 fix became *disambiguate* rather than *delete*;
+  (b) `[56]`'s surviving "phasiness" was legitimate §3 prose, not a residue.
+- **Mode 5 (bug/gap reframed as insight): 5.** Latest: [215]'s "Our results suggest… pipeline bias
+  highly correlated with labels" — asserted as a finding what is true by construction.
+- **NEW CLASS — false claim in a caption: 1.** Caption [58] asserted a T3→T2 error in
+  `0010_s0368_v01`, which contains none. **It survived Stage 2.5, Stage 3, Stage 4.5 and a full
+  retraction sweep**, because all of those read prose and none opened the metadata.
+- **The generalization worth keeping:** three instruments, three defect classes — string sweeps
+  catch phrasings you already thought of; adversarial readers catch bad arguments; **only the data
+  catches a false caption.** Reach for the third whenever a claim names a file, an id, a count or an
+  acoustic event.
+
+## Items CLOSED — never re-raise
+| item | status |
+|---|---|
+| IL-SERIOUS-3 / Mode 3 / "Table 3 W2V2 → 0.2864" | WITHDRAWN. 0.4236 @ 99.8% correct. |
+| STEP1 chi-square "contradiction" | WITHDRAWN — two different tests. |
+| W2V2 "incomplete checkpoint" / retrain needed | RETRACTED — those layers were never trained. |
+| S1 `[18]` DOI / `Exported Items.bib:481` | VOID — both DOIs correct on their own entries. |
+| §5.1's "35–54% predicted error rates" | CORRECT (seed-mean referent). |
+| "four to seven times" over-flagging | CORRECT (per-model seed means). |
+| AISHELL-1 = 178 h | WRONG — cited PDF says "over 170 hours"; 178 is OpenSLR's number. |
+| Figures 1 & 3 "unreproducible" | CLOSED 2026-08-18 — both ported and hash-verified. |
+| "positional alignment" is retracted | FALSE — §3.3 [125] states it as the current method. |
+
+---
+
+## Session 2026-08-18 (later) — INDEPENDENT FULL AUDIT of v4.4 (user-ordered, prior findings assumed unverified)
+
+Everything recomputed from artifacts, nothing accepted from memory. **CLEAN: Tables 1–5 reproduce
+exactly** (incl. McNemar b/c/χ²/p, Table 2 n=5,102, Table 4 all 22 cells, Table 5 deltas on
+n=17,470), calibration incl. fold-0011 regression, win/loss 32/60 & 22/38 + sign tests, flag rates
+38.1/39.6/34.9, real over-flagging 35–54% = 4.6–7.1×, §3.1 confusion-matrix claims, Fig 1 caption vs
+all_metadata, all 7 embedded figures hash-match sources, [1]–[39] cited↔listed, cross-refs resolve,
+AISHELL/iCALL/speechocean762/Rosenberg/LATIC-L1/Li2019/ToneUnit citation claims verified vs sources.
+
+**NEW DEFECTS (none previously recorded):**
+1. **SERIOUS — §5 case studies are fabricated examples.** "ni3 hao3 with hao3 T3→T2": NO such
+   utterance exists anywhere in the 12,895-utterance corpus (5 contain the bigram, none with that
+   error, none in test). "ba4 ba (Virtual High)": exists in corpus (15), none in the TEST split.
+   Both presented as "selected from the synthetic test set" with per-model prediction claims.
+2. **SERIOUS — passport.yaml lost ALL experiment declarations.** Current file (2026-08-18 11:13)
+   holds only literature_corpus (37). Cause: tools/zotero_to_passport.py:133 dumps
+   {"literature_corpus": corpus} — overwrites the whole passport. Newest backup with the blocks
+   (.pre-mode3-revert.bak, Aug 14) is STALE (HuBERT 0.7023, W2V2 0.3877-collapse) — do not restore
+   naively; rebuild declarations at current numbers AND fix the script to merge, not overwrite.
+3. **SERIOUS — [9] cites [3] (Laméris) for T2↔interrogative-intonation confusion; full text has no
+   such content** ("interrogative" 0 hits; nearest passage says rising tones may be EASY for
+   English-L1 via intonational assimilation). Same claim repeated uncited at §2.1.
+4. MEDIUM — [178] "9.1-point synthetic advantage" is a 0.702-era residue; Table 1's own values give
+   9.8 points. 5. MEDIUM — "1,934" test utterances is false: test_metadata.json has 1,935 (no
+   zero-token entries; recomputed_tables agrees). 6. MEDIUM — "[1, 7]" do not support
+   "Transformer from scratch → severe overfitting" ([1] no transformer/scarcity content; [7] only
+   "scarcity limits model training"). 7. MEDIUM — §3 promises "supplementary material"
+   (derivations); none exists in the repo. 8–12. MINOR — §4.1 baseline P/R quoted seed-42 vs
+   HuBERT 3-seed in same paragraph (43.4 vs 43.5 3-seed); "roughly two thirds" understates
+   baseline's 79.5% gap closure; "Chadian-L1" (nationality-as-L1, clashes with [62]'s
+   Russian/Korean/French/Arabic from the DataPort abstract — Speaker.txt says 0011 nationality =
+   Chad); [15] So&Best supports T2–T3 pair difficulty, not "T3 most difficult"; Fig 6 caption
+   HuBERT 0.567/0.652 is seed-42 while §4.1 text is 3-seed (bases unlabeled).
+
+No manuscript edits made. Report delivered in-session.
+
+---
+
+## Session 2026-08-18 (final) — AUDIT REMEDIATION: 3 SERIOUS + 4 MEDIUM + 5 MINOR all closed
+
+Acting on `Independent_Audit_Report_2026-08-18.md`. **Every finding was re-verified against the
+artifacts before any edit** — none was actioned on the report's say-so. All 12 reproduced.
+Backup: `paper/..._v4.4.pre-audit-fixes.bak.docx`.
+
+### S1 — §5 case studies re-selected from real test-set records ✅
+The old cases described `ni3 hao3` (exists in NO split) and `ba4 ba` (exists, never in test).
+Both are gone. Replacements were chosen by a **deterministic rule**, mirroring Figure 1's:
+
+- **New tooling, both in the repo:**
+  - `code/Step_2/09_dump_baseline_predictions.py` — the baseline's per-token predictions were
+    **never persisted**; `06_statistical_significance.py` regenerates them in-loop and discards
+    them. So every SSL claim about a token was checkable and every Baseline claim was not. Takes
+    `--batch` and stamps it, because `collate_fn_pad` pads with no length mask.
+  - `code/Step_2/10_select_case_studies.py` — states the rule, runs it, prints the ids.
+- **Admissibility filters:** test split; W2V2 decode length == reference length (230 of 1,935
+  utterances excluded — positional pairing is fine over 24,830 aggregate positions but not for a
+  claim about ONE token); Baseline verdict identical at batch 1 and batch 32 (602 tokens excluded
+  as decided by the padding artefact). Tie-break `(num_syllables, num_errors, sentence_idx, pos, id)`.
+- **Case 1** = `0012_s0099_v03` pos 0, `zhe4 yi2 ge4 li4`, Virtual_High +2.5 st ×1.05.
+  `zhe4` T4→T1 injected. Baseline flags; W2V2 decodes T4 (= reference, no flag); HuBERT does not
+  flag. **Both SSL models DO flag the second injected error (pos 3, T4→T3) in the same utterance** —
+  a within-utterance contrast that makes the case far stronger than the fabricated one.
+  Pool: 171 candidates.
+- **Case 2** = `0011_s0045_v03`, the **single-syllable** utterance `si4`, Virtual_Male −4.5 st ×0.9,
+  **zero injected errors anywhere**. Baseline correct; W2V2 decodes T1; HuBERT flags. Pool: 418.
+- **Mechanisms are now anchored in checkable aggregates, not conjecture:** when W2V2 false-flags a
+  genuinely correct T4 token it decodes **T1 in 65.1%** of cases; its false-flag rate on
+  tone-correct tokens is **16.0% Huayan_Orig / 18.4% Virtual_High / 18.7% Virtual_Male** (both
+  pitch-shifted profiles above the unmodified voice — and note this holds for the DOWN-shifted one,
+  which kills the old "+2.5 st high-frequency sizzle" story). The both-SSL-miss rate is 7.0% overall
+  and 7.0% for T4→T1, so Case 1 is stated as **typical, not exceptional**.
+- **[193] now states the selection rule in the paper**, and both cases name their utterance id.
+
+**GATE CLOSED 2026-08-18 (Windows/CUDA re-run confirmed).** Both dumps are now
+`evaluation_data/predicted_labels_baseline_utt_b{1,32}.json`, stamped
+`device: cuda:0 (NVIDIA GeForce RTX 4060 Laptop GPU)`, checkpoint md5 `edf2087f`. The selector
+re-run on them reproduces **everything**: 230/602 filter counts, 171/418 pools, the same winners
+AND the same alternates. **The CPU dumps have been DELETED** — no `*.CPU-DIAGNOSTIC.json` remains
+anywhere in the repo.
+
+**Device sensitivity is now MEASURED (worth keeping — it retires a standing worry).** CPU and CUDA
+agree on **all 24,965 tokens at batch 1** and differ on **exactly one** at batch 32
+(`0010_s0531_v01` pos 6, 0.0040%); flag rates match to four decimals (0.3909 / 0.3815). So device
+noise surfaces only where padding has already made the decision marginal. That one token is
+excluded from candidacy **twice over** — its utterance fails the CTC-length filter, and it
+satisfies neither case condition — and both case-study tokens agree across all four device x batch
+combinations. The §5 selection was never device-sensitive.
+
+**Declared in the passport:** STEP2 gained a `planned_vs_executed` entry naming both ids, both pool
+sizes and the full admissibility rule, plus a `known_limitation` recording that the Baseline had no
+saved prediction artifact before this session and that its batch and device sensitivities are now
+quantified.
+
+### S2 — passport rebuilt at CURRENT numbers, and made recoverable ✅
+`passport.yaml` held `literature_corpus` only. Root cause confirmed in the diff: the adapter dumped
+`{"literature_corpus": corpus}`, discarding every other key — and `passport.yaml` is **gitignored**,
+so `git status` never showed the loss.
+
+- The adapter's merge fix was already in the working tree; **verified end-to-end** — a full re-run
+  now prints `preserving existing passport keys: …` and leaves both blocks byte-identical (37
+  literature entries in, 37 out).
+- **`tools/experiment_declarations.yaml` is NEW and git-TRACKED** — the deeper fix. The declarations
+  previously existed only inside a gitignored file, so nothing in version control could restore
+  them. `tools/merge_declarations.py` merges them in (`--check` reports drift).
+- **21 corrections applied, each assertion-guarded** (build script fails closed if an expected old
+  value is absent). `pre-mode3-revert.bak` was used for STRUCTURE only, never restored wholesale:
+  - STEP2: HuBERT `0.7023 ± 0.0026` → **`0.7093 ± 0.0022`** (measurement conditions now named);
+    W2V2 `0.3877` → **`0.7661` @ 99.5% coverage**; McNemar `p << 0.001` → the exact χ²/p/b/c pairs;
+    the **recall-trap** and **71.1% T2→T4** negative results DELETED as alignment artifacts; a new
+    negative result declares the study's own artifact-overfitting hypothesis unsupported in domain;
+    the seed entry corrected to "abandoned at epoch 1", not "collapsed"; IL-SERIOUS-7 replaced by
+    its resolution.
+  - STEP3: W2V2 `0.2864` → **`0.4236` @ 99.8%**; IL-SERIOUS-3 replaced by its withdrawal; the
+    speaker limitation no longer states a nationality as an L1.
+  - STEP4: the artifact-control entry flipped `executed: false` → true (it ran as STEP5), and its
+    appeal to the now-retracted "recall trap and tone-2 decode pattern" removed.
+  - STEP5: title/description said "NOT YET EXECUTED"; it ran on 2026-08-13.
+- `check_experiment_provenance.py` → **`OK: experiment_provenance[] entries are well-formed.`**
+
+### S3 — Laméris: fixed at both sites, and WHY IT FELL THROUGH ✅
+Independently re-verified: `interrogative` = **0 hits** in the [3] PDF; the nearest passage says the
+assimilation effect is "relatively weak" and that rising/falling tones may be **easy** for English-L1
+listeners. Both sites rewritten to what [3] actually supports.
+
+**Traced across versions — four distinct failure modes, all evidenced:**
+1. **Bundling.** IL-SERIOUS-1 carried THREE claims under one id: (a) ambiguous contours, (b) "T3 most
+   difficult / creaky voice", (c) "T2 ↔ interrogative intonation". Limb (a) was remediated (re-cited
+   to [4]) and **the finding closed**; (b) and (c) existed only inside the finding's prose and went
+   with it.
+2. **Re-citation without re-verification.** v4.3 "…most difficult tone due to its complex contour and
+   'creaky voice' phonation at the trough **[3]**" → v4.4 "…most difficult tone owing to its complex
+   dipping contour **[15]**". The superlative survived; only the *probed strings* and the flagged
+   citation key moved. It re-emerged in this audit as **m4** — [15] has 0 hits for `dipping` and
+   `most difficult`.
+3. **Citation deletion reads as remediation.** At §2.1 the claim was reworded and **[3] simply
+   deleted**, leaving an unsupported claim with no source. Stage 2.5 had fingerprinted the finding as
+   "4 instances of `[3]`", so a count-of-[3] check would have shown progress while the claim stood.
+4. **The recorded probe was never re-run.** Stage 2.5 listed its probes (*creak, phonation, trough,
+   interrogative, …*). The §1 sentence **still contained the literal word "interrogative" and the
+   citation [3]** through Stage 3, Stage 4.5 and a full retraction sweep. Even the cheapest possible
+   check would have caught it. Nobody re-ran it.
+
+**Rule adopted:** a finding that bundles N claims must be split into N tracked items before any is
+closed, and re-citation counts as remediation ONLY with a full-text probe of the NEW source.
+
+### The rest ✅
+M1 `9.1` → **`9.9`** points (0.7093−0.6106 = 0.0987; the printed-value subtraction gives 9.8).
+M2 `1,934` → **`1,935`** in the docx **and in `techContext.md`**. M3 the "Transformer from scratch →
+severe overfitting" claim re-cited: `[1]` dropped here (0 hits for transformer/scarcity; still
+correctly cited in §2.2, so no dangling ref), narrowed to what `[7]` states verbatim. M4
+supplementary-material promise deleted. m1 Baseline P/R → **43.5 ± 0.2 / 55.2 ± 1.1 (3 seeds)**,
+W2V2 labelled single-seed. m2 "roughly two thirds" → **68% (HuBERT) to 79% (Baseline)** with the
+raw→oracle referent named. m3 "Chadian-L1" → "speaker 0011"; §3.4's L1 list scoped to the corpus
+(`LATIC/Speaker.txt` column header is 国籍 = nationality: Korean, Chadian, Russian, Russian).
+m4 [15] narrowed to the T2–T3 pair difficulty it actually reports. m5 Figure 6 caption labelled
+seed 42.
+
+### Gate after edits — PASS
+zip OK · 27 parts · **w:p 424 / tbl 5 / drawing 7 / hyperlink 17 / OMML 36 — all unchanged** ·
+**all 7 embedded image hashes IDENTICAL** · citations **[1]–[39] clean both ways, zero dangling** ·
+9 retired strings all at 0 occurrences (`ni3 hao3`, `ba4 ba`, `Chadian`, `1,934`, `9.1-point`,
+`supplementary material`, `interrogative`, `two thirds`, `most difficult tone`).
+**Body grew ~+384 words** (§5 gained the selection rule and the aggregate anchors) — worth a glance
+against the venue length benchmark before submission.
+
+---
+
+# ===== AUTHORITATIVE STATE — 2026-08-18, POST-AUDIT-REMEDIATION. READ THIS BLOCK FIRST. =====
+_(Supersedes the earlier "AUTHORITATIVE STATE — END OF 2026-08-18" block above, which predates the
+independent audit and its remediation.)_
+
+**Manuscript `paper/..._v4.4.docx`** — 39 references · 6 numbered top-level / 14 subsections ·
+w:p 424 / tbl 5 / drawing 7 / hyperlink 17 / OMML 36 / 27 zip parts ·
+**all 7 figures still hash-verified** · **all 12 independent-audit findings closed, with the §5
+baseline dumps confirmed on CUDA — no open gates from the audit remain.**
+Backups (newest last): `.pre-refs` · `.pre-figfix` · `.pre-fig13` · **`.pre-audit-fixes`**.
+
+**Stage status unchanged:** Stages 4 and 4.5 COMPLETE, decision `minor_revision`, cross-model
+agreement. The audit was run *after* those and found 3 SERIOUS that all four prior gates missed.
+
+**passport.yaml is whole again** — `literature_corpus` (37) + `experiment_intake_declaration` +
+`experiment_provenance` (5 units, at current verified numbers). The declarations are now
+**git-tracked** at `tools/experiment_declarations.yaml`; re-merge with `tools/merge_declarations.py`
+after any Zotero rebuild, and `--check` to detect drift.
+
+## Remaining before submission
+| # | item | owner | blocking? |
+|---|---|---|---|
+| 1 | R1 author block — **the asterisk is still on Majoug**: `[2]` reads "El Mehdi Majoug1,*, Hongjie Wan1" and `[4]` gives kodfloks@gmail.com as corresponding author. R1 requires **Wan as sole corresponding author**, so this is a move-the-asterisk edit plus his email/ORCID, not just a missing field | user | YES |
+| 2 | R2 final title — supervisor's pick; provisional title **and marker paragraph** still in the docx | user | YES |
+| 3 | Elsevier package — title page, highlights, declaration of interests, cover letter | me | YES |
+| 4 | Confirm no lab paper at Applied Acoustics since 2023 | user | YES |
+| 5 | Reference-order sweep — **re-measured 2026-08-18: 181 inversions / 741 pairs** (the recorded 86/465 was measured at 31 refs; there are now 39). First-citation order opens [3], [15], [16], [4], [5], [6], [11], [14], [7], [33]. **Note:** the M3 fix moved `[1]`'s first citation out of §1 into §2.2, so it now sits 25th of 39 — absorbed by this pass, which has to happen anyway. Do ONCE, last | me | no |
+| 6 | Refs 39 → ~45. **New verified-by-title candidate: Braun & Johnson (2011), "Question or tone 2? How language experience and linguistic function guide pitch processing", J. Phonetics 39(4) 585–594** — it is the real source for the T2↔question-intonation claim that [3] was wrongly carrying (found in [3]'s own bibliography). **Not added: no local full text, so it is unverified by this project's standard.** | me | no |
+| 7 | Re-run the figure-hash check at packaging | me | no |
+| 8 | **Body length +384 words** from the audit remediation (11,343 → 11,727 same-method). Glance against the Song et al. benchmark before packaging | me | no |
+| 9 | **Nothing is committed** — all audit-remediation work is uncommitted in the user's checkout | user | no |
+
+## Failure-mode tallies — check before declaring any new defect
+- **Referent-before-defect: 8.** Unchanged.
+- **Mode 5 (bug/gap reframed as insight): 5.** Unchanged.
+- **False claim in a caption: 1.** Caption [58]. Unchanged.
+- **NEW CLASS — fabricated exemplar in prose: 2.** The two §5 case studies described utterances
+  that are not in the test set (one is in no split at all), presented as "selected from the
+  synthetic test set" with per-model predictions. Same blind spot as the caption defect: **four
+  gates read the prose and none opened the metadata.**
+- **NEW CLASS — remediation that moves the fingerprint instead of the claim: 1.** The "T3 is the
+  most difficult tone" attribution was "fixed" by swapping [3]→[15] without probing [15]. The
+  flagged citation key disappeared, so the finding looked closed; the unsupported claim survived
+  and was re-found 5 days later as m4.
+- **The generalization, now with a fourth instrument:** string sweeps catch phrasings you already
+  thought of; adversarial readers catch bad arguments; **only the data catches a false caption or a
+  fabricated example**; and **only a full-text probe of the NEW source catches a bad re-citation.**
+
+## Items CLOSED — never re-raise
+(all previous entries stand, plus:)
+| item | status |
+|---|---|
+| §5 case studies `ni3 hao3` / `ba4 ba` | REPLACED with real, id-named test-set tokens. |
+| passport "lost all experiment declarations" | FIXED + made git-recoverable. |
+| [3] Laméris ↔ interrogative intonation | FIXED at both sites; [3] never supported it. |
+| "1,934 test utterances" | FALSE — 1,935, in the docx and in techContext.md. |

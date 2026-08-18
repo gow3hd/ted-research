@@ -60,7 +60,7 @@ DeepSeek (five cards + metadata only, never the primary's decision): **major_rev
 15. **[DA-7 / Min4, optional]** §1.4 bullet title "Objective-Matched Cross-Paradigm Comparison" is readable as covering all three detectors; bullet body and §3.6 are precise. Optional retitle.
 16. **[R3-W2, optional]** One sentence of cost framing (annotation hours vs pipeline construction) in §5.1 implications.
 
-**Submission hygiene (known, corroborated):** provisional-title marker paragraph must come out when R2 (title) lands; Elsevier package still to assemble; `References/Exported Items.bib:481` DOI fix pending.
+**Submission hygiene (known, corroborated):** provisional-title marker paragraph must come out when R2 (title) lands; Elsevier package still to assemble; ~~`References/Exported Items.bib:481` DOI fix pending~~ **[VOID 2026-08-17: S1 was a referent error — both DOIs are correct on their own entries; editing line 481 would corrupt a correct Ma-2025 record. Do not act. See `Stage2.5_Integrity_Report.md` and activeContext.]**
 
 **Rejected findings (recorded, no action — each anchored to a disclosure the manuscript already carries):** DA M4 (4 speakers), M5 (no acoustic error-token comparison), M6 (single-run W2V2/CTC confound), M7 (abstract already carries the decomposition), Min1 (conjecture disclaimer), Min2 (by-construction GoF stated in-paper), Min5 (24,830 restriction disclosed), alt-expl #2/#4/#6; R2-W4 (ordinal-proxy F0 scaling — disclosed §3.2 + §5.2).
 

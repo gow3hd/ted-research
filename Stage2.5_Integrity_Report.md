@@ -25,6 +25,13 @@
 
 > **SUPERSEDED (2026-08-16): this verdict applies to v4.3 only. The gate was re-run against v4.4 and PASSES.** IL-SERIOUS-3 and Mode 3 below are WITHDRAWN — see the notice at the top of this file.
 
+> **S1 (`[18]` DOI misdirection) — VOID, closed 2026-08-17.** The finding was wrong at every level and must not be acted on.
+> - The **manuscript** never carried the bad DOI: `TASLPRO` appears 0 times in v4.3 and v4.4, and ref `[18]` carries no DOI at all (established 2026-08-16, S1 reclassified to a `.bib` defect).
+> - The **`.bib` is also clean.** `References/Exported Items.bib:481` `doi = {10.1109/TASLPRO.2025.3577374}` belongs to entry `maPretrainingFineTuningTechniques2025a` (Ma, Violeta, Kobayashi & Toda 2025, *Pretraining and Fine-Tuning Techniques for Electrolaryngeal Speech Enhancement*, IEEE TASLP 33 3189–3201), where it is **correct**. The Yang entry `yangSpeechRecognitionAccented2023b` **already** carries `doi = {10.3390/s23084025}`, the MDPI URL, journal *Sensors*, vol 23, pages 4025 — all correct.
+> - **Editing line 481 to `10.3390/s23084025` would corrupt a correct Ma-2025 record** — CLAUDE.md evidence-standard rule 5.
+> - Root cause: the original finding observed that the `.bib` *contained* `10.1109/TASLPRO.2025.3577374` and that ref `[18]` *needed* `10.3390/s23084025`, and concluded one entry held the other's DOI — without checking **which entry owned which**. Both DOIs were present and each was already correctly assigned. This is `INFERRED-FROM-COMPARISON` presented at SERIOUS severity, and it is the **eighth instance** of resolving a defect before resolving the referent in this project.
+
+
 **5 SERIOUS** + 16 MEDIUM + 15 MINOR issues, plus a blocking AI-Research-Failure-Mode result (Mode 3 **CONFIRMED**; Modes 2, 4, 5 SUSPECTED). All phase coverage targets are met (Phase D1 completed to 30.6% on 2026-08-13).
 
 **Resolved during the gate (2026-08-13):**
@@ -39,7 +46,7 @@
 | Category | Total | Passed | Issues |
 |---|---|---|---|
 | Reference existence (A1) | 31 | 31 | 0 |
-| Bibliographic accuracy (A2) | 31 | 30 | 1 SERIOUS (DOI misdirection, `[18]`) |
+| Bibliographic accuracy (A2) | 31 | 31 | ~~1 SERIOUS (DOI misdirection, `[18]`)~~ **VOID 2026-08-17 — see the S1 note below the verdict; nothing was wrong** |
 | Ghost citations (A3) | — | — | 0 orphan / 0 dangling (31 cited, 31 listed) |
 | Citation context (B1) | 35 of 66 instances (**53%**) | 22 | **13** (4 SERIOUS-class, 9 MEDIUM-class) |
 | Citation format (B2) | 31 | 18 | 13 MINOR (banked from Phase A) |
@@ -267,7 +274,7 @@ No Figure Package and no `figure_table_trace[]` exist (the figures predate the A
 | # | Mode | Status | Evidence |
 |---|---|---|---|
 | 1 | Implementation bug passing self-review | **CLEAR** | Every reported number except the W2V2 rows traces to a saved JSON; confusion matrices sum to the stated token counts; error bars vary properly across conditions; no suspiciously round constants. |
-| 2 | Hallucinated citation | **SUSPECTED — CONFIRMED by scholar 2026-08-13** | Phase A DOI misdirection on `[18]`; Phase B found 8 claims attributed to sources that do not contain them (IL-SERIOUS-1, -4; IL-MEDIUM-1, -2, -3, -9, -10, -15). This is the "attributed a finding it does not contain" limb of Mode 2. **Scholar disposition: Confirm** — all eight are correctable by re-citation or by dropping the unsupported clause; none require new experiments. Scholar additionally directed that the `[3]`→`[4]` case be **reworded, not merely re-cited**, since re-citation would leave `[4]`'s distinctive wording in place; logged as D1-REUSE-1 and diff D-12. Resolution tracked to Stage 4.5. |
+| 2 | Hallucinated citation | **SUSPECTED — CONFIRMED by scholar 2026-08-13** | ~~Phase A DOI misdirection on `[18]`~~ **VOID 2026-08-17 — no DOI defect existed in either the manuscript or the .bib (see S1 note);** Phase B found 8 claims attributed to sources that do not contain them (IL-SERIOUS-1, -4; IL-MEDIUM-1, -2, -3, -9, -10, -15). This is the "attributed a finding it does not contain" limb of Mode 2. **Scholar disposition: Confirm** — all eight are correctable by re-citation or by dropping the unsupported clause; none require new experiments. Scholar additionally directed that the `[3]`→`[4]` case be **reworded, not merely re-cited**, since re-citation would leave `[4]`'s distinctive wording in place; logged as D1-REUSE-1 and diff D-12. Resolution tracked to Stage 4.5. |
 | 3 | Hallucinated experimental result | **~~CONFIRMED~~ WITHDRAWN 2026-08-14 — see notice at top; nothing was hallucinated** | The benign explanation was tested and failed. Both candidate checkpoints return Macro-F1 0.2864 @ 73.9% coverage, identical to 4 d.p.; the published 0.4236 @ 99.8% exists nowhere. The seed-42 results file never contained a Wav2Vec2 entry, so the model was never evaluated at that seed before this gate. This is a reported experimental result with no originating run — the definition of the mode. Correction path is clear and is an evidentiary *improvement* (IL-SERIOUS-3, diff D-11). |
 | 4 | Shortcut reliance | **SUSPECTED — DECISION DEFERRED, control pre-registered 2026-08-13** | Superseded plan: rather than Override, the artifact-balanced control is being executed. Scoped and benchmarked at ~45 min / ~790 MB, needs no Piper and no retraining, so the original `skip_reason` ("out of scope for this study's compute budget") was **falsified and has been corrected in the passport**. Pre-registered as `STEP5-artifact-control` with the interpretation of every outcome — including the mandatory §1.4/§6.5/§8.3 revisions on a flat C1, and the C0 confirm/clear asymmetry — fixed *before* code was written. Scripts: `code/Step_5/01_make_artifact_control.py`, `02_eval_artifact_control.py`. Mode 4 and IL-SERIOUS-6 both resolve on the result. |
 | 4 | *(prior assessment, retained)* | SUSPECTED | The artifact-balanced control that would rule the shortcut in or out was not run (`executed: false`, declared). Disclosure is good, but §1.4 asserts the mechanism as established fact (IL-SERIOUS-6). Flag-only in principle; blocks here because the unhedged claim is live. |

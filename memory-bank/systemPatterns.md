@@ -241,3 +241,307 @@ commit, renaming in DESCENDING order so nothing clobbers. Current mapping after 
 renumber: Fig 2 = `fig2_pipeline_v2.png`, Fig 4 = `fig4_architecture_v2.png`, Fig 5 =
 `fig5_performance_v2.png`, Fig 6 = `fig6_confusion_v2.png`. Figures 1, 3 and 7 have no generator in
 that script.
+
+**4. Appending a reference entry: CLONE the last one, never build a paragraph from scratch.**
+Added 2026-08-17 when reference [32] was added. `copy.deepcopy(last._p)` + `last._p.addnext(new)`
+inherits the exact `Body Char` style, spacing and numbering format; constructing a fresh paragraph
+loses them silently and the entry renders differently from its 31 neighbours. After cloning, blank
+every run but the first and write the full entry text into `runs[0]` — the source paragraph's run
+split belongs to ITS text, not the new one. Assert the anchor still starts with the expected
+`[31]` before addnext: reference indices move whenever the list changes.
+
+**Reference-count invariant:** adding an entry changes `<w:p>` by exactly +1. Any other delta means
+the clone landed in the wrong parent. Verified 414 → 415 for [32].
+
+### The cross-run replace helper is now the standard tool for prose edits here
+Used for all 8 motivation-reframe edits and all 16 batch-A/B edits with zero misses. Shape that
+works: build the char-index map from the concatenated run text, compute each run's local span from
+the ORIGINAL offsets, write the replacement into the first affected run and blank the remainder.
+Compute all spans BEFORE mutating any run. Collect failures and `assert not failed` before a single
+`save()` — two sessions running now have aborted cleanly on an unmatched anchor with the docx
+untouched, which is exactly the intended behaviour.
+
+**Anchor-matching gotcha, 2026-08-17:** an anchor copied from a *summary* rather than from the live
+text failed (`"142 h, 90,841 utts"` vs the file's `"utterances"`). Build anchors by printing the
+target with `repr()` from the file itself, never by retyping from notes.
+
+---
+
+## FIGURES: regenerating a PNG does NOT update the manuscript (INVARIANT — added 2026-08-18)
+
+**Regenerating a figure writes a file in `figures/`. The .docx keeps its own copy under
+`word/media/`. Nothing links them.** Running `regenerate_figures_v2.py` changes the PNG on disk and
+leaves the manuscript displaying the old picture — silently, with no error, and with a caption that
+may already have been rewritten to describe the new one.
+
+**This produced a live, claim-bearing defect that BOTH the Stage 2.5 and Stage 4.5 gates passed
+over**, because every check ran on `document.xml` text and never on image bytes. On 2026-08-18 the
+embedded Figure 5 still showed Wav2Vec2 Macro-F1 **0.388** (the retracted alignment artifact) plus a
+red annotation reading **"Artifact-overfitting collapse (CTC)"**, under a caption rewritten in R3 to
+say the opposite; embedded Figure 6 still showed W2V2 **P=0.295 / R=0.744** (the dead "recall trap")
+and W2V2 as having the MOST false positives (13,309) where it in fact has among the fewest (3,822).
+
+### The invariant
+**After ANY figure regeneration, and as part of every integrity gate, verify that each embedded
+image hash-matches its canonical source on disk.** Text checks do not cover figures. A caption fix
+is not a figure fix.
+
+### How to check (run from repo root)
+```python
+import zipfile, hashlib, os
+z = zipfile.ZipFile('paper/<manuscript>.docx')
+for n in sorted(z.namelist()):
+    if n.startswith('word/media/'):
+        print(os.path.basename(n), hashlib.sha256(z.read(n)).hexdigest()[:16])
+```
+Compare against `sha256sum` of the canonical sources. **Do not assume `imageN.png` is Figure N** —
+resolve the mapping through `word/_rels/document.xml.rels` (`rId` → media target) and the caption
+paragraph that follows each `<w:drawing>` in document order.
+
+### Verified mapping for v4.4 (2026-08-18) — it is NOT positional
+| Figure | media entry | canonical source |
+|---|---|---|
+| 1 pitch contour | `image6.png` | **none in repo** — unverifiable |
+| 2 pipeline | `image1.png` | `figures/fig2_pipeline_v2.png` |
+| 3 tone distributions | `image2.png` | **none in repo** — unverifiable |
+| 4 architecture | `image3.png` | `figures/fig4_architecture_v2.png` |
+| 5 performance | `image4.png` | `figures/fig5_performance_v2.png` |
+| 6 confusion | `image5.png` | `figures/fig6_confusion_v2.png` |
+| 7 label efficiency | `image7.png` | `synthetic_dataset/results/efficiency/data_efficiency_curve.png` |
+
+**Figure 7's source is NOT in `figures/`** — it is written by `code/Step_4/04_aggregate_efficiency.py`
+into `results/efficiency/`. Searching only `figures/` will wrongly report it as unverifiable.
+
+### Byte difference ≠ content difference — check pixels before concluding staleness
+Figure 4's embedded copy and its regenerated PNG differed by 14,694 bytes but were **pixel-identical
+(0 of 710,368 pixels)** — matplotlib re-encoded the same image. Figures 5 and 6 differed in ~9–10% of
+pixels and were genuinely stale. Use PIL/`ImageChops.difference`, not file size, to decide. Replacing
+a pixel-identical image is still worth doing: it restores hash-provenance so the check above can run
+clean in future.
+
+### Replacement recipe
+Rewrite the zip entry-by-entry preserving `compress_type`/`date_time`/`external_attr`, swapping only
+the media entries. **If the replacement PNG has the same pixel dimensions, `document.xml` needs no
+change** (the drawing extents stay valid) — verify `document.xml` is byte-identical afterwards.
+
+### Word file locks block the write
+`~$<name>.docx` in `paper/` means Word has the file open and the rewrite will fail with
+`PermissionError` at the final move. Write to `.tmp`, verify it, then ask the user to close Word —
+never force it, and never let Word's in-memory copy save over a rewritten file.
+
+### KNOWN LIMITATION — Figures 1 and 3 are UNREPRODUCIBLE (established 2026-08-18)
+
+**This is a standing violation of CLAUDE.md's "figures must be regenerated from the code/data,
+never hand-edited" rule, and it is open.** Do not record these two as verified.
+
+**RESOLVED 2026-08-18 — both were ported into `regenerate_figures_v2.py` and re-embedded; all
+seven figures now hash-match their generated sources. The record below is kept because the search
+method is reusable and because porting Figure 1 exposed a false caption (see the caption section).**
+
+| Figure | what it is | generator |
+|---|---|---|
+| 1 | two-panel F0 contour, semitones re 100 Hz, T1–T4 guide lines | ~~NONE FOUND~~ → **`fig1_pitch_contour_v2.png`**, selects a real T3-correct / T3→T2 pair from `all_metadata.json` |
+| 3 | two-panel bar chart: per-tone error rate + tone-class distribution | ~~NONE FOUND~~ → **`fig3_distribution_v2.png`**, from `tone_confusion_matrix.json` + `all_`/`test_metadata.json` |
+
+**Search performed (exhaustive, so do not repeat it casually):** 61 `.py` files across the repo AND
+`archive/`, venv excluded, for the distinguishing strings `F0 (semitones`, `Proportion (%)`,
+`Per-Tone Error Rate`, `Tone-Class Distribution`, `s0368`, `all tones intact`, `Phase Vocoder
+reshapes`, `injected at syllable`, `re 100 Hz` — **zero hits for every one of them.** Candidates
+ruled out by output identity, not by name: `script_X/spectogram.py` writes
+`artifact_analysis_side_by_side.png` (spectrogram pair, 3600×1500, hash `4f653ba7…`);
+`Step_1/02_validate_tone_distribution.py` writes `distribution_comparison.png` (three heatmaps,
+20×6 in @ dpi 300) and `error_rate_dist.png`; `script_X/generate_figures.py` writes
+`error_rate_distribution.png`. Figure 1 is 1562×584 and Figure 3 is 1083×518 — neither matches any
+of these.
+
+**Consequence:** if either figure's underlying data ever changes, there is no way to regenerate it,
+and no way to detect that it has gone stale — the exact failure that hit Figures 5 and 6. The
+content risk today is low (both derive from Step_1 data, which has not been re-run since
+generation), but low risk is not verification.
+
+**Remedy when someone has the budget:** write the two plotting functions into
+`figures/regenerate_figures_v2.py` so all seven figures come from one regenerable script, then
+re-embed and hash-verify. Until then this stays on the Elsevier packaging list.
+
+### FIGURE CAPTIONS ARE CLAIM-BEARING TEXT — verify them against the GENERATING DATA
+
+**A caption is not decoration. It makes assertions about specific files, specific tokens and
+specific acoustic events, and those assertions can be false while every surrounding sentence is
+true.** Verifying a caption against the prose only proves the two agree; it does not prove either
+matches the data.
+
+**The instance that established this (2026-08-18, `VERIFIED-BY-EXECUTION`).** Caption [58] read:
+
+> "Pitch contour comparison for utterance s0368 … Right (b): synthetic T3→T2 error — the Phase
+> Vocoder reshapes the contour to a Rising profile…"
+
+and the embedded image's own panel titles claimed "v00: ground truth Correct for all syllables" and
+"T3→T2 error injected at syllable 1 (v01)". Enumerating all 20 `s0368` variations in
+`all_metadata.json`:
+- **no `s0368` variation is error-free** — `0010_s0368_v00` has errors at positions 4 and 7, so
+  "Correct for all syllables" is false;
+- **`0010_s0368_v01` contains no T3→T2 error at all** — its errors are position 2 (T4→T1) and
+  position 4 (T3→T1). The only `s0368` record with T3→T2 near the start is `v04`.
+
+Both claims fail under **every** candidate referent (all four speaker prefixes checked), so this was
+not referent ambiguity. **It survived Stage 2.5, Stage 3, Stage 4.5 and a full retraction sweep**,
+because every one of those checks read prose and none of them opened the metadata. It was found only
+by writing a generator that reads the data — i.e. by making the figure reproducible.
+
+**Rule:** when a caption names a file, an utterance id, a token count, a tone, or an acoustic event,
+open the artifact that would prove it. If a figure has no generator, its caption cannot be verified
+at all — which is a second reason the figures-from-code rule exists, beyond staleness.
+
+**Corollary to the Mode-5 lesson:** string sweeps catch phrasings you already thought of; adversarial
+readers catch bad arguments; **only the data catches a false caption.** Three different instruments,
+three different defect classes.
+
+---
+
+## PROSE EXEMPLARS ARE CLAIM-BEARING TOO — the caption lesson generalizes (added 2026-08-18)
+
+The Figure-1 caption defect said: *when a caption names a file, an id, a count or an acoustic event,
+open the artifact that would prove it.* An independent audit then found the **same defect class in
+body prose**: both Section 5 case studies described utterances that are not in the test set — one
+(`ni3 hao3` with `hao3` T3→T2) exists in **no split of the 12,895-utterance corpus at all** — while
+asserting "selected from the synthetic test set" with per-model ground truth and predictions.
+
+It survived Stage 2.5, Stage 3, Stage 4.5 and a full retraction sweep for exactly the reason the
+caption did: **every one of those instruments reads prose, and none of them opens the metadata.**
+
+**Rule:** a worked example, case study, or illustrative token is a data claim. It must name its
+identifier, and the identifier must be produced by a rule that can be re-run. If you cannot name
+the id, delete the example — do not describe a hypothetical as a selected sample.
+
+### The remedy that works: make the selection a script
+`code/Step_2/10_select_case_studies.py` states the rule, runs it over the artifacts and prints the
+ids — the same move that fixed Figures 1 and 3. Three filters in it are reusable:
+- **restrict to unambiguous alignment.** W2V2's CTC decode differs in length from the reference on
+  230 of 1,935 utterances. Positional pairing is fine across 24,830 aggregate positions and NOT
+  fine for a claim about one token. Aggregate-valid ≠ token-valid.
+- **restrict to batch-stable decisions.** The Baseline's `collate_fn_pad` has no length mask, so a
+  token's verdict can be decided by its batch-mates; 602 tokens change verdict between batch 1 and
+  batch 32. Require agreement.
+- **state the tie-break tuple.** `(num_syllables, num_errors, sentence_idx, position, id)` leaves no
+  discretion to whoever runs it.
+
+### Anchor a mechanism in an aggregate you can recompute
+The old case-2 mechanism ("+2.5 semitones → high-frequency sizzle → decoded T1") was pure conjecture
+and did not even survive re-selection — the new token is shifted **down** 4.5 semitones. What
+replaced it is checkable: W2V2 decodes **T1 in 65.1%** of its false flags on correct T4 tokens, and
+its false-flag rate is higher for both pitch-shifted profiles (18.4% / 18.7%) than for the
+unmodified voice (16.0%). Hedged conjecture is acceptable; hedged conjecture with a recomputable
+anchor is better, and costs one query over dumps that already exist.
+
+---
+
+## A FINDING THAT BUNDLES N CLAIMS MUST BE SPLIT INTO N ITEMS (added 2026-08-18)
+
+Stage 2.5's IL-SERIOUS-1 attributed **three** distinct claims to `[3]` Laméris. Limb (a) was
+remediated (re-cited to `[4]`) and the finding was closed. Limbs (b) and (c) lived only in the
+finding's prose and were closed with it. Five days later both re-surfaced in an independent audit.
+
+**Three ways a citation defect fakes its own remediation — all observed in this one case:**
+1. **Re-citation without re-verification.** "T3 is the most difficult tone … **[3]**" became
+   "… **[15]**". The unsupported superlative survived verbatim; only the flagged key moved. `[15]`
+   has 0 hits for `dipping` and `most difficult`. **Re-citation is remediation only when the NEW
+   source's full text has been probed.**
+2. **Deleting the citation instead of the claim.** At the second site `[3]` was simply removed,
+   leaving the unsupported claim with no source. The finding had been fingerprinted as "4 instances
+   of `[3]`", so a count-based check reads this as progress.
+3. **Never re-running the recorded probe.** Stage 2.5 wrote down its probe terms
+   (*creak, phonation, trough, interrogative, …*). The offending sentence **still contained the
+   literal word "interrogative" and the citation `[3]`** through three later gates. The cheapest
+   possible check would have caught it; it was never re-run.
+
+**Rule:** split bundled findings before closing any limb; re-probe the new source on re-citation;
+and re-run a finding's own recorded probes at the gate that claims to close it.
+
+---
+
+## `<w:t/>` IS SELF-CLOSING AND A NAIVE REGEX EATS THE MARKUP (added 2026-08-18)
+
+The documented cross-run replace helper matches `<w:t[^>]*>(.*?)</w:t>`. Word emits **self-closing
+`<w:t/>`** around `<w:proofErr>` markers, and on those the pattern matches the opening tag, then
+runs `.*?` forward to the *next* `</w:t>` — swallowing `</w:r><w:proofErr …/><w:r>…` as if it were
+text. Paragraph text then reads 166 characters longer than `python-docx` reports, and any exact
+match against it silently fails to find its paragraph.
+
+Match **whole elements**, both shapes:
+```python
+T_RE = re.compile(r'<w:t\b([^>]*?)/>|<w:t\b([^>]*?)>(.*?)</w:t>', re.S)
+```
+Treat a self-closing hit as empty text, and when writing, re-render the whole element as
+`<w:t xml:space="preserve">…</w:t>`. Working editor for this manuscript:
+`$CLAUDE_JOB_DIR/tmp/docx_edit.py` pattern — build the element list, compute all spans BEFORE
+mutating, rewrite back-to-front, `assert` every anchor, and `save()` once at the end.
+
+**Useful property of the run-level approach:** rewriting `<w:t>` contents positionally preserves
+bold/italic runs and any interleaved OMML. Section 5's `Error (T4 → T1)` kept its `<m:oMath>` arrow
+through a full rewrite, and the OMML count stayed at 36 across 22 edits.
+
+---
+
+## A GITIGNORED FILE HAS NO RECOVERY PATH — TRACK THE SOURCE (added 2026-08-18)
+
+`passport.yaml` is gitignored. `tools/zotero_to_passport.py` wrote
+`yaml.safe_dump({"literature_corpus": corpus})` — discarding `experiment_intake_declaration` and
+`experiment_provenance[]` on **every** literature rebuild. Because the file is ignored, `git status`
+showed nothing, and the loss stood for four days until an independent audit counted the top-level
+keys.
+
+**Precisely:** four `passport.yaml.*.bak` files ARE tracked, so *something* was recoverable — but
+every one of them predates the corrections and declares retracted numbers (HuBERT 0.7023, W2V2
+0.3877, real-domain 0.2864). So git held a **stale** copy and no current one, which is the more
+dangerous state: restoring the newest tracked backup verbatim would have looked like a clean
+recovery while re-arming the C4 negative-results gate against manuscript claims that had since been
+corrected.
+
+Two fixes, and the second is the one that generalizes:
+1. The adapter now **reads, updates one key, writes back** — and prints which keys it preserved.
+2. The declarations live in **`tools/experiment_declarations.yaml`, which IS tracked**, merged by
+   `tools/merge_declarations.py` (`--check` reports drift without writing).
+
+**Rule:** if an artifact is gitignored, whatever generates or restores it must itself be tracked. A
+writer that owns one key of a shared file must never serialize the whole file from scratch.
+
+**Corollary observed here:** the newest backup is not automatically the best source. Restoring
+`pre-mode3-revert.bak` wholesale would have re-declared two retracted numbers and re-armed the C4
+negative-results gate against corrected manuscript claims. Rebuild at current values, asserting each
+old value before replacing it, so a silent no-op is impossible.
+
+---
+
+## CPU vs CUDA: the risk is real but BOUNDED — and now measured (added 2026-08-18)
+
+CLAUDE.md forbids the WSL CPU venv from producing canonical numbers, because CPU and CUDA differ in
+the last decimal places and two artifacts that match on every recorded condition but differ by float
+noise is exactly the referent ambiguity that produced five false findings on 2026-08-13/14. That rule
+stands. But the magnitude was never measured, which made it impossible to judge how much a CPU
+diagnostic was worth. It is now, on the CNN-LSTM baseline over the full 24,965-token test split:
+
+| batch | CPU vs CUDA token disagreements | flag rate |
+|---|---|---|
+| 1 | **0 of 24,965** | 0.3909 both |
+| 32 | **1 of 24,965** (0.0040%) | 0.3815 both |
+
+**The one divergent token is not random — it is a token the padding artefact had already made
+marginal.** At batch 1, where `collate_fn_pad` adds no padding at all, the two devices agree
+completely. Device noise only decided a verdict where batch composition had already pushed the
+logits to the boundary.
+
+**What this licenses, and what it does not.**
+- **Still forbidden:** a CPU run producing a number that enters the manuscript, the passport, or
+  `results/`. Nothing above changes that; the artifacts are stamped `device` precisely so the two
+  can never be confused.
+- **Now supported:** using a CPU run to *design* work that CUDA will confirm — pre-selecting
+  candidates, sizing a filter, drafting text against expected values. On this model the CPU
+  pre-selection was confirmed by CUDA with identical filter counts (230 / 602), identical pool sizes
+  (171 / 418), and identical winners *and* alternates.
+- **The reusable guard:** write the CPU output to a filename that CANNOT be mistaken for the
+  canonical one (`*.CPU-DIAGNOSTIC.json`), leave the canonical slot empty for the GPU run, and
+  delete the diagnostic once superseded. A `device: cpu` stamp inside a canonically-named file is
+  not enough — readers glob by name.
+- **Decide by margin, not by faith.** Before trusting a CPU-selected token, print its decision
+  margin. The two case-study tokens sat 0.06 and 0.08 from the 0.5 boundary — roughly four orders of
+  magnitude above float noise, which correctly predicted that neither would flip.

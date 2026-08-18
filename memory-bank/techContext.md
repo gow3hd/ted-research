@@ -18,7 +18,12 @@
 
 ## Data constants
 - Synthetic: 22,050 Hz mono 16-bit; SSL input resampled to 16,000 Hz. MFCC: n_fft 2048, hop 512, 13 coefs; F0 range 80–400 Hz.
-- Corpus sizes: 12,895 utterances total; test = 1,934 utterances / ~25,350 tone-bearing tokens (Table 1 footnote uses 24,965 — inconsistent counts in paper); train ~9.0k, val ~1.9k.
+- Corpus sizes: 12,895 utterances total; test = **1,935 utterances / 24,965 tone-bearing tokens**;
+  train ~9.0k, val ~1.9k. **Corrected 2026-08-18 (was 1,934 / ~25,350):** `len(test_metadata.json)`
+  = 1935 with zero empty `ref_tones`, those records sum to exactly 24,965 tokens, and
+  `recomputed_tables.json` independently records `"utterances": 1935`. The 1,934 figure was
+  12,895 × 0.15 = 1,934.25 — an arithmetic estimate written instead of a count. 24,965 was already
+  canonical; the "inconsistent counts" note is retired.
 - LATIC: 2,579 utterances, ~4 h, 4 speakers (0010–0013), 33,788 tone-bearing syllables, real TER 7.62%.
 
 ## Canonical results (CURRENT — carried into v4.4; multi-seed where stable)
@@ -128,3 +133,49 @@ numpy 2.5.2, scipy 1.18.0, sklearn 1.9.0, pandas 3.0.5, matplotlib 3.11.1, pyyam
 **torch 2.13.0+cpu**. **librosa / transformers / peft / datasets are ABSENT** — so no Step_2/3/4
 model code runs under WSL at all. The CPU venv is for reading, auditing, and re-deriving
 aggregates from existing JSON. Diagnostics only; never canonical numbers.
+
+## Derived statistics now printed in the manuscript (2026-08-17)
+
+**Matched-pair sign tests** — exact binomial, two-sided, computed from the published win/loss counts
+(`~/ted-cpu`; pure arithmetic on integers, so device-independent and quotable):
+
+| comparison | wins/pairs | p |
+|---|---|---|
+| real-only vs synthetic→real, Baseline | 32/60 | **0.699** |
+| real-only vs synthetic→real, HuBERT | 22/38 | **0.418** |
+
+Both are CONSISTENT with parity, i.e. they SUPPORT the paper's conservative claim rather than
+weakening it. Now in §4.3's Coverage note. Do not re-derive by simulation — `scipy.stats.binomtest`.
+
+## Corpus facts cited in the manuscript — VERIFIED AGAINST PRIMARY SOURCES, do not re-derive from the web
+
+These entered the manuscript in the 2026-08-17 motivation reframe. Each was checked against the
+cited artifact, not a search summary — the failure mode here is live and cost one near-miss.
+
+| corpus | figures | source of truth | note |
+|---|---|---|---|
+| **iCALL** | **142 h, 90,841 utterances, 305 speakers** | Chen et al. 2016 = manuscript ref **[14]** | **NOT openly distributed** — the wording is deliberately an availability statement, NOT a claim about any licence or institutional policy (no formal licence statement could be found). The project does **not** use iCALL; it could not be obtained. |
+| **AISHELL-1** | **"over 170 hours", 400 speakers** | Bu et al. 2017 = ref **[6]**, read from `References/files/661/…AISHELL-1….pdf` | **"178" appears ZERO times in that PDF.** Its Table 4 subsets sum to **165 h** (150+10+5). The widely-quoted **178 h is OpenSLR's distribution figure, not the cited paper's**. Use the paper's own "over 170 hours". |
+| **LATIC** | 2,579 utterances, ~4 h, 4 speakers, 33,788 tone-bearing syllables, TER 7.62% | Zhang 2021 = ref **[11]**, IEEE DataPort, doi 10.21227/mqtj-qh10 | Openly released. **This is the only corpus the project uses.** |
+
+**Consequence for §2.1:** iCALL (142 h / 305 spk) is the SAME order of magnitude as AISHELL-1
+(>170 h / 400 spk). The retired claim "orders of magnitude smaller than AISHELL-1" was false.
+
+## Figures — environment-dependent rendering (added 2026-08-18)
+
+**Never regenerate figures under WSL.** `VERIFIED-BY-EXECUTION`: re-running the unmodified
+`figures/regenerate_figures_v2.py` under `~/ted-cpu` changed fig4 by 6.42% of pixels, fig5 by
+4.14%, and changed **fig6's canvas size outright** (832×729 vs 822×725) — `bbox_inches="tight"`
+sizes the canvas from text extents, which depend on font metrics. A WSL render therefore
+invalidates the drawing extents already stored in `document.xml`.
+
+Within one environment the script IS deterministic: the 2026-08-18 Windows re-run reproduced
+fig5 and fig6 **byte-identically** (`a0bef0a2…`, `4f4faf59…`), which is what makes embedded-image
+hash verification a usable gate rather than a one-off.
+
+Figure 1 additionally needs **librosa** (F0 via YIN, 80–400 Hz), which is absent from `~/ted-cpu`
+— the script fails closed with a pointer to the Windows venv. Run:
+`.\code\scripts\venv\Scripts\python.exe .\figures\regenerate_figures_v2.py`
+
+Canonical figure sources and the media↔figure mapping (which is NOT positional) are in
+`systemPatterns.md`.

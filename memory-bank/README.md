@@ -12,3 +12,51 @@ Session context for the TED (Tone Error Detection) research project. Read in thi
 Ground rules: code is ground truth over paper text; `TED_Project_Submission` is canonical over `LATIC_Synthetic_Generator`; quote result numbers with their source (paper Table 1, README, or script comment).
 
 Sources: originally audited from the STALE `paper/` docx + repo scripts (2026-07-12); corrected the same day against the true current state, then **verified directly against the v4.3 document itself** (uploaded 2026-07-12 evening; all Table 1–4 numbers confirmed cell-by-cell) — canonical manuscript is `paper/Leveraging_Synthetic_Mandarin_Speech_TED_v4.3.docx` (master copy in Cowork folder `Final research`, alongside `SPL_Letter_draft.docx` and `Revision_changelog_v4.md`). **Precedence for result numbers (revised 2026-08-15): `techContext.md` § Canonical results > the results JSONs > v4.4 > v4.3 > repo README (stale) > any pre-v4.3 docx (never cite).** This INVERTS the old ordering: v4.3's tables are no longer authoritative, because Table 1's W2V2 row, Table 2 and both McNemar tests were computed from length-grouped prediction dumps aligned by global position and are wrong. The working manuscript is **v4.4**; v4.3 must not be edited. **As of 2026-08-16 v4.4 is R0/R7/R4/R3-complete, its R4 residuals are cleared, its figures are renumbered, and it PASSED the re-run Stage 2.5 integrity gate.** Two warnings: (1) ~~`Stage2.5_Integrity_Report.md` at the repo root is STALE~~ **RESOLVED 2026-08-17: the report now carries a withdrawal banner + inline markers on every superseded finding (IL-SERIOUS-3, Mode 3, EA-001, the 0.2864 prescription) and states the gate now PASSES vs v4.4.** Stage 3 ran 2026-08-17 → decision major_revision, roadmap in `Stage3_Review_Report.md`. (2) The title in v4.4 is a PROVISIONAL placeholder pending R2. The stale May-25 docx still sits in `paper/` — do not read it.
+
+---
+
+## Where things stand — end of 2026-08-18 (read this before anything else)
+
+**LATEST: the independent audit (`Independent_Audit_Report_2026-08-18.md`) has been REMEDIATED —
+all 3 SERIOUS, 4 MEDIUM and 5 MINOR findings are closed.** The §5 case studies now name real
+test-set utterance ids, `passport.yaml` is whole again (and its declarations are git-tracked at
+`tools/experiment_declarations.yaml`), and the Laméris mis-citation is fixed at both sites.
+**No gates remain open:** the Baseline prediction dumps behind the new case studies were re-run on
+Windows/CUDA and reproduce the selection exactly (same filter counts, same pools, same winners); the
+CPU diagnostics have been deleted. **The authoritative state block is the LAST one in
+`activeContext.md` — "AUTHORITATIVE STATE — 2026-08-18, POST-AUDIT-REMEDIATION".** The block above
+it, headed "END OF 2026-08-18", is now superseded.
+
+_Pre-audit snapshot follows._
+
+**Manuscript:** `paper/..._v4.4.docx` — **11,608 body words, 39 refs, abstract 196 w**, 6 numbered
+top-level / 14 subsections, **all 7 figures hash-verified against their generated sources**.
+**Stages 4 and 4.5 are COMPLETE — Stage 4.5 decision `minor_revision`, cross-model agreement**
+(`Stage45_Review_Report.md`). Remaining work is administrative: R1 author block, R2 title,
+Elsevier package, reference-order sweep. **The authoritative state block is at the END of
+`activeContext.md`** — two earlier blocks there are marked SUPERSEDED.
+
+_Superseded 2026-08-17 snapshot follows._
+
+**Manuscript (2026-08-17):** 11,926 body words, 32 refs, abstract 192 w, 6 numbered
+top-level / 14 subsections. Backups this session: `.pre-motivation-reframe.bak.docx`,
+`.pre-batchAB.bak.docx`.
+
+**Done this session:** Stage 2.5 report defused (withdrawal banner + inline markers) · **Stage 3 run
+in full** (Devil's Advocate → 5-seat panel with the DeepSeek Reviewer-2 substrate swap → blind
+editorial checkpoint; both families independently returned **major_revision**) · the paper's
+**motivation reframed** from "data doesn't exist" to "data isn't openly accessible" across 8 sites ·
+roadmap **batches A and B applied** (IL-MEDIUM-1 closed with new ref [32]; §5.1 now names covariate
+shift and label-noise ceilings; a 4th Mode-5 residue removed at [209]; sign tests, "from scratch",
+epistemic/aleatoric all fixed).
+
+**Two findings that CANCEL earlier items — never re-raise:**
+- **S1 (`[18]` DOI) is VOID.** Both DOIs were always correct on their own `.bib` entries. Editing
+  `Exported Items.bib:481` would corrupt a correct Ma-2025 record. 8th referent-before-defect instance.
+- **AISHELL-1 is "over 170 hours" per the cited PDF** (Table 4 sums to 165 h; "178" appears **zero**
+  times in Bu et al. 2017). The 178 h figure is OpenSLR's, not the cited source's.
+
+**Open / next:** refs 31 → ~45 — **8 verified candidates in `Refs_Expansion_Candidates.md`, blocked on
+the user's Zotero step** (add with PDF → export BetterBibTeX JSON to `References/zotero.json` → I run
+`tools/zotero_to_passport.py`). Then R1 author block, R2 title (provisional in place), Elsevier package.
+`Stage3_Review_Report.md` holds the 16-item roadmap and all five reviewer cards.
