@@ -1,0 +1,136 @@
+{
+  "what": "Statistics_Audit_Report.md Finding 3 sensitivity check",
+  "canonical_pi_synth": 0.3,
+  "diagnostic_pi_synth": 0.5,
+  "per_fold_null": {
+    "0010": 0.490985,
+    "0011": 0.447646,
+    "0012": 0.486803,
+    "0013": 0.492758
+  },
+  "mean_per_fold_null": 0.479548,
+  "fold_means": {
+    "baseline": {
+      "raw": {
+        "pi030": {
+          "macro_f1": 0.41311,
+          "error_f1": 0.132568,
+          "error_recall": 0.499332
+        },
+        "pi050": {
+          "macro_f1": 0.41311,
+          "error_f1": 0.132568,
+          "error_recall": 0.499332
+        }
+      },
+      "prior_corrected": {
+        "pi030": {
+          "macro_f1": 0.485997,
+          "error_f1": 0.022471,
+          "error_recall": 0.01876
+        },
+        "pi050": {
+          "macro_f1": 0.480794,
+          "error_f1": 0.003693,
+          "error_recall": 0.002027
+        }
+      },
+      "oracle_thresh": {
+        "pi030": {
+          "macro_f1": 0.504811,
+          "error_f1": 0.075647,
+          "error_recall": 0.067543
+        },
+        "pi050": {
+          "macro_f1": 0.504811,
+          "error_f1": 0.075647,
+          "error_recall": 0.067543
+        }
+      }
+    },
+    "hubert": {
+      "raw": {
+        "pi030": {
+          "macro_f1": 0.435867,
+          "error_f1": 0.129955,
+          "error_recall": 0.421058
+        },
+        "pi050": {
+          "macro_f1": 0.435867,
+          "error_f1": 0.129955,
+          "error_recall": 0.421058
+        }
+      },
+      "prior_corrected": {
+        "pi030": {
+          "macro_f1": 0.486798,
+          "error_f1": 0.027747,
+          "error_recall": 0.026816
+        },
+        "pi050": {
+          "macro_f1": 0.481533,
+          "error_f1": 0.008506,
+          "error_recall": 0.007143
+        }
+      },
+      "oracle_thresh": {
+        "pi030": {
+          "macro_f1": 0.511153,
+          "error_f1": 0.08687,
+          "error_recall": 0.079327
+        },
+        "pi050": {
+          "macro_f1": 0.511153,
+          "error_f1": 0.08687,
+          "error_recall": 0.079327
+        }
+      }
+    }
+  },
+  "excess_over_mean_null": {
+    "baseline": {
+      "prior_corrected_pi030": 0.006449,
+      "prior_corrected_pi050": 0.001246,
+      "oracle": 0.025262
+    },
+    "hubert": {
+      "prior_corrected_pi030": 0.00725,
+      "prior_corrected_pi050": 0.001985,
+      "oracle": 0.031605
+    }
+  },
+  "raw_control": {
+    "baseline": {
+      "pi030": 0.41311,
+      "pi050": 0.41311,
+      "identical": true
+    },
+    "hubert": {
+      "pi030": 0.435867,
+      "pi050": 0.435867,
+      "identical": true
+    }
+  },
+  "inputs": {
+    "canonical": {
+      "calibration_baseline_spk0010.json": "c122ae5564a848a513ccd8f3deb8f461",
+      "calibration_baseline_spk0011.json": "67f330f4e4e69c141f9e995d0f9b914b",
+      "calibration_baseline_spk0012.json": "3c681595ebf15b87979bf74047136be5",
+      "calibration_baseline_spk0013.json": "4e3597686a92ae7d713e16dfd09c7dab",
+      "calibration_hubert_spk0010.json": "5b15b85ef526c22fead250a41d4f158a",
+      "calibration_hubert_spk0011.json": "3a0eb05bd26685b68ce9d4a3582be9c3",
+      "calibration_hubert_spk0012.json": "3947e4e77c944322aadca1bb017decc5",
+      "calibration_hubert_spk0013.json": "84731ff610632bddfd40288f2148118a"
+    },
+    "diagnostic": {
+      "calibration_baseline_spk0010.json": "154a7eaf9bc50fe3691ef7c6674c4efa",
+      "calibration_baseline_spk0011.json": "470b1a53060ce6d65d75ea59c020186c",
+      "calibration_baseline_spk0012.json": "d0eec0878b1abd3c8af3a52b8f313b5f",
+      "calibration_baseline_spk0013.json": "38599ab520ffd03fa70234707d042fd5",
+      "calibration_hubert_spk0010.json": "7d7597064f9cb5ec901f73299bd06e02",
+      "calibration_hubert_spk0011.json": "898a47a70a0a18460b44c82987bf42e6",
+      "calibration_hubert_spk0012.json": "f0c4c2c1e260db01d2f2f3006794e8d6",
+      "calibration_hubert_spk0013.json": "4aec983b2ccfc4652d1c1e6a9e964d71"
+    }
+  }
+}

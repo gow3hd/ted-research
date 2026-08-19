@@ -130,9 +130,56 @@ Falsifier: HuBERT LOSO JSONs for spk0011/0012/0013 at seeds 123/456 existing out
 ## WSL CPU venv (`~/ted-cpu`) — actual contents
 
 numpy 2.5.2, scipy 1.18.0, sklearn 1.9.0, pandas 3.0.5, matplotlib 3.11.1, pyyaml, jsonschema,
-**torch 2.13.0+cpu**. **librosa / transformers / peft / datasets are ABSENT** — so no Step_2/3/4
-model code runs under WSL at all. The CPU venv is for reading, auditing, and re-deriving
-aggregates from existing JSON. Diagnostics only; never canonical numbers.
+**torch 2.13.0+cpu**, and — added 2026-08-18 — **tqdm + seaborn** (needed only because
+`Step_2/01_train_baseline_model.py` imports them at module scope). **librosa / transformers / peft /
+datasets are ABSENT.**
+
+**CORRECTED 2026-08-18 — the old claim "no Step_2/3/4 model code runs under WSL at all" is FALSE.**
+It holds for the two SSL models (transformers/peft absent) and for anything needing librosa, but the
+**CNN-LSTM Baseline runs fine on CPU**: it consumes precomputed `features/baseline_enhanced/*.npy`,
+so no audio front end is involved. `Step_2/09_dump_baseline_predictions.py` executed end to end under
+`~/ted-cpu` over the full 1,935-utterance / 24,965-token test split in ~2 min per batch setting.
+
+The rule is unchanged — **diagnostics only, never canonical numbers** — but the reason to respect it
+is now quantified rather than assumed. See § Baseline prediction dumps below.
+
+## Baseline prediction dumps + measured device/batch sensitivity (added 2026-08-18)
+
+The CNN-LSTM Baseline had **no saved prediction artifact** before this date:
+`Step_2/06_statistical_significance.py` regenerated its predictions in-loop for McNemar and threw
+them away, so every per-token claim about the Baseline was unverifiable while both SSL models had
+utterance-keyed dumps. `Step_2/09_dump_baseline_predictions.py` closes that gap.
+
+**Canonical artifacts** (`synthetic_dataset/evaluation_data/`), both stamped
+`device: cuda:0 (NVIDIA GeForce RTX 4060 Laptop GPU)`, checkpoint md5 `edf2087f`, 1,935 utterances /
+24,965 tokens:
+
+| file | batch | flag rate |
+|---|---|---|
+| `predicted_labels_baseline_utt_b1.json` | 1 | 0.3909 |
+| `predicted_labels_baseline_utt_b32.json` | 32 | 0.3815 |
+
+Both are needed: batch 1 is the padding-free basis, batch 32 is the basis the published McNemar was
+computed on, and agreement between them is what makes a single token quotable.
+
+**BATCH sensitivity (the known trap, now measured):** `collate_fn_pad` zero-pads with no length mask
+and the LSTM is bidirectional, so **602 of 24,965 tokens change verdict between batch 1 and batch
+32**, and the flag rate moves 0.3909 → 0.3815. Batch size is part of the result, not a speed knob.
+
+**DEVICE sensitivity — `VERIFIED-BY-EXECUTION`, and smaller than feared:**
+
+| batch | CPU vs CUDA token disagreements | flag rate |
+|---|---|---|
+| 1 | **0 of 24,965** | 0.3909 both |
+| 32 | **1 of 24,965** (0.0040%, `0010_s0531_v01` pos 6) | 0.3815 both |
+
+The lone divergence is not random: at batch 1, where no padding exists, the devices agree
+completely. Device noise only decided a verdict where batch composition had already pushed the
+logits to the boundary. **This does not license CPU-produced canonical numbers** — the CLAUDE.md
+rule stands and the `device` stamp exists to keep the two apart — but it does mean a CPU run is a
+sound way to *design* work that CUDA will confirm. The 2026-08-18 §5 case-study selection was
+pre-selected on CPU and reproduced exactly on CUDA: identical 230/602 filter counts, identical
+171/418 candidate pools, identical winners and alternates.
 
 ## Derived statistics now printed in the manuscript (2026-08-17)
 
@@ -179,3 +226,102 @@ Figure 1 additionally needs **librosa** (F0 via YIN, 80–400 Hz), which is abse
 
 Canonical figure sources and the media↔figure mapping (which is NOT positional) are in
 `systemPatterns.md`.
+
+## Calibration decomposition — the RECOVERY IS DEGENERATE (added 2026-08-18, `VERIFIED-BY-EXECUTION`)
+
+The 0.413→0.486 "recovery" is achieved by the corrected detector nearly ceasing to flag. Quote
+these WITH the error-class columns; macro-F1 alone hides the whole effect.
+
+| model | stage | macro-F1 | error-F1 | error recall |
+|---|---|---|---|---|
+| baseline | raw | 0.4131 | 0.1326 | 0.4993 |
+| baseline | prior-corrected | 0.4860 | **0.0225** | **0.0188** |
+| baseline | oracle | 0.5048 | 0.0756 | 0.0675 |
+| hubert | raw | 0.4359 | 0.1300 | 0.4211 |
+| hubert | prior-corrected | 0.4868 | **0.0277** | **0.0268** |
+| hubert | oracle | 0.5112 | 0.0869 | 0.0793 |
+
+Max corrected error-F1 across all 8 fold×model cells = **0.0536**. **The "recovers 68–79% of the
+gap" framing is RETIRED** — a ratio of movements in a non-proper scoring rule between two endpoints
+that both sit at the null. Per-fold null `(1−π)/(2−π)`: mean **0.4795** (pooled 0.4802).
+
+**`PI_SYNTH = 0.30` is the wrong denominator — MEASURED 2026-08-19, Windows/CUDA, both arms,
+`VERIFIED-BY-EXECUTION`. Finding 3 is CLOSED.** Train split TER = 0.3000 and inverse-frequency
+class weighting gives **π_eff = 0.5000 exactly** (HuBERT 1.0/2.33 → 0.4997), so
+`03_calibrate_floor.py` divides by an odds denominator of 0.4286 where 1.0000 is correct — an
+odds multiplier **2.333× too large**, i.e. it UNDER-corrects.
+
+Fold means, published π=0.30 vs correct π=0.50 (`raw` identical in both columns, as required —
+it does not depend on `PI_SYNTH`; canonical π=0.30 artifacts restored from backup and re-verified):
+
+| arm | macro-F1 | error-F1 | error recall | excess over null 0.4795 |
+|---|---|---|---|---|
+| Baseline, π=0.30 (PUBLISHED) | 0.4860 | 0.0225 | 0.0188 | +0.0065 |
+| Baseline, π=0.50 (correct) | **0.4808** | **0.0037** | **0.0020** | **+0.0013** |
+| HuBERT, π=0.30 (PUBLISHED) | 0.4868 | 0.0277 | 0.0268 | +0.0073 |
+| HuBERT, π=0.50 (correct) | **0.4815** | **0.0085** | **0.0071** | **+0.0020** |
+
+**The published π=0.30 column is the FLATTERING one.** At the correct prior the corrected detector
+beats a majority-class rule by +0.001/+0.002 macro-F1 — nothing measurable — and recovers 0.2%/0.7%
+of real errors. Fixing it strengthens the paper's negative conclusion; no conclusion moves either way.
+**Excess over the mean per-fold null (0.479548) — FINAL, from the git-tracked
+`tools/finding3_pi050_measurement.json`:**
+
+| arm | corrected π=.30 | corrected π=.50 | oracle |
+|---|---|---|---|
+| Baseline | +0.006449 | **+0.001246** | +0.025262 |
+| HuBERT | +0.007250 | **+0.001985** | +0.031605 |
+
+(Earlier notes said +0.0065 / +0.0317 / +0.0013 — those subtracted pre-rounded means or predated the
+artifact. Use the table.) **The manuscript prints these at 3dp** (+0.006→+0.001, +0.007→+0.002,
+oracle +0.025/+0.032), harmonised with the oracle-excess figure already in §4.3.
+
+**Three of eight fold×model cells hit error-F1 exactly 0.0 at π=0.50** — sharper than any fold mean:
+`hubert/spk0012` and `hubert/spk0013` are **exactly the all-negative predictor** (accuracy and
+macro-F1 equal (1−π) and (1−π)/(2−π) to 1e-9); `baseline/spk0012` flags **11 of 8,458 tokens, all
+false positives** (TP=0). Two flag nothing; the third flags a little and hits nothing. **Do not say
+"flags nothing whatsoever" of all three** — it is true of the two HuBERT cells only.
+
+**THE LIMIT — quote it whenever these numbers are used.** The sweep is MECHANICAL: it shows what
+the fold means become when the constant changes. It does NOT confirm the trained networks embed
+π_eff ≈ 0.50 — that is an analytic consequence of the weighted-CE optimum `q(y|x) ∝ w_y·p(y|x)`,
+which a validation-selected checkpoint need not satisfy exactly. **Falsifier: mean predicted error
+probability ≈0.30 rather than ≈0.50. It CANNOT be run on existing artifacts — every prediction dump
+stores hard labels only (`pred_binary`).** Corroboration is DIRECTIONAL ONLY: Baseline flag rate
+0.3909 (b1) / 0.3815 (b32) vs true prevalence 0.3002 — the right direction for π_eff > π, but it
+does not pin the value. The manuscript therefore says the weighting **"implies"** 0.50; do not
+upgrade that verb.
+
+**The π=0.30 artifacts remain the canonical ones on disk** — they are what the canonical pipeline
+produced, and the manuscript keeps them as the reported values. The π=0.50 set is a permanent,
+stamped diagnostic at `results/efficiency/calibration_pi050_diagnostic/` (`diagnostic: true`,
+`device: cuda`), summarised in the git-tracked `tools/finding3_pi050_measurement.json`.
+**Disposition A+ APPLIED 2026-08-19:** §3.4's misdescription of [37] fixed, §4.3 carries the
+sensitivity passage. Gate PASS. Regenerate with `tools/measure_effective_prior.ps1`.
+
+**π_pool is deterministically anti-correlated with π_test: r = −1.0000** (n=4). Structural to
+leave-one-out mean estimation over a fixed speaker set, not bad luck. Mean |log₂ ratio| 1.51 octaves.
+
+## Clustering structure of the synthetic test split (added 2026-08-18, `VERIFIED-BY-EXECUTION`)
+
+24,965 tokens / 1,935 utterances / **316 distinct `sentence_idx`** (mean 79.0 tokens per
+sentence-cluster; 5, 10 or 15 utterances per sentence). 3 virtual-speaker profiles.
+
+McNemar ICC(d) **0.0022–0.0244**, design effect **1.17–2.24** at the source-sentence level, SE
+inflation ×1.32–1.78. Cluster-robust p **3.1×10⁻⁸⁵ / 5.0×10⁻⁸⁵** vs published 4.8×10⁻²⁵³ /
+6.0×10⁻¹⁴⁴. Precision only — no conclusion moves. Do NOT accept an unmeasured ICC guess: the
+cross-model route proposed ρ = 0.2–0.5 (design effect 5–12) and was wrong by 1–2 orders of magnitude.
+
+## LOSO label efficiency — the two arms are NOT the same result (added 2026-08-18)
+
+Per-fold mean (scratch − finetune) Macro-F1, and the speaker-level 95% CI (n=4, the honest unit):
+
+| arm | 0010 | 0011 | 0012 | 0013 | mean | 95% CI |
+|---|---|---|---|---|---|---|
+| Baseline | +0.0048 | +0.0106 | −0.0060 | +0.0176 | +0.0067 | **[−0.009, +0.023]** |
+| HuBERT | **+0.1124** | **−0.0346** | −0.0099 | +0.0267 | +0.0236 | **[−0.079, +0.126]** |
+
+Baseline win rates 9/15, 8/15, 4/15, 11/15 — balanced. HuBERT 15/15, 1/13, 1/5, 5/5 — a **sign
+reversal**; the aggregate 22/38 is a cancellation, not a null. **State the parity claim for the
+Baseline arm only.** A naive paired t on the 38 HuBERT pairs gives p = 0.0061 (false positive);
+the speaker-level test gives p = 0.515 — the published sign test avoided this.

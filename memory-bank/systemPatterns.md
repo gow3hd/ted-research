@@ -10,8 +10,18 @@ Step_1 (data)          Step_2 (train/eval, synthetic)   Step_3 (sim-to-real)    
 03 baseline features   04 eval baseline balanced                                  04 aggregate_efficiency
                        05 eval tonal error detection                              latic_split.py (shared LOSO)
                        06 statistical significance
+                       07 redecode predictions (utterance-keyed)
+                       08 recompute tables (Table 1/2 + McNemar)
+                       09 dump baseline predictions  (NEW 2026-08-18)
+                       10 select case studies        (NEW 2026-08-18)
+Step_5: artifact-balanced control (C0/C1/C2) -> results/artifact_control/
 Root: 08_aggregate_seeds.py, make_hubert_seed42_metrics.py (multi-seed aggregation)
 ```
+`09` and `10` exist because Section 5's case studies were found on 2026-08-18 to describe utterances
+absent from the test set. `09` persists the Baseline's per-token predictions (they were previously
+regenerated in-loop by `06` and discarded, so no Baseline token claim was checkable); `10` applies
+the deterministic selection rule and prints the chosen ids. Run `09` at BOTH `--batch 1` and
+`--batch 32` — agreement between them is what makes an individual token quotable.
 
 ## Path conventions
 - Every script computes `BASE_DIR = SCRIPT_DIR.parent.parent` (project root) and expects `LATIC/` and `synthetic_dataset/` at root. `synthetic_dataset/` is **generated, not committed**.

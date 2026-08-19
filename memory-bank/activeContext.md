@@ -3056,13 +3056,30 @@ raw→oracle referent named. m3 "Chadian-L1" → "speaker 0011"; §3.4's L1 list
 m4 [15] narrowed to the T2–T3 pair difficulty it actually reports. m5 Figure 6 caption labelled
 seed 42.
 
-### Gate after edits — PASS
-zip OK · 27 parts · **w:p 424 / tbl 5 / drawing 7 / hyperlink 17 / OMML 36 — all unchanged** ·
-**all 7 embedded image hashes IDENTICAL** · citations **[1]–[39] clean both ways, zero dangling** ·
-9 retired strings all at 0 occurrences (`ni3 hao3`, `ba4 ba`, `Chadian`, `1,934`, `9.1-point`,
-`supplementary material`, `interrogative`, `two thirds`, `most difficult tone`).
-**Body grew ~+384 words** (§5 gained the selection rule and the aggregate anchors) — worth a glance
-against the venue length benchmark before submission.
+### Gate after edits — PASS (re-run against the CUDA artifacts, 6 checks)
+1. **STRUCTURE** zip OK · 27 parts · w:p 424 / tbl 5 / drawing 7 / hyperlink 17 / OMML 36 / 316 body
+   paragraphs — every count unchanged from the recorded baseline.
+2. **FIGURES** all 7 embedded images still hash-match their generated sources.
+3. **CITATIONS** 39 cited / 39 listed · zero dangling · zero uncited.
+4. **RETIRED** 9 strings, all at 0 occurrences (`ni3 hao3`, `ba4 ba`, `Chadian`, `1,934`,
+   `9.1-point`, `supplementary material`, `interrogative`, `two thirds`, `most difficult tone`).
+5. **§5 CLAIMS 19/19 verified against the CUDA artifacts**, and both utterance ids appear in the
+   manuscript text.
+6. **PASSPORT** 3 top-level keys · 37 literature entries · 5 experiments · provenance checker OK ·
+   `merge_declarations.py --check` exits 0 (passport matches the tracked source).
+
+**Body grew +384 words** (11,343 → 11,727, Intro..pre-refs) — §5 gained the selection rule and the
+aggregate anchors. Worth a glance against the Song et al. benchmark before packaging.
+
+**Reference order re-measured: 181 inversions / 741 pairs.** The memory bank's recorded 86/465 was
+measured at 31 refs; there are now 39, so that figure was stale, not worsened. First-citation order
+opens [3], [15], [16], [4], [5], [6], [11], [14], [7], [33]. The M3 fix moved `[1]`'s first citation
+out of §1 into §2.2 (now 25th of 39) — absorbed by the single renumbering pass that has to happen
+anyway.
+
+**R1 is bigger than "needs an email":** `[2]` still reads "El Mehdi Majoug1,\*, Hongjie Wan1" and
+`[4]` names kodfloks@gmail.com as corresponding author. R1 requires **Wan as sole corresponding
+author** — the asterisk has to move, not just gain a field.
 
 ---
 
@@ -3121,3 +3138,286 @@ after any Zotero rebuild, and `--check` to detect drift.
 | passport "lost all experiment declarations" | FIXED + made git-recoverable. |
 | [3] Laméris ↔ interrogative intonation | FIXED at both sites; [3] never supported it. |
 | "1,934 test utterances" | FALSE — 1,935, in the docx and in techContext.md. |
+
+---
+
+## AUTHORITATIVE STATE — 2026-08-18 (late), POST-STATISTICS-AUDIT
+
+**This block supersedes "AUTHORITATIVE STATE — 2026-08-18, POST-AUDIT-REMEDIATION" above.**
+
+A **statistics and experimental-design audit** was run against v4.4 — a class no prior gate covered.
+Every earlier gate asked *do the claims match the evidence*; this one asked *was the evidence
+correctly obtained*. Report: **`Statistics_Audit_Report.md`** (repo root, 10 findings, all
+`VERIFIED-BY-EXECUTION`, each with a falsifier, plus 7 clean bills and a cross-model triage table).
+Method: local recomputation from the artifacts **plus** a DeepSeek cross-model critique
+(`deepseek-v4-pro`, UNGROUNDED, Stage-3 payload and redaction, two calls — the first hit
+`finish_reason: length` at 20,728 reasoning tokens and was **resumed**, not re-run).
+
+### The four manuscript-changing findings — ALL REMEDIATED (17 edits, gate re-run PASS)
+
+1. **Prior correction "recovery" is degenerate — the biggest find, and the cross-model route
+   missed it entirely** (it needed the per-fold artifacts). Macro-F1 rises 0.413→0.486 while
+   **error-F1 falls 0.133→0.022 (Baseline) and 0.130→0.028 (HuBERT)** and error recall falls
+   0.499→0.019 / 0.421→0.027. The corrected detector is ≈ a majority-class rule. Max corrected
+   error-F1 over all 8 fold×model cells is **0.0536**; the oracle only reaches 0.076/0.087.
+   → Rewrote the abstract, §1.4 contribution 3, §4.3 and the Conclusion. **The "recovers 68–79% of
+   the gap" claim is retired** — it was a ratio of movements in a non-proper scoring rule between
+   two endpoints that both sit at the null.
+2. **The label-efficiency null is a cancellation artefact in the HuBERT arm only.** Per-fold
+   scratch-minus-finetune: Baseline +0.005/+0.011/−0.006/+0.018 (speaker-level 95% CI
+   **[−0.009, +0.023]** — the parity claim IS supported); HuBERT +0.112/−0.035/−0.010/+0.027, a
+   sign reversal (20/20 pairs one way on folds 0010+0013, 2/18 the other on 0011+0012) with CI
+   **[−0.079, +0.126]**, wider than the entire raw→oracle recovery. → The null is now stated **for
+   the Baseline arm only** in §1.4, §4.3, the coverage note and the Conclusion.
+3. **`PI_SYNTH = 0.30` is the wrong denominator.** `VERIFIED-BY-EXECUTION` on the train split:
+   TER **0.3000**, inverse-frequency weights (`01_train_baseline_model.py:157-158`; HuBERT
+   1.0/2.33 at `03_train_hubert.py:97`) give **π_eff = 0.5000 exactly**, so
+   `03_calibrate_floor.py:44,135-136` applies an odds multiplier **2.333× too large** and
+   UNDER-corrects. **STILL OPEN** — the effect on the fold means needs one GPU run:
+   **`tools/measure_effective_prior.ps1`** (+ `tools/compare_calibration_prior.py`, self-tested).
+   Direction: fixing it pushes further toward the trivial classifier, i.e. it **strengthens** the
+   paper's negative conclusion. Guo et al. [39] does NOT cover this — temperature scaling fixes
+   sharpness, not a wrong assumed base rate.
+4. **The LOSO pool prior is DETERMINISTICALLY anti-correlated with its target: r = −1.0000.**
+   For a leave-one-out mean over a fixed speaker set, π_pool(i) = (T − n_iπ_i)/(N − n_i) is a
+   monotone decreasing function of π_i. Mean |log₂ ratio| = 1.51 octaves. → §3.4 and §4.3 now call
+   this structural; the phrase "an honest illustration of the cost of estimating priors from other
+   speakers" is **retired**. Fold 0011 is a demonstration of the estimator's structure, not an
+   exception to it.
+
+### McNemar — real violation, immaterial effect (precision only)
+
+`VERIFIED-BY-EXECUTION`. The test set has 24,965 tokens in 1,935 utterances but only **316 distinct
+source sentences** (mean 79 tokens/cluster; the sentence-level split puts 5–15 renderings of each
+sentence in the test set). Measured **ICC(d) = 0.0022–0.0244**, **design effect 1.17–2.24**, SE
+inflation ×1.32–1.78. Cluster-robust p at the source-sentence level: **3.1×10⁻⁸⁵ / 5.0×10⁻⁸⁵**
+against the published 4.8×10⁻²⁵³ / 6.0×10⁻¹⁴⁴. **Nothing changes but the precision.** Also
+seed-stable (p 1e-130…8e-147) and batch-stable (b1 vs b32). → Caveat added at §4.1 and §5; the two
+bare p-values were removed from §5 and the χ² values kept.
+
+**The cross-model route was badly wrong on magnitude here** — it hypothesised ρ = 0.2–0.5 and a
+design effect of 5–12, one to two orders of magnitude above the measured value. Crediting it
+without measuring would have produced a false SERIOUS. **9th referent-before-defect instance.**
+
+### Clean bills — do not re-raise
+
+- **The 0.48 majority-class null is correct.** `(1−π)/(2−π)` at the pooled TER 0.0762 = 0.4802;
+  the mean of the four per-fold nulls is 0.4795. Difference −0.0006, harmless.
+- **The sign test was the right choice and it PREVENTED a false positive.** A naive paired t-test
+  on the same 38 HuBERT pairs gives **p = 0.0061**; the correct speaker-level test gives **p =
+  0.515**. Pooling pseudo-replicates would have manufactured a result.
+- **The oracle's optimism bias runs the conservative way** for the paper's claim, and its excess
+  over the per-fold null is not distinguishable from zero at n=4 (paired t p = 0.248 / 0.219) —
+  the paper **under-claims** its own result.
+- **W2V2's 135 excluded tokens are informatively censored but immaterial**: TER 0.244 vs 0.301,
+  98.7% end-truncations, Baseline *more* accurate on them (0.711 vs 0.649); worst case χ² ≈ 1055.
+- Sentence-level split works; both McNemar tests reproduce exactly; pre-registered control
+  thresholds and the declared unbalanced grid are correct practice.
+
+### Manuscript state after the edits
+
+- **Gate re-run: PASS** (6 checks). zip OK · 27 parts · w:p 424 / tbl 5 / drawing 7 / hyperlink 17 /
+  **oMath 30** / 316 body paragraphs · all 7 embedded images still hash-match · 39 cited / 39 listed,
+  0 dangling / 0 uncited · 9 retired strings at 0 · §5 case-study ids in TEST, Figure 1 ids in TRAIN
+  (by design) · passport 3 keys / 37 lit / 5 experiments / `merge_declarations.py --check` exit 0.
+- **Two gate "failures" were my own script's wrong baselines, not defects** — resolved by comparing
+  the backup: oMath is **30** in every version (the "36" was misread from an older note), and the
+  two utterance ids not in the test split are **Figure 1's illustration pair, which legitimately
+  comes from the train split**. Referent before defect, twice in one gate run.
+- **Abstract 199 words** (R3 budget ≤200 held; the "single seed" caveat was deliberately kept and
+  the word budget met by trimming elsewhere).
+- **Body 11,726 → 12,402 words (+676, +5.8%)** — Intro..pre-refs. **R6 was marked DONE at body-word
+  parity with Song et al.; this overshoots it.** Worth a trim pass before packaging, or accept it as
+  the price of the statistical disclosure. Flagged, not resolved.
+- All 18 newly printed numbers re-verified against the artifacts after saving.
+
+### Open
+
+- **Finding 3's magnitude** — run `tools/measure_effective_prior.ps1` on Windows/CUDA.
+- Findings 6, 8, 9, 10 (McNemar tests accuracy not Macro-F1; Table 4's ± is a run spread; the
+  artifact control has no CI; W2V2 censoring undescribed) — accepted, unremediated, all
+  precision-level.
+- R6 body-length overshoot above. R1 author block, R2 title, refs 31→~45, Elsevier package.
+
+---
+
+## AUTHORITATIVE STATE — 2026-08-19, FINDING 3 MEASURED AND CLOSED
+
+**This block supersedes "AUTHORITATIVE STATE — 2026-08-18 (late), POST-STATISTICS-AUDIT" above.**
+Everything in that block still holds except its "Open" line for Finding 3.
+
+### Finding 3 (effective-prior over-correction) — CLOSED, `VERIFIED-BY-EXECUTION`
+
+`tools/measure_effective_prior.ps1` ran to completion on Windows/CUDA, **both arms, all four folds**.
+The last unmeasured quantity in the statistics audit is now measured. **All 10 findings are settled.**
+
+**STEP 1 (analytic):** train TER **0.3000**; π_eff **0.5000** (CNN-LSTM inverse-frequency weights),
+**0.4997** (HuBERT 1.0/2.33). Odds denominator applied by `03_calibrate_floor.py` = **0.4286**;
+correct = **1.0000**. **Over-correction factor 2.333** — confirmed exactly as derived.
+
+**STEPS 2–3 (empirical sweep):**
+
+| arm | stage | macro-F1 | error-F1 | error recall | excess over null 0.4795 |
+|---|---|---|---|---|---|
+| Baseline | prior-corrected π=0.30 (published) | 0.4860 | 0.0225 | 0.0188 | +0.0065 |
+| Baseline | prior-corrected π=0.50 (correct) | **0.4808** | **0.0037** | **0.0020** | **+0.0013** |
+| HuBERT | prior-corrected π=0.30 (published) | 0.4868 | 0.0277 | 0.0268 | +0.0073 |
+| HuBERT | prior-corrected π=0.50 (correct) | **0.4815** | **0.0085** | **0.0071** | **+0.0020** |
+
+**`raw` was identical in both columns** — the design's own control, and it held, so the constant is
+the only thing that moved. Canonical π=0.30 results **restored from the backup and re-verified**
+(`tools/compare_calibration_prior.py` against the canonical dir reproduces every techContext value;
+no `calibration_pi030_backup` remains; `03_calibrate_floor.py:44` reads `PI_SYNTH = 0.30`).
+
+**Interpretation.** The published π=0.30 column is the *flattering* one. At the correct prior the
+prior-corrected detector beats a majority-class rule by **+0.001 / +0.002 macro-F1** and recovers
+**0.2% / 0.7%** of real errors. Finding 1's conclusion is not merely preserved but sharpened:
+the "recovery" is not just degenerate, it is indistinguishable from the trivial classifier.
+**No conclusion in the paper moves under either disposition.**
+
+### The limit on this measurement — state it whenever the numbers are quoted
+
+**The sweep is MECHANICAL.** It shows what the reported fold means become when the constant is
+changed from 0.30 to 0.50. It does **NOT** confirm empirically that the trained networks' posteriors
+embed π_eff ≈ 0.50. That identity is an analytic consequence of the weighted-CE population optimum
+`q(y|x) ∝ w_y·p(y|x)`, which holds for a well-specified model at convergence; a network stopped at a
+validation-selected checkpoint need not sit exactly there.
+
+**The falsifier: the mean predicted error probability of either detector on the synthetic test set
+being ≈0.30 rather than ≈0.50.** It **CANNOT BE RUN** against existing artifacts —
+`predicted_labels_baseline_utt_{b1,b32}.json` and the HuBERT dumps store **hard labels only**
+(`pred_binary`, integers). Settling it needs a new probability dump from the detectors.
+
+**The only available corroboration is DIRECTIONAL and must be labelled as such**
+(`VERIFIED-BY-EXECUTION`, WSL, integer arithmetic on the saved dumps — device-independent):
+the Baseline flags **0.3909** (batch 1) / **0.3815** (batch 32) of 24,965 synthetic test tokens
+against a true prevalence of **0.3002**. Flagging *above* prevalence at a 0.5 threshold is the
+direction a π_eff > π posterior predicts. **It does not pin the value at 0.50**, because the
+relationship between flag rate and π_eff is not clean when test prevalence ≠ π_eff.
+
+Consequence for wording: the manuscript says the weighting **"implies"** an embedded prior of 0.50
+(§3.4) — an analytic implication, not a measured property. **Do not upgrade that verb.** This is
+also the main reason A+ (disclose with a sensitivity check) beats B (re-baseline): B would stake the
+reported result on a derived value that has not been empirically confirmed in the trained model.
+
+### DISPOSITION: **A+ TAKEN AND APPLIED** — π=0.30 kept as published, misspecification disclosed,
+sensitivity check added. **THE STATISTICS AUDIT IS CLOSED.**
+
+### DECISION TAKEN 2026-08-19: **A+** — disclose, keep π=0.30 published, add a sensitivity check
+
+- **§3.4 misdescription FIXED (applied).** The paper cited [37] (Saerens) for a procedure the code
+  does not perform: Saerens divides by **the prior embedded in the classifier**, the implementation
+  divides by **the corpus injection rate λ=0.30**. New passage states the distinction, that the two
+  coincide only under unweighted training, that inverse-frequency weighting (§3.3) *implies* an
+  embedded prior of 0.50, that what is reported is a **fixed-prior threshold shift under an assumed
+  0.30**, and that it under-corrects by an odds factor of 2.33. Backup
+  `paper/..._v4.4.pre-finding3.bak.docx`. Structure identical to backup (424 w:p / 5 tbl / 7 drawing
+  / 17 hyperlink / 30 oMath / 27 parts).
+- **§4.3 sensitivity passage APPLIED** (backup `..._v4.4.pre-43sensitivity.bak.docx`). Every printed
+  value was computed **from `tools/finding3_pi050_measurement.json` at write time**, not typed from
+  the draft — which is why the draft's +0.0013 could not survive into the document. Prints at 3dp:
+  excess over the mean per-fold null falls **+0.006 → +0.001** (Baseline) and **+0.007 → +0.002**
+  (HuBERT), against **+0.025 / +0.032** for the oracle; error-class recall 0.002 / 0.007; the three
+  exactly-zero cells; and the retention rationale. Harmonised to 3dp with the oracle-excess figure
+  already in the paragraph (that was the only other site — checked, not assumed).
+- ~~**§4.3 sensitivity sentences DRAFTED, NOT YET APPLIED**~~ — they print π=0.50 numbers, and under
+  this project's evidence standard a printed figure needs an artifact that exists. Apply **after**
+  the sweep re-run confirms the values, and **verify each number against
+  `tools/finding3_pi050_measurement.json` before inserting**. Insertion point: §4.3, immediately
+  after "…what it recovers is calibration, not capability." and before "Fold 0011 is not an
+  exception…". Exact drafted text:
+
+  > These figures use the corpus injection rate as the correction denominator (Section 3.4).
+  > Re-scoring the same folds at the effective prior implied by the training objective, 0.50,
+  > strengthens the reading rather than softening it: the corrected detector's excess over the mean
+  > per-fold null falls from +0.0064 to +0.0013 for the Baseline and from +0.0073 to +0.0020 for
+  > HuBERT-Binary — against +0.0253 and +0.0316 for the oracle — with error-class recall falling to
+  > 0.002 and 0.007. We retain the 0.30 figures as the reported values because they are what the
+  > canonical pipeline produced; a correctly specified correction would push the corrected detector
+  > further toward the trivial classifier.
+
+  If the re-run's π=0.50 values differ from +0.0013 / +0.0020, **change the sentence, not the
+  artifacts.**
+
+### Tooling rebuilt this session
+- **`tools/sweep_pi050_diagnostic.py` (NEW).** Imports `03_calibrate_floor.py` and overrides
+  `PI_SYNTH` / `RESULTS` **in memory**; writes to a permanent
+  `results/efficiency/calibration_pi050_diagnostic/`, every artifact stamped `diagnostic: true`
+  (+ purpose, canonical counterpart, `not_canonical` warning). **Refuses to start without CUDA**
+  (fail-closed path `VERIFIED-BY-EXECUTION` under WSL: aborts, exit 1, creates nothing).
+  `device` is **auto-detected, never hardcoded** — a hardcoded `cuda` on a CPU fallback is the exact
+  referent ambiguity the stamp exists to prevent.
+- **`tools/finding3_summarise.py` (NEW).** Writes **git-tracked** `tools/finding3_pi050_measurement.json`
+  (fold means, excess over per-fold null, md5 of all 16 inputs) — `synthetic_dataset/` is not
+  committed, so the manuscript's numbers would otherwise rest on nothing git could restore.
+  Enforces the `raw`-identical control and refuses to report if it moved. Arithmetic validated
+  against fixtures; reproduces the canonical column exactly.
+- **`tools/measure_effective_prior.ps1` REWRITTEN.** The old version sed-patched the canonical
+  `03_calibrate_floor.py` and swept **over** the canonical results — a crash between patch and
+  restore left the canonical constant wrong, and restoring was a manual rename. **Neither is
+  possible now.** Also: `$env:PYTHONIOENCODING=utf-8` + `$env:PYTHONUTF8=1` +
+  `[Console]::OutputEncoding=UTF8`, and `$LASTEXITCODE` checks at every step. The file is now pure
+  ASCII, which also removes the PowerShell-5.1 BOM-less-UTF-8 mangling of its own comments.
+
+### The emoji trap — env-var rule for now, strip at packaging
+- **The 📊 emoji in `Step_2/01_train_baseline_model.py` crashed the Baseline arm under cp1252**
+  when PowerShell captured stdout. `03_calibrate_floor.py` exec's that module to get the model
+  class, so the sweep inherits it.
+- **Repo-wide: 20 non-venv scripts contain 156 emoji**, including every Step_1–Step_4 entry point
+  and `08_aggregate_seeds.py`. Any PowerShell that *captures* python stdout (`| Out-Null`, `>`,
+  `$x = & py`) hits it; interactive runs do not, which is why it survived this long.
+- **NOW:** set `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=1` at the top of every emitted PowerShell
+  block. **Do not edit the 20 canonical scripts mid-flight** (user decision 2026-08-19).
+- **AT PACKAGING:** strip the emoji at source. **A code release that crashes on Windows with
+  redirected stdout is a reproducibility defect for whoever downloads it** — added to the Elsevier
+  package checklist below.
+
+### Failure-mode tallies
+**Referent-before-defect: 11** (+2 — both inside the gate's own first run, see above) ·
+Mode 5 = 5 · false caption 1 · fabricated exemplar 2 · remediation-that-moves-the-fingerprint 1.
+**The pattern is now stable enough to state as a rule: when a check fails, resolve the referent of
+the CHECK before amending the artifact. Four of the eleven instances were the checker being wrong.**
+
+### Sweep result — artifacts now permanent (2026-08-19)
+
+8 files in `synthetic_dataset/results/efficiency/calibration_pi050_diagnostic/`, stamped
+`diagnostic: true` + `device: cuda`; `raw` IDENTICAL on both arms (the design's own control, checked
+by `finding3_summarise.py`, which refuses to report if it moved); canonical π=0.30 untouched.
+Git-tracked summary: `tools/finding3_pi050_measurement.json`.
+
+**Three of eight cells reach error-F1 exactly 0.0 at π=0.50** — `hubert/0012` and `hubert/0013` are
+**exactly the all-negative predictor** (accuracy and macro-F1 match (1−π) and (1−π)/(2−π) to 1e-9);
+`baseline/0012` flags **11 of 8,458 tokens, all false positives** (TP=0). **Two flag nothing; the
+third flags a little and hits nothing.** Verified before printing — "flags nothing whatsoever" is
+true of the two HuBERT cells only, and the manuscript sentence says so.
+
+### Gate — now a COMMITTED tool, and it caught itself twice
+
+`tools/integrity_gate.py` (NEW). Prior gate runs used throwaway scratch scripts, so the gate could
+only be re-written, never re-run. **Re-run after both edits: PASS, 6/6** — structure identical to
+backup (27 parts / 424 w:p / 5 tbl / 7 drawing / 17 hyperlink / 30 oMath) · all 7 embedded images
+hash-match · 39 cited / 39 listed, 0 dangling / 0 uncited · retired strings clear · utterance ids in
+the right splits · passport 3 keys / 37 lit / 5 experiments / `merge_declarations.py --check` exit 0.
+
+**Its first run FAILED on two of its own wrong baselines — instances 3 and 4 of referent-before-defect
+inside a gate run:**
+1. `0010_s0035_v04` flagged as a §5 case study in TRAIN. It is **Figure 1's LEFT PANEL** — Figure 1
+   is an illustration *pair* (v04 clean / v00 injected error) and both come from TRAIN by design.
+2. `training instability` flagged as a retired string. The hit is **"so no training instability is
+   claimed for it"** — the R3 remediation itself. **A bare substring sweep cannot tell an assertion
+   from its retraction**, so retired patterns now carry an optional allowed-context regex.
+Both fixed in the gate, not the manuscript.
+
+### Word count
+Measured with ONE method across backups, so the deltas are real: §3.4 **+102**, §4.3 **+144**,
+**+246 total**. Absolute body 12,631 → **12,877** *by this method* — not comparable to the recorded
+12,402, which came from a different script. **R6 overshoot is real and grows; still flagged, not
+resolved.**
+
+### Open after this session
+- Findings 6, 8, 9, 10 — accepted, unremediated, precision-level.
+- R6 body-length overshoot (+246 words this session). R1 author block, R2 title,
+  refs 39→~45, reference-order sweep (181 inversions / 741 pairs).
+- **Elsevier package** — title page, highlights, declaration of interests, cover letter,
+  **+ strip the 156 emoji from the 20 released scripts (see above)**, + re-run the figure-hash check.
+- **Nothing is committed.**

@@ -15,7 +15,22 @@ Sources: originally audited from the STALE `paper/` docx + repo scripts (2026-07
 
 ---
 
-## Where things stand — end of 2026-08-18 (read this before anything else)
+## Where things stand — 2026-08-19 (read this before anything else)
+
+**THE STATISTICS AUDIT IS CLOSED — all 10 findings settled, nothing unmeasured.** Finding 3 (the
+effective-prior over-correction) was measured on Windows/CUDA and remediated on 2026-08-19: π_eff is
+0.5000/0.4997 against the 0.30 assumed, a 2.333× over-correction. **Disposition A+ applied** —
+π=0.30 stays as the published values (it is what the canonical pipeline produced), §3.4's
+misdescription of Saerens [37] is fixed, and §4.3 carries a sensitivity passage showing the
+corrected detector's excess over the majority-class null falling to +0.001/+0.002 with three of
+eight cells at error-F1 exactly 0.0. **Gate re-run PASS 6/6** — and the gate is now a committed
+tool, `tools/integrity_gate.py`, not a scratch script. The paper's conclusions are unchanged and
+its negative result is strengthened. **The authoritative state block is the LAST one in
+`activeContext.md` — "AUTHORITATIVE STATE — 2026-08-19, FINDING 3 MEASURED AND CLOSED".**
+
+_2026-08-18 snapshot follows._
+
+## Where things stand — end of 2026-08-18
 
 **LATEST: the independent audit (`Independent_Audit_Report_2026-08-18.md`) has been REMEDIATED —
 all 3 SERIOUS, 4 MEDIUM and 5 MINOR findings are closed.** The §5 case studies now name real

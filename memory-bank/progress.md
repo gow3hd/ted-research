@@ -191,3 +191,32 @@ edited. Next: apply roadmap, R1, R2, refs 31→45). Prior: 2026-08-16 (**STAGE 2
 - **NEW BLOCKER (Table 4):** the HuBERT LOSO grid is unbalanced — spk0012/0013 have seed 42 only
   (spk0011 too at n=680). Cross-model Table 4 comparison is 12 balanced vs 6 unbalanced runs.
   See `techContext.md`.
+
+## Statistics audit (2026-08-18/19)
+
+- **DONE 2026-08-18:** Findings 1, 2, 4 and the McNemar caveat remediated in v4.4 — 17 edits,
+  6-check integrity gate re-run PASS, abstract within the 200-word R3 budget.
+- **DONE 2026-08-19:** **Finding 3 (effective-prior over-correction) MEASURED AND CLOSED** on
+  Windows/CUDA, both arms. π_eff 0.5000/0.4997 vs the 0.30 assumed; over-correction factor 2.333;
+  at the correct prior error recall falls to 0.0020 (Baseline) / 0.0071 (HuBERT) and macro-F1 to
+  0.4808 / 0.4815, i.e. +0.001/+0.002 over the majority-class null. `raw` identical in both
+  columns. Canonical π=0.30 artifacts restored and re-verified. **All 10 audit findings are now
+  settled;** 6, 8, 9, 10 stay accepted-unremediated by choice.
+- **DONE 2026-08-19: A+ APPLIED — the statistics audit is CLOSED.** π=0.30 kept as published;
+  **§3.4's misdescription of [37] fixed** (Saerens divides by the classifier's embedded prior, the
+  code divides by the corpus rate — [37] was vouching for a procedure the code does not perform);
+  **§4.3 carries the sensitivity passage**, every value computed from
+  `tools/finding3_pi050_measurement.json` at write time. Excess over the mean per-fold null falls
+  +0.006→+0.001 (Baseline) and +0.007→+0.002 (HuBERT) against +0.025/+0.032 for the oracle, and
+  **three of eight cells reach error-F1 exactly 0.0** (two are exactly the all-negative predictor;
+  the third flags 11 tokens, all false positives). **Gate re-run: PASS 6/6.** +246 body words.
+- **DONE:** sweep rebuilt as `tools/sweep_pi050_diagnostic.py` (in-memory overrides, permanent
+  stamped output, fail-closed without CUDA) + `tools/finding3_summarise.py` (git-tracked summary).
+  `measure_effective_prior.ps1` rewritten to drive them; it no longer patches the canonical script
+  or overwrites canonical results. **`tools/integrity_gate.py` (NEW)** — the 6-check gate was
+  previously throwaway scratch scripts and could not actually be re-run; it is now committed and
+  reusable at packaging. `tools/compare_calibration_prior.py` deleted (superseded).
+- **DONE:** `tools/measure_effective_prior.ps1` now forces UTF-8 on child processes and checks
+  `$LASTEXITCODE` per fold. The 📊 emoji in `Step_2/01_train_baseline_model.py` had crashed the
+  Baseline arm under cp1252 when PowerShell captured stdout, silently. **20 non-venv scripts carry
+  156 emoji — set `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=1` in every emitted PowerShell block.**
