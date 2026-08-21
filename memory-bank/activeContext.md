@@ -3530,3 +3530,67 @@ Measured, one method: LP edits **+1,672 added / 193 removed = +1,479**; §5.1 co
 Referent-before-defect: 11 (unchanged) · **checker-was-the-defect: 5** (+1, the vacuous
 citation arm) · audit-summary-wrong-vs-source: **+2** (OMPAL experts, Korzekwa AUC) ·
 self-introduced-and-caught: 1 (the ambiguous "This distinction" in para 60, fixed same pass).
+
+## ADDENDUM — 2026-08-21 (later): LP-6 MEASURED, EDIT 9 APPLIED, GATE PASS 6/6
+
+Appends to "AUTHORITATIVE STATE — 2026-08-21" above; nothing in it is retracted. **The
+literature-positioning audit is now fully closed: all 13 edits applied, refs 47/47 cited.**
+
+### The LP-6 measurement — `VERIFIED-BY-EXECUTION`, Windows/CUDA
+
+`tools/recover_scores.py` ran on `cuda:0 (RTX 4060 Laptop)` at 2026-08-21T17:56:29. **Both guards
+held:** every one of the 8 cells reproduced the published `raw` and `prior_corrected` metrics to
+1e-6 *before* any new metric was computed, and ROC-AUC invariance under the correction held to
+<1e-8. Git-tracked at `tools/lp6_scores_measurement.json`; per-fold score dumps (`p_err`,
+`p_err_prior_corrected`, `y_true`, 15-bin ECE tables) at
+`synthetic_dataset/results/efficiency/scores/`. **The posteriors are now persisted, so no future
+question about them needs a GPU.**
+
+| | Baseline | HuBERT-Binary |
+|---|---|---|
+| ROC-AUC | **0.530** | **0.539** |
+| PR-AUC (mean prevalence 0.076) | 0.084 | 0.089 |
+| ECE raw → prior-corrected | 0.409 → 0.145 | 0.395 → 0.137 |
+| Brier raw → prior-corrected | 0.260 → 0.097 | 0.246 → 0.096 |
+
+**Per-cell ROC range 0.5214–0.5591 — not one fold of either model shows real discrimination.**
+PR-AUC is within **0.04** of the prevalence baseline in all 8 cells (max gap 0.0394, hubert/0011).
+
+**This sharpens the paper rather than softening it.** Calibration improves by a factor of ~2.8 in
+ECE while discrimination cannot move at all — the correction is strictly monotone, so ROC-AUC is
+invariant *by construction*. "Calibration, not capability" is now measured, not asserted, and the
+oracle bound sits alongside it: the supremum of Macro-F1 over all thresholds on a fixed ranking, so
+no rank-preserving recalibration (incl. [44]) can beat 0.076 / 0.087 error-class F1.
+
+### Two draft figures were wrong and were caught by computing them
+
+Drafting EDIT 9 I nearly printed "within 0.024 of prevalence" (true value **0.04**) and "seven of
+eight cells" (true value **six of eight**, both exceptions being speaker **0011**, where the
+pool-estimated prior under-corrects — which ties to the fold-0011 discussion already in §4.3).
+**Both were caught only by computing every claim from the artifact before writing it.**
+
+### DIRECTIONAL, NOT A SETTLEMENT — the Finding 3 falsifier is still open
+
+The recovered posteriors show **raw mean predicted error probability 0.4445–0.4887 (mean 0.4776)**
+across the eight cells, against real prevalence 0.076. That clusters near **0.50, not 0.30**, and is
+much stronger corroboration than the flag-rate argument previously recorded. **It does NOT settle
+the falsifier.** The falsifier is specified on the **synthetic test set**; a mean predicted
+probability depends on the input distribution, and these folds are real LATIC. **§3.4's "implies"
+stays as it is — do not upgrade that verb.** Settling it properly means pointing the same mechanism
+at the synthetic test set, which is now a small script away.
+
+### Gate
+**PASS 6/6** — structure (parts 27, w:p 435, tbl 5, drawing 7, hyperlink 17, oMath 29) · figures ·
+citations **47 listed / 47 cited, 0 dangling / 0 uncited** · retired · utt ids · passport.
+
+### Word count — R6
+Body **15,879** by `python-docx` paragraph count (this method only; not comparable to the 12,877
+recorded on 08-19 by a different script). EDIT 9 added **401** words. **R6 overshoot is the largest
+open writing item and is now materially worse; still flagged, not resolved.**
+
+### Still open
+- **Passport lags 37 vs 47 refs** — the Zotero step for [40]–[47] is a **USER STEP**.
+- Reference-order sweep (8 more appended out of first-citation order).
+- R1 author block, R2 title, Elsevier package (+ strip 156 emoji from 20 released scripts).
+- Statistics-audit findings 6, 8, 9, 10 — accepted, unremediated, precision-level.
+- The Finding 3 falsifier, now cheap (see above).

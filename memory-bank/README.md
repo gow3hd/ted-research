@@ -31,11 +31,13 @@ directions, including the +11.5% AUC result that cuts against our label-efficien
    tables and is NOT in the manuscript. Every source was re-read in full for the remediation.
    **An internal audit report is a lead, not evidence** — the same rule that applies to search
    summaries applies to our own reports. Verified facts are now in `techContext.md`.
-2. **§4.3 (EDIT 9) IS STILL OPEN**, deliberately. LP-6 (no AUC/ECE/Brier in a calibration paper)
-   was `VERIFIED-BY-EXECUTION` as NOT computable from existing artifacts — every dump stores hard
-   labels and `03_calibrate_floor.py` discards `p_err`. The user chose a re-run over a disclosure.
-   **`tools/recover_scores.py` is committed and awaiting a Windows/CUDA run.** Until it lands,
-   **[45] and [46] are listed but uncited and the gate's citation arm FAILS BY DESIGN.**
+2. **LP-6 is MEASURED, not disclosed, and EDIT 9 is applied — GATE PASS 6/6.**
+   `tools/recover_scores.py` ran on Windows/CUDA; both guards held (published metrics reproduced
+   to 1e-6 on all 8 cells; ROC-AUC invariance to <1e-8). **ROC-AUC 0.530 / 0.539 — near chance —
+   while prior correction cuts ECE 0.409→0.145 and 0.395→0.137.** Discrimination cannot move
+   (the correction is monotone); calibration moves a long way. The posteriors are now PERSISTED
+   (`results/efficiency/scores/`, summary git-tracked at `tools/lp6_scores_measurement.json`), so
+   no future question about them needs a GPU. **Refs 47/47 cited.**
 
 **GATE FIX — `tools/integrity_gate.py` `check_citations` was vacuous.** It scanned the whole
 document, reference list included, so every entry cited itself and the `uncited` arm could never
