@@ -3421,3 +3421,112 @@ resolved.**
 - **Elsevier package** — title page, highlights, declaration of interests, cover letter,
   **+ strip the 156 emoji from the 20 released scripts (see above)**, + re-run the figure-hash check.
 - **Nothing is committed.**
+
+## AUTHORITATIVE STATE — 2026-08-21, LITERATURE-POSITIONING AUDIT REMEDIATED
+
+**This block supersedes "AUTHORITATIVE STATE — 2026-08-19, FINDING 3 MEASURED AND CLOSED" above.**
+Everything in that block still holds; the statistics audit remains closed and untouched.
+
+### What happened
+
+`Literature_Positioning_Audit.md` (written 2026-08-19, sat UNTRACKED until now) is committed at
+`1899f7a2` and **remediated**. It asked the inverse question of every prior gate: does the
+literature the paper does NOT cite undermine or preempt the finding? 10 findings, 3 SERIOUS.
+**12 of 13 approved edits are applied and merged to master (`317799f8`). Refs 39 -> 47.**
+
+### Sources were re-verified from full text, and the audit was wrong twice
+
+Every third-party number now printed in the manuscript was read out of the cited work's own PDF in
+this session, not taken from the audit's summary. **Two of the audit's own details were wrong:**
+1. OMPAL's panel is **four** experts with **three of the four** scoring each utterance (the audit
+   said "three experts per utterance").
+2. Korzekwa's real-speech AUC range is **0.686 -> 0.749**; the audit's "up to 0.834" was not found
+   in the tables and is NOT printed.
+**Precedent reinforced: an audit's summary is a lead, not evidence. Probe the source's own text.**
+
+### The three SERIOUS findings, as closed
+
+- **LP-1 (OMPAL).** Cited [40] in §1, §2.1 and §5.2. Verified from the PDF: 46 French-L1 learners,
+  1,768 utts, 2.9 h, tone marked correct/incorrect **per Chinese character** (the paper's own gloss
+  of its "word level"), **no produced-tone identity** — so it cannot support Phase I's confusion
+  matrix, which is now stated. **No download location appears anywhere in the publication.** Its
+  Table 1 independently lists **iCALL as open-source: No**, corroborating our access framing.
+  User decision: acknowledge it exists, do not pursue access.
+- **LP-2 (ref [7] on LATIC).** §5.1 now cites it as evidence for the covariate-shift alternative.
+  Verified from its Table 2: trained on AISHELL-1, evaluated on LATIC, **every** system reports
+  error-class precision 0.109-0.113 at recall 0.912-0.937, against our W2V2's 0.116/0.825. The
+  text states the scoring is NOT like-for-like (phone-level vs binary tone-token). This converts
+  the §5.1 hedge into an evidenced claim: a real-trained system reproduces the failure, so
+  synthesis is not established as its cause.
+- **LP-3 (Korzekwa).** Cited [41] in BOTH directions, per user instruction. §2.2 carries the
+  corroborating half (AUC 0.928-1.00 synthetic vs 0.686-0.749 real). A NEW §5.1 paragraph carries
+  the half that cuts against us: withholding synthetic errors costs them 11.5% relative AUC. It
+  bounds that with three differences and concedes none is decisive, then narrows OUR claim.
+
+### LP-6 — measurement pending, and why the disclosure was rejected
+
+`VERIFIED-BY-EXECUTION`: AUC/ECE/Brier are **not** computable from existing artifacts. Every dump
+stores integer `pred_binary`; `03_calibrate_floor.py` computes `p_err` (lines 75/108), sweeps 19
+thresholds, and writes only metrics. **User chose the re-run over the disclosure.**
+**`tools/recover_scores.py` is committed and awaiting a Windows/CUDA run.** It is inference only
+(2 models x 4 folds), refuses to start without CUDA, and **aborts unless every cell first
+reproduces the published `raw` and `prior_corrected` metrics to 1e-6** — if the referent has moved
+it reports nothing. It asserts ROC-AUC invariance under the correction rather than observing it:
+`p -> pa/(pa+(1-p)b)` is strictly monotone, so AUC CANNOT move, and a departure means
+misapplication. ECE/Brier/AUC-invariance validated against closed-form fixtures on CPU.
+**EDIT 9 (§4.3) is the one un-applied edit** — it awaits `tools/lp6_scores_measurement.json`.
+It keeps the oracle-bound argument ALONGSIDE the measured numbers, per user instruction.
+
+### §5.1 compression — 1,552 -> 1,400 words, redundancy only
+
+**The artifact account was being retracted FIVE times in one subsection** ([209], [210], [211],
+[216], [218]). [210] and [211] were merged (266w -> 161w): both re-derived the mechanism §3 already
+states, then retracted it separately. Also dropped: the Baseline's "smaller nominal drop follows
+from its lower synthetic-domain starting point" — **§4.2 states it almost verbatim**.
+**A CLAIM FIX surfaced during the pass, not a compression:** §5.1 said real-only training matched or
+beat synthetic pretraining at **"every"** budget; §4.3 says **"nearly every"**. Also "all of these
+failure modes". Both now match §4.3.
+
+### GATE FIX — check_citations was vacuous and had always passed
+
+`check_citations` scanned the WHOLE document for citations, **reference list included**, so every
+listed entry cited itself and the `uncited` arm **could never fire**. It reported "uncited: none"
+on a document with two genuinely uncited references. Body and list are now split at the last
+`References` heading. **Validated both ways**: fires on [45]/[46] now, still passes the pre-LP docx
+where all 39 were cited. **This is the 5th instance of the checker itself being the defect.**
+
+### Gate state — 5/6 PASS, and the two non-PASSes are both expected
+
+- `citations` FAIL: **[45] (He & Garcia) and [46] (Davis & Goadrich) are uncited until EDIT 9
+  lands.** They are already listed and correctly numbered. This resolves itself with EDIT 9.
+- `structure` FAIL **only against the `--baseline` pre-LP backup**, which is a deliberate-edit
+  comparison, not a corruption check. Invariants are untouched: **parts 27, tbl 5, drawing 7,
+  hyperlink 17 all identical**. `w:p` 424 -> 433 (+10 inserted, -1 merged away) and `oMath` 30 -> 29
+  (the removed [211] carried the F0 symbol; verified exactly one object lost, from that paragraph,
+  with no surviving paragraph affected). Without `--baseline`, structure PASSES.
+- figures, retired, utt ids, passport all PASS. Figures 1 and 3 report "no canonical source in repo
+  (unverifiable)" — **pre-existing**, identical on the pre-LP backup; not caused by this pass.
+
+### Word count — R6 is now materially worse
+
+Measured, one method: LP edits **+1,672 added / 193 removed = +1,479**; §5.1 compression **-152**.
+**Net +1,327 body words.** R6 overshoot was already real and unresolved. Still flagged, not resolved.
+
+### Open after this session
+
+- **EDIT 9 / LP-6**: run `tools/recover_scores.py` on Windows, then EDIT 9 cites [45] and [46] and
+  the gate's citation arm goes green.
+- **Passport lags at 37 literature entries against 47 refs.** The 8 new references need the Zotero
+  step (add with PDF -> export BetterBibTeX JSON to `References/zotero.json` -> run
+  `tools/zotero_to_passport.py`). **USER STEP.**
+- Reference-order sweep grew: 8 more appended out of first-citation order.
+- R1 author block, R2 title, Elsevier package (+ strip the 156 emoji from 20 released scripts).
+- Statistics-audit findings 6, 8, 9, 10 — accepted, unremediated, precision-level.
+- **Not scoped in, but now cheap:** the Finding 3 falsifier that this file records as un-runnable
+  (mean predicted error probability ~0.30 vs ~0.50) is answerable by the same mechanism as
+  `recover_scores.py`, applied to the SYNTHETIC test set instead of the real LOSO folds.
+
+### Failure-mode tallies
+Referent-before-defect: 11 (unchanged) · **checker-was-the-defect: 5** (+1, the vacuous
+citation arm) · audit-summary-wrong-vs-source: **+2** (OMPAL experts, Korzekwa AUC) ·
+self-introduced-and-caught: 1 (the ambiguous "This distinction" in para 60, fixed same pass).
