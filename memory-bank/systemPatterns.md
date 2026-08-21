@@ -555,3 +555,43 @@ logits to the boundary.
 - **Decide by margin, not by faith.** Before trusting a CPU-selected token, print its decision
   margin. The two case-study tokens sat 0.06 and 0.08 from the 0.5 boundary — roughly four orders of
   magnitude above float noise, which correctly predicted that neither would flip.
+
+## A CHECK THAT SCANS ITS OWN ANSWER KEY CAN NEVER FAIL (added 2026-08-21)
+
+`tools/integrity_gate.py` `check_citations` derived BOTH `listed` and `cited` from the full
+document text. Every reference-list entry opens with its own `[n]`, so each reference counted as a
+citation of itself and the `uncited` arm was **structurally incapable of firing**. It had reported
+`uncited: none` on every run since the gate was written, including on a document that genuinely had
+two uncited references.
+
+**Fixed:** split the text at the LAST `References` heading; scan the body for citations and the
+list for entries. **Validated in both directions** — it now fires on the real defect and still
+passes the pre-LP docx where all 39 references were cited. A fix that only demonstrates the new
+failing case is half-validated; a check that cannot produce a false positive on known-good input is
+the other half.
+
+**The general rule, now 5 instances deep on this project:** when a gate passes, ask what input
+would make it fail. If you cannot construct one, the gate is decorative. Applies to substring
+sweeps (which cannot tell an assertion from its retraction — see the `training instability` fix),
+and to any check whose "expected" set is extracted from the same text as its "observed" set.
+
+## REMOVING A PARAGRAPH CAN CHANGE THE oMath COUNT (added 2026-08-21)
+
+The §5.1 compression deleted the paragraph containing "the coarse trajectory of the Fundamental
+Frequency ()" — and that `()` is an **OMML object**, not text (see the character traps above). The
+body `oMath` count therefore moved **30 -> 29**, which reads as structural corruption to
+`check_structure --baseline`.
+
+**It is not corruption, but you must prove that rather than assert it.** The proof used: diff the
+per-paragraph oMath map before and after, and show that exactly one paragraph lost math, that it is
+the paragraph deliberately removed, and that **no surviving paragraph's count changed**. Do this
+for any edit that deletes or merges paragraphs.
+
+**Note also** that `Document.paragraphs` excludes paragraphs inside tables, so a paragraph-level
+oMath count (29 -> 28) is legitimately one lower than the body-XML count (30 -> 29). Two numbers,
+same fact — resolve the referent before calling it a discrepancy.
+
+**Stricter anchor discipline used this session** (a tightening of the run-index approach above):
+assert that each anchor occurs exactly once in the paragraph AND lies wholly within ONE run, and
+`sys.exit` otherwise. Anchors that straddled runs were split into per-run edits rather than forced.
+This caught two would-be corruptions in §5.1 before anything was written to disk.

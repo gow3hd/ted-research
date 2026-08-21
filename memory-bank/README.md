@@ -15,6 +15,42 @@ Sources: originally audited from the STALE `paper/` docx + repo scripts (2026-07
 
 ---
 
+## Where things stand — 2026-08-21 (read this before anything else)
+
+**THE LITERATURE-POSITIONING AUDIT IS REMEDIATED.** `Literature_Positioning_Audit.md` had sat
+UNTRACKED since 2026-08-19; it is committed (`1899f7a2`) and closed (`317799f8`, merged `4cdcb59b`).
+It asked what no earlier gate asked — does the literature the paper does NOT cite undermine or
+preempt the finding? **12 of 13 approved edits applied; refs 39 -> 47.** All three SERIOUS findings
+closed: **OMPAL [40]** cited and the motivation adjusted; **ref [7]** now cited in §5.1 as published
+evidence for the covariate-shift alternative on LATIC itself; **Korzekwa [41]** cited in BOTH
+directions, including the +11.5% AUC result that cuts against our label-efficiency null.
+
+**Two things a future session must not re-derive from the audit document:**
+1. **The audit was wrong twice.** OMPAL's panel is FOUR experts with THREE scoring each utterance;
+   Korzekwa's real-speech AUC range is **0.686–0.749**, and its "up to 0.834" was not found in the
+   tables and is NOT in the manuscript. Every source was re-read in full for the remediation.
+   **An internal audit report is a lead, not evidence** — the same rule that applies to search
+   summaries applies to our own reports. Verified facts are now in `techContext.md`.
+2. **§4.3 (EDIT 9) IS STILL OPEN**, deliberately. LP-6 (no AUC/ECE/Brier in a calibration paper)
+   was `VERIFIED-BY-EXECUTION` as NOT computable from existing artifacts — every dump stores hard
+   labels and `03_calibrate_floor.py` discards `p_err`. The user chose a re-run over a disclosure.
+   **`tools/recover_scores.py` is committed and awaiting a Windows/CUDA run.** Until it lands,
+   **[45] and [46] are listed but uncited and the gate's citation arm FAILS BY DESIGN.**
+
+**GATE FIX — `tools/integrity_gate.py` `check_citations` was vacuous.** It scanned the whole
+document, reference list included, so every entry cited itself and the `uncited` arm could never
+fire. It had always passed. Body and list are now split; validated in both directions. **5th
+instance of the checker being the defect.**
+
+**§5.1 compressed 1,552 -> 1,400 words** (the artifact account was being retracted FIVE times), and
+a claim inconsistency was fixed in passing: §5.1 said "every" budget where §4.3 says "nearly every".
+**Net body +1,327 words — R6 overshoot is materially worse and still unresolved.**
+
+**The authoritative state block is the LAST one in `activeContext.md` — "AUTHORITATIVE STATE —
+2026-08-21, LITERATURE-POSITIONING AUDIT REMEDIATED".**
+
+_2026-08-19 snapshot follows._
+
 ## Where things stand — 2026-08-19 (read this before anything else)
 
 **THE STATISTICS AUDIT IS CLOSED — all 10 findings settled, nothing unmeasured.** Finding 3 (the

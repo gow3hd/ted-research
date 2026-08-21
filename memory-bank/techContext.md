@@ -208,6 +208,27 @@ cited artifact, not a search summary — the failure mode here is live and cost 
 **Consequence for §2.1:** iCALL (142 h / 305 spk) is the SAME order of magnitude as AISHELL-1
 (>170 h / 400 spk). The retired claim "orders of magnitude smaller than AISHELL-1" was false.
 
+### Added 2026-08-21 — the four sources behind the literature-positioning remediation
+
+Each was read in FULL TEXT in the remediation session (PDF extracted locally, not a search
+summary). **`Literature_Positioning_Audit.md` got two of these wrong; trust this table over it.**
+
+| source | verified facts | note |
+|---|---|---|
+| **OMPAL** = ref **[40]** (Hsieh et al., Interspeech 2025, pp 2415–19, doi 10.21437/Interspeech.2025-983) | **46 French-L1 learners, 1,768 utterances, 2.9 h** (its Table 1). Panel of **four** experts, **three of the four score each utterance**. Tone marked correct/incorrect **per Chinese character** — the paper's own gloss: "The word-level assessment focuses on individual Chinese characters". Figure 2: "1 denotes correct pronunciation, and 0 denotes incorrect". | **Records NO produced-tone identity**, so it CANNOT support Phase I's confusion matrix — only Phase III/IV. **No download location appears anywhere in the publication** (the sole "HuggingFace" mention is its wav2vec2 feature extractor). Its Table 1 lists **iCALL as open-source: "No"**, independently corroborating our access framing. **AUDIT ERROR: it said "three experts per utterance"** — the panel is four. |
+| **Wang, Shi & Wang** = ref **[7]** (Interspeech 2024) | "We train the MDD models using the AISHELL-1 corpus and evaluate their performance with the LATIC dataset." Its Table 2, **every row**: error-class precision **0.082–0.113**, recall **0.912–0.937**. wav2vec2.0-CTC 0.109/0.917/F1 0.195; fine-tuned HuBERT 0.109/0.926/0.196; Pitch Fusion Block 0.111/0.922/0.198. | **Reproduces our failure signature on OUR corpus with NO synthesis anywhere.** Ours (Table 3, W2V2): 0.1161 / 0.8250 / 0.2035. **NOT like-for-like** — they score phone-level MDD over a full initial–final–tone inventory, we score binary tone-token detection. §5.1 says so explicitly; never present these as a matched comparison. |
+| **Korzekwa et al.** = ref **[41]** (Speech Communication 142, 2022, 22–33) | Verbatim: "excluding synthetically generated pronunciation errors (NO-SYNTH-ERR) reduces an AUC from 0.686 to 0.615 … it still increases the accuracy of the model by 11.5% in AUC". And: "The AUC across different severity levels varies from 0.928 (low severity) to 1.00 (very high severity) … significantly higher than the results for non-native human speech". Real GUT Isle AUC **0.686 (P2P) → 0.749 (S2S)**. | Cited in BOTH directions by user instruction. **AUDIT ERROR: it claimed real AUCs "up to 0.834"** — not found in the tables, NOT printed in the manuscript. |
+| **Hilmes, Rossenbach & Schlüter** = ref **[42]** (SynData4GenAI 2024, arXiv:2407.17997) | Verbatim: "The degradation of GMM-HMM ranges from 0.8% to 1.8% absolute for dev-other … For the two neural models this degradation is much less, ranging from an improvement of 0.2% to a degradation of 0.6 % word error rate." Also: "gap between real and synthetic data is smaller for traditional ASR systems"; "the improvements were not consistent among the different ASR architectures used." | **Cuts BOTH ways and §3 now says so.** The overall gap favours the traditional system (our MFCC hypothesis's direction), but the *vocoding-specific* degradation is WORSE for the handcrafted GMM-HMM — the opposite. Do not cite only the first half. |
+
+**Record-level only** (no numbers printed from them): [43] Todisco et al., Interspeech 2019
+pp 1008–12 · [44] Alexandari et al., PMLR **119, 222–232** ("a limiting assumption of this algorithm
+is that p(y|x) is calibrated, which is not true of modern neural networks") · [45] He & Garcia,
+IEEE TKDE **21**(9) 1263–84 · [46] Davis & Goadrich, ICML 2006 pp 233–40 · [47] Zhang et al.
+L2-GEN, Interspeech 2022 pp 4317–21.
+
+**Reference count is now 47, and the passport lags at 37** until the Zotero step is run for
+[40]–[47]. **[45] and [46] are listed but not yet cited** — they belong to the un-applied EDIT 9.
+
 ## Figures — environment-dependent rendering (added 2026-08-18)
 
 **Never regenerate figures under WSL.** `VERIFIED-BY-EXECUTION`: re-running the unmodified

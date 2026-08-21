@@ -1,0 +1,376 @@
+{
+  "purpose": "LP-6 remediation: threshold-free discrimination and calibration metrics for the Section 4.3 decomposition.",
+  "per_fold": {
+    "baseline/0010": {
+      "model": "baseline",
+      "test_spk": "0010",
+      "n_test_tokens": 8385,
+      "pi_test": 0.035420393559928445,
+      "pi_pool": 0.08963508247057435,
+      "pi_synth": 0.3,
+      "roc_auc": 0.5297410304828702,
+      "roc_auc_after_correction": 0.5297410304828702,
+      "pr_auc": 0.03720141607699538,
+      "pr_auc_baseline_is_prevalence": 0.035420393559928445,
+      "brier_raw": 0.2614620397947052,
+      "brier_prior_corrected": 0.07841403167039232,
+      "ece_raw": 0.4447530585754892,
+      "ece_prior_corrected": 0.1660146302562812,
+      "mean_predicted_p_raw": 0.4800985493685564,
+      "mean_predicted_p_corrected": 0.20143502381620962,
+      "raw": {
+        "accuracy": 0.5685152057245081,
+        "macro_f1": 0.39581030714105786,
+        "error_f1": 0.07278318810866223,
+        "error_precision": 0.03938973647711512,
+        "error_recall": 0.4781144781144781
+      },
+      "prior_corrected": {
+        "accuracy": 0.9278473464519976,
+        "macro_f1": 0.4957120977503934,
+        "error_f1": 0.028892455858747994,
+        "error_precision": 0.027607361963190184,
+        "error_recall": 0.030303030303030304
+      },
+      "control": "reproduced published raw and prior_corrected to 1e-6"
+    },
+    "baseline/0011": {
+      "model": "baseline",
+      "test_spk": "0011",
+      "n_test_tokens": 8435,
+      "pi_test": 0.1895672791938352,
+      "pi_pool": 0.03845698733877648,
+      "pi_synth": 0.3,
+      "roc_auc": 0.5383920099272109,
+      "roc_auc_after_correction": 0.5383920099272109,
+      "pr_auc": 0.2133985571218621,
+      "pr_auc_baseline_is_prevalence": 0.1895672791938352,
+      "brier_raw": 0.25919853557916894,
+      "brier_prior_corrected": 0.1646104928313164,
+      "ece_raw": 0.29859896442401873,
+      "ece_prior_corrected": 0.10204247332858737,
+      "mean_predicted_p_raw": 0.48509518383396544,
+      "mean_predicted_p_corrected": 0.09704805418802115,
+      "raw": {
+        "accuracy": 0.5510373443983403,
+        "macro_f1": 0.4834059602402354,
+        "error_f1": 0.2964889466840052,
+        "error_precision": 0.21088794926004228,
+        "error_recall": 0.49906191369606
+      },
+      "prior_corrected": {
+        "accuracy": 0.8091286307053942,
+        "macro_f1": 0.45331344701544213,
+        "error_f1": 0.012269938650306749,
+        "error_precision": 0.3225806451612903,
+        "error_recall": 0.006253908692933083
+      },
+      "control": "reproduced published raw and prior_corrected to 1e-6"
+    },
+    "baseline/0012": {
+      "model": "baseline",
+      "test_spk": "0012",
+      "n_test_tokens": 8458,
+      "pi_test": 0.051430598250177345,
+      "pi_pool": 0.08444532175286222,
+      "pi_synth": 0.3,
+      "roc_auc": 0.524716296968056,
+      "roc_auc_after_correction": 0.524716296968056,
+      "pr_auc": 0.05373311276699207,
+      "pr_auc_baseline_is_prevalence": 0.051430598250177345,
+      "brier_raw": 0.25958361791724915,
+      "brier_prior_corrected": 0.076093704685078,
+      "ece_raw": 0.43728850603096586,
+      "ece_prior_corrected": 0.13611083542361266,
+      "mean_predicted_p_raw": 0.48871910428114324,
+      "mean_predicted_p_corrected": 0.18754143367379003,
+      "raw": {
+        "accuracy": 0.532631827855285,
+        "macro_f1": 0.39225007865791,
+        "error_f1": 0.10015934441156385,
+        "error_precision": 0.05558362809499747,
+        "error_recall": 0.5057471264367817
+      },
+      "prior_corrected": {
+        "accuracy": 0.9379285883187515,
+        "macro_f1": 0.4951465649058049,
+        "error_f1": 0.0223463687150838,
+        "error_precision": 0.058823529411764705,
+        "error_recall": 0.013793103448275862
+      },
+      "control": "reproduced published raw and prior_corrected to 1e-6"
+    },
+    "baseline/0013": {
+      "model": "baseline",
+      "test_spk": "0013",
+      "n_test_tokens": 8510,
+      "pi_test": 0.028554641598119858,
+      "pi_pool": 0.09221457393781153,
+      "pi_synth": 0.3,
+      "roc_auc": 0.5276016847190053,
+      "roc_auc_after_correction": 0.5276016847190053,
+      "pr_auc": 0.030649357603487096,
+      "pr_auc_baseline_is_prevalence": 0.028554641598119858,
+      "brier_raw": 0.2595596170768843,
+      "brier_prior_corrected": 0.07074054935340063,
+      "ece_raw": 0.453746941260617,
+      "ece_prior_corrected": 0.17391607799467595,
+      "mean_predicted_p_raw": 0.48230158285873687,
+      "mean_predicted_p_corrected": 0.2024707195927958,
+      "raw": {
+        "accuracy": 0.5465334900117509,
+        "macro_f1": 0.38097481835458924,
+        "error_f1": 0.06084205402774397,
+        "error_precision": 0.03233316088980859,
+        "error_recall": 0.51440329218107
+      },
+      "prior_corrected": {
+        "accuracy": 0.9479435957696827,
+        "macro_f1": 0.49981524663082166,
+        "error_f1": 0.026373626373626374,
+        "error_precision": 0.02830188679245283,
+        "error_recall": 0.024691358024691357
+      },
+      "control": "reproduced published raw and prior_corrected to 1e-6"
+    },
+    "hubert/0010": {
+      "model": "hubert",
+      "test_spk": "0010",
+      "n_test_tokens": 8385,
+      "pi_test": 0.035420393559928445,
+      "pi_pool": 0.08963508247057435,
+      "pi_synth": 0.3,
+      "roc_auc": 0.5524587283983922,
+      "roc_auc_after_correction": 0.5524587283983922,
+      "pr_auc": 0.03873883115238797,
+      "pr_auc_baseline_is_prevalence": 0.035420393559928445,
+      "brier_raw": 0.27568870708268794,
+      "brier_prior_corrected": 0.09824618770980074,
+      "ece_raw": 0.45029370003625896,
+      "ece_prior_corrected": 0.18413168487632753,
+      "mean_predicted_p_raw": 0.48571409359618745,
+      "mean_predicted_p_corrected": 0.21955207843625593,
+      "raw": {
+        "accuracy": 0.5859272510435302,
+        "macro_f1": 0.4059840848806366,
+        "error_f1": 0.07904509283819629,
+        "error_precision": 0.042902389864670314,
+        "error_recall": 0.5016835016835017
+      },
+      "prior_corrected": {
+        "accuracy": 0.8802623732856291,
+        "macro_f1": 0.4872354297225036,
+        "error_f1": 0.038314176245210725,
+        "error_precision": 0.02677376171352075,
+        "error_recall": 0.06734006734006734
+      },
+      "control": "reproduced published raw and prior_corrected to 1e-6"
+    },
+    "hubert/0011": {
+      "model": "hubert",
+      "test_spk": "0011",
+      "n_test_tokens": 8435,
+      "pi_test": 0.1895672791938352,
+      "pi_pool": 0.03845698733877648,
+      "pi_synth": 0.3,
+      "roc_auc": 0.5591016785286006,
+      "roc_auc_after_correction": 0.5591016785286006,
+      "pr_auc": 0.22892218070034037,
+      "pr_auc_baseline_is_prevalence": 0.1895672791938352,
+      "brier_raw": 0.2572601852997198,
+      "brier_prior_corrected": 0.16476917989904516,
+      "ece_raw": 0.2939483341587035,
+      "ece_prior_corrected": 0.10377627027529997,
+      "mean_predicted_p_raw": 0.4832601406797546,
+      "mean_predicted_p_corrected": 0.10511218927299854,
+      "raw": {
+        "accuracy": 0.5772377000592768,
+        "macro_f1": 0.4983470702232481,
+        "error_f1": 0.2994106090373281,
+        "error_precision": 0.21827556574047552,
+        "error_recall": 0.47654784240150094
+      },
+      "prior_corrected": {
+        "accuracy": 0.8033195020746888,
+        "macro_f1": 0.47193918242047456,
+        "error_f1": 0.05362236166571591,
+        "error_precision": 0.3051948051948052,
+        "error_recall": 0.029393370856785492
+      },
+      "control": "reproduced published raw and prior_corrected to 1e-6"
+    },
+    "hubert/0012": {
+      "model": "hubert",
+      "test_spk": "0012",
+      "n_test_tokens": 8458,
+      "pi_test": 0.051430598250177345,
+      "pi_pool": 0.08444532175286222,
+      "pi_synth": 0.3,
+      "roc_auc": 0.5214067028557265,
+      "roc_auc_after_correction": 0.5214067028557265,
+      "pr_auc": 0.055526717869590486,
+      "pr_auc_baseline_is_prevalence": 0.051430598250177345,
+      "brier_raw": 0.21627701592908868,
+      "brier_prior_corrected": 0.06373479362989991,
+      "ece_raw": 0.39310498136413047,
+      "ece_prior_corrected": 0.10472138471478727,
+      "mean_predicted_p_raw": 0.44450734017672733,
+      "mean_predicted_p_corrected": 0.1560605741724728,
+      "raw": {
+        "accuracy": 0.6525183258453535,
+        "macro_f1": 0.43780690508814235,
+        "error_f1": 0.09037449705973383,
+        "error_precision": 0.05221745350500715,
+        "error_recall": 0.335632183908046
+      },
+      "prior_corrected": {
+        "accuracy": 0.947741782927406,
+        "macro_f1": 0.4888355451128642,
+        "error_f1": 0.0045045045045045045,
+        "error_precision": 0.1111111111111111,
+        "error_recall": 0.0022988505747126436
+      },
+      "control": "reproduced published raw and prior_corrected to 1e-6"
+    },
+    "hubert/0013": {
+      "model": "hubert",
+      "test_spk": "0013",
+      "n_test_tokens": 8510,
+      "pi_test": 0.028554641598119858,
+      "pi_pool": 0.09221457393781153,
+      "pi_synth": 0.3,
+      "roc_auc": 0.5230108204517838,
+      "roc_auc_after_correction": 0.5230108204517838,
+      "pr_auc": 0.032293379825489084,
+      "pr_auc_baseline_is_prevalence": 0.028554641598119858,
+      "brier_raw": 0.2359600286441726,
+      "brier_prior_corrected": 0.0571017226753505,
+      "ece_raw": 0.4423014264882101,
+      "ece_prior_corrected": 0.15561200313705215,
+      "mean_predicted_p_raw": 0.47085606808632996,
+      "mean_predicted_p_corrected": 0.184166644735172,
+      "raw": {
+        "accuracy": 0.6063454759106933,
+        "macro_f1": 0.4013297017830856,
+        "error_f1": 0.05099150141643059,
+        "error_precision": 0.027380590203833283,
+        "error_recall": 0.37037037037037035
+      },
+      "prior_corrected": {
+        "accuracy": 0.9681551116333725,
+        "macro_f1": 0.49918075952115964,
+        "error_f1": 0.014545454545454545,
+        "error_precision": 0.0625,
+        "error_recall": 0.00823045267489712
+      },
+      "control": "reproduced published raw and prior_corrected to 1e-6"
+    }
+  },
+  "aggregate": {
+    "baseline": {
+      "roc_auc": 0.5301127555242856,
+      "pr_auc": 0.08374561089233415,
+      "brier_raw": 0.2599509525920019,
+      "brier_prior_corrected": 0.09746469463504684,
+      "ece_raw": 0.4085968675727727,
+      "ece_prior_corrected": 0.1445210042507893,
+      "pi_test": 0.07624322815051522,
+      "n_folds": 4,
+      "per_fold": {
+        "0010": {
+          "roc_auc": 0.5297410304828702,
+          "pr_auc": 0.03720141607699538,
+          "brier_raw": 0.2614620397947052,
+          "brier_prior_corrected": 0.07841403167039232,
+          "ece_raw": 0.4447530585754892,
+          "ece_prior_corrected": 0.1660146302562812
+        },
+        "0011": {
+          "roc_auc": 0.5383920099272109,
+          "pr_auc": 0.2133985571218621,
+          "brier_raw": 0.25919853557916894,
+          "brier_prior_corrected": 0.1646104928313164,
+          "ece_raw": 0.29859896442401873,
+          "ece_prior_corrected": 0.10204247332858737
+        },
+        "0012": {
+          "roc_auc": 0.524716296968056,
+          "pr_auc": 0.05373311276699207,
+          "brier_raw": 0.25958361791724915,
+          "brier_prior_corrected": 0.076093704685078,
+          "ece_raw": 0.43728850603096586,
+          "ece_prior_corrected": 0.13611083542361266
+        },
+        "0013": {
+          "roc_auc": 0.5276016847190053,
+          "pr_auc": 0.030649357603487096,
+          "brier_raw": 0.2595596170768843,
+          "brier_prior_corrected": 0.07074054935340063,
+          "ece_raw": 0.453746941260617,
+          "ece_prior_corrected": 0.17391607799467595
+        }
+      }
+    },
+    "hubert": {
+      "roc_auc": 0.5389944825586258,
+      "pr_auc": 0.08887027738695197,
+      "brier_raw": 0.24629648423891726,
+      "brier_prior_corrected": 0.09596297097852409,
+      "ece_raw": 0.3949121105118258,
+      "ece_prior_corrected": 0.13706033575086674,
+      "pi_test": 0.07624322815051522,
+      "n_folds": 4,
+      "per_fold": {
+        "0010": {
+          "roc_auc": 0.5524587283983922,
+          "pr_auc": 0.03873883115238797,
+          "brier_raw": 0.27568870708268794,
+          "brier_prior_corrected": 0.09824618770980074,
+          "ece_raw": 0.45029370003625896,
+          "ece_prior_corrected": 0.18413168487632753
+        },
+        "0011": {
+          "roc_auc": 0.5591016785286006,
+          "pr_auc": 0.22892218070034037,
+          "brier_raw": 0.2572601852997198,
+          "brier_prior_corrected": 0.16476917989904516,
+          "ece_raw": 0.2939483341587035,
+          "ece_prior_corrected": 0.10377627027529997
+        },
+        "0012": {
+          "roc_auc": 0.5214067028557265,
+          "pr_auc": 0.055526717869590486,
+          "brier_raw": 0.21627701592908868,
+          "brier_prior_corrected": 0.06373479362989991,
+          "ece_raw": 0.39310498136413047,
+          "ece_prior_corrected": 0.10472138471478727
+        },
+        "0013": {
+          "roc_auc": 0.5230108204517838,
+          "pr_auc": 0.032293379825489084,
+          "brier_raw": 0.2359600286441726,
+          "brier_prior_corrected": 0.0571017226753505,
+          "ece_raw": 0.4423014264882101,
+          "ece_prior_corrected": 0.15561200313705215
+        }
+      }
+    }
+  },
+  "auc_invariance": "ROC-AUC before and after prior correction agreed to <1e-8 on all 8 cells; enforced as an assertion, not observed after the fact. Prior correction is strictly monotone in p, so it cannot change the ranking AUC depends on.",
+  "control": "every cell reproduced the published raw and prior_corrected metrics to 1e-6 before any new metric was computed",
+  "ece_bins": 15,
+  "_provenance": {
+    "script": "recover_scores.py",
+    "git_commit": "4cdcb59bd62e69643590d6528a8813e748a44e21",
+    "timestamp": "2026-08-21T17:56:29",
+    "device": "cuda:0 (NVIDIA GeForce RTX 4060 Laptop GPU)",
+    "batch_size": 1,
+    "group_by_length": false,
+    "extra": {
+      "model": "both",
+      "purpose": "git-tracked summary of the LP-6 score recovery",
+      "sampler_note": "inference only; see the per-fold artifacts for details.",
+      "seed_note": "no seed: inference is deterministic."
+    }
+  }
+}
