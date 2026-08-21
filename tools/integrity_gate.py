@@ -119,10 +119,24 @@ def check_figures(z, x):
 
 
 def check_citations(t):
-    """3. every [n] cited resolves to a listed reference and vice versa."""
-    listed = sorted({int(m) for m in re.findall(r"^\[(\d+)\]", t, re.M)})
+    """3. every [n] cited resolves to a listed reference and vice versa.
+
+    The body and the reference list MUST be scanned separately. Every list entry
+    opens with its own '[n]', so scanning the whole document for citations makes
+    each reference cite itself and the `uncited` arm can never fire — it silently
+    passed on every run before 2026-08-21, when [45] and [46] were genuinely
+    uncited and this check reported 'uncited: none'.
+    """
+    lines = t.split("\n")
+    heads = [i for i, ln in enumerate(lines) if ln.strip().lower() == "references"]
+    if not heads:
+        return False, ["no 'References' heading found — cannot separate body from list"]
+    split = heads[-1]
+    body_text, list_text = "\n".join(lines[:split]), "\n".join(lines[split:])
+
+    listed = sorted({int(m) for m in re.findall(r"^\[(\d+)\]", list_text, re.M)})
     cited = set()
-    for grp in re.findall(r"\[([\d,\s–-]+)\]", t):
+    for grp in re.findall(r"\[([\d,\s–-]+)\]", body_text):
         for part in grp.split(","):
             part = part.strip().replace("–", "-")
             if re.fullmatch(r"\d+", part):
