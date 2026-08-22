@@ -15,6 +15,45 @@ Sources: originally audited from the STALE `paper/` docx + repo scripts (2026-07
 
 ---
 
+## Where things stand — 2026-08-22 (read this before anything else)
+
+**THREE THINGS CLOSED TODAY. None of them should be reopened.**
+
+1. **The supplementary split is DONE and the R6 overshoot is SETTLED at 1.47×.**
+   `paper/Supplementary_Material_TED.docx` (S1–S11, 2,234 words, 14 equation objects) now holds
+   the derivations, algorithm listings, hyperparameter tables and the extended analyses. Body
+   **14,215 → 13,498 → 13,522** by `tools/measure_body_words.py` (the pinned method — use nothing
+   else). The residual excess over the 9,185-word benchmark is disclosure and results content,
+   and R6 concerned **style parity with the model paper, not a venue word limit**. Applied
+   Acoustics imposes none. **Do not re-raise it as an open item.**
+   The three audit-mandated disclosures each keep their *statement* in the body with a pointer
+   naming what moved: pre-registration → S9, π=0.50 sensitivity → S10, Coverage note → S11.
+
+2. **Source policy: peer-reviewed only, no preprints** — `CLAUDE.md` § Source policy, mirrored to
+   auto memory. **[22] ToneUnit (arXiv-only) was replaced by Zhu J 2020, Speech Prosody 2020
+   pp 930–4**, verified against the downloaded full text. An audit of all 47 found no other
+   preprint-only entry. **[42] Hilmes is a published ISCA workshop paper (SynData4GenAI 2024) and
+   STAYS** — DBLP lists only its CoRR copy because it does not index that workshop, so DBLP
+   silence is not evidence of non-publication.
+
+3. **Passport rebuilt** — accepted 42 / rejected 4, declarations byte-equal, both validators exit
+   0. **The LATIC dataset entry having no PDF is correct BY DESIGN** (itemType `dataset`; the
+   adapter falls back to its IEEE DataPort URL) — never re-raise it.
+
+**The one thing still open needs the user's Zotero, not code:** the corpus covers **41 of 47**
+references. [44] Alexandari is rejected for a missing `year`, [10] FMFCC-A's record was replaced
+by a web capture, [22] Zhu is not in Zotero yet, and [29] Piper / [30] librosa / [47] L2-GEN never
+had records. `taoToneUnitSpeechDiscretization2024` is now a stale corpus entry cited by nothing.
+
+**Refs 31 → ~45 is DONE and closed: 47 references, 47/47 cited.** Remaining before submission:
+**R1** (author block — supervisor's email/ORCID) and **R2** (final title — provisional marker still
+in the docx), then the Elsevier package.
+
+**The authoritative state block is the LAST addendum in `activeContext.md` —
+"ADDENDUM — 2026-08-22 (fourth)".**
+
+_2026-08-21 snapshot follows._
+
 ## Where things stand — 2026-08-21 (read this before anything else)
 
 **THE LITERATURE-POSITIONING AUDIT IS REMEDIATED.** `Literature_Positioning_Audit.md` had sat
