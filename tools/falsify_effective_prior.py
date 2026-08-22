@@ -73,11 +73,24 @@ alongside it:
                 reduces to mean(q) = pi_true, so it reads on the same scale as the mean
                 but inverts the Jensen distortion instead of inheriting it.
   pi_hat_ml   : the maximum-likelihood prior shift -- the pi_e maximising the Bernoulli
-                log-likelihood of the true labels under the deweighted scores. Uses the
-                whole score distribution rather than its first moment.
+                log-likelihood of the true labels under the deweighted scores.
 
-Both are reported with the reliability tables that back them, so the conclusion can
-be audited without a GPU.
+                *** IT IS NOT INDEPENDENT CORROBORATION OF pi_hat_mean. *** A prior
+                shift is exactly an INTERCEPT shift in logit space, since
+                logit(deweight(q)) = logit(q) + const(pi_e). The ML score equation for
+                an intercept is sum_i (y_i - p_hat_i) = 0, i.e. mean(p_hat) = mean(y);
+                and because pi_t here IS the empirical label mean, that is the SAME
+                equation pi_hat_mean solves. The two provably coincide (measured:
+                they agree to 4e-9 on the Baseline), so reporting their agreement as
+                two estimators concurring would overstate the evidence. Both are kept
+                because the ML framing is the standard one and the identity is worth
+                showing, not because two numbers agreeing means anything here.
+
+The genuinely independent check is CALIBRATION: ECE and Brier after deweighting at
+0.30 versus at pi_eff. Those are functionals of the whole reliability curve, not of
+its first moment, so they can disagree with the moment estimator and are informative
+when they do not. Reliability tables are persisted so the conclusion can be audited
+without a GPU.
 
 Run from the repo root on Windows:
     $env:PYTHONIOENCODING='utf-8'; $env:PYTHONUTF8='1'
@@ -298,10 +311,8 @@ def scores_hubert():
     """
     import torch
     import torch.nn.functional as F
-    from datasets import Dataset
     from transformers import Wav2Vec2FeatureExtractor, TrainingArguments, Trainer
     from peft import PeftModel
-    import librosa
 
     spec7 = ilu.spec_from_file_location("redecode", STEP2 / "07_redecode_predictions.py")
     R7 = ilu.module_from_spec(spec7)
@@ -328,28 +339,9 @@ def scores_hubert():
     if missing:
         sys.exit(f"ABORT: {len(missing)} test audio files not found, e.g. {missing[0]}")
 
-    ds = Dataset.from_list(rows)
-
-    def prepare(batch):
-        audio, _ = librosa.load(batch["audio_path"], sr=R7.TARGET_SAMPLING_RATE)
-        batch["input_values"] = fe(audio, sampling_rate=R7.TARGET_SAMPLING_RATE).input_values[0]
-        return batch
-
-    ds = ds.map(prepare, remove_columns=["audio_path"], num_proc=1)
-
-    def collate(features):
-        inputs = [{"input_values": f["input_values"]} for f in features]
-        audio_lens = torch.tensor([len(f["input_values"]) for f in features], dtype=torch.long)
-        batch = fe.pad(inputs, padding=True, return_tensors="pt")
-        batch["audio_lens"] = audio_lens
-        maxN = max(len(f["labels"]) for f in features)
-        labels = torch.full((len(features), maxN), -100, dtype=torch.long)
-        for i, f in enumerate(features):
-            labels[i, : len(f["labels"])] = torch.tensor(f["labels"], dtype=torch.long)
-        batch["labels"] = labels
-        batch["n_syllables"] = torch.tensor([f["n_syllables"] for f in features],
-                                            dtype=torch.long)
-        return batch
+    # No `datasets.map`, no pool, no pickling -- see _HubertEvalDataset's docstring.
+    ds = _HubertEvalDataset(rows, fe, R7.TARGET_SAMPLING_RATE)
+    collate = _HubertCollator(fe)
 
     ckpt = R7.MODELS_DIR / "lora_hubert_binary" / "final_best"
     model = H.HubertBinaryClassifier(MODEL_NAME)
@@ -360,7 +352,22 @@ def scores_hubert():
         output_dir=str(R7.BASE_DIR / "synthetic_dataset" / "models" / "_falsifier_tmp"),
         per_device_eval_batch_size=1, dataloader_num_workers=0,
         group_by_length=False, report_to="none", seed=42,
+        # Deliberate deviation from 07, and the ONLY one. 07 passes a
+        # `datasets.Dataset`, so Trainer strips unused COLUMNS from the arrow table;
+        # a plain map-style dataset takes the other branch and wraps the collator in
+        # RemoveColumnsCollator, which drops dict keys by inspecting the model's
+        # forward signature. Under a PEFT wrapper that signature is (*args, **kwargs)
+        # and resolves correctly only because modern transformers special-cases
+        # `get_base_model()` -- a version-dependent behaviour this run must not
+        # depend on. Disabling removal keeps all three keys (input_values, labels,
+        # n_syllables), which is what both branches produce anyway, so it cannot
+        # change a number; it only removes a crash mode.
+        remove_unused_columns=False,
         fp16=torch.cuda.is_available())
+    if args.dataloader_num_workers != 0:
+        sys.exit("ABORT: dataloader_num_workers must be 0. Any worker process would "
+                 "re-import the path-loaded `redecode` module by name and die on "
+                 "Windows spawn -- the failure this scorer was rewritten to avoid.")
     trainer = Trainer(model=model, args=args, data_collator=collate, tokenizer=fe)
 
     out = trainer.predict(ds)
@@ -379,6 +386,75 @@ def scores_hubert():
         p_flat.extend(probs[i][:n].tolist())
         pred_flat.extend(int(x) for x in preds[i][:n])
     return np.array(p_flat), np.array(pred_flat, dtype=np.int64), index, ckpt
+
+
+class _HubertEvalDataset:
+    """Lazy, in-process feature preparation for the HuBERT eval pass.
+
+    MODULE-LEVEL AND CLOSURE-FREE ON PURPOSE. The first version of this script used
+    `datasets.Dataset.map(prepare, num_proc=1)`, where `prepare` closed over the
+    feature extractor and over a constant from `07_redecode_predictions.py` -- which
+    is loaded BY FILE PATH under the module name `redecode`. `datasets` pickles the
+    mapped function with dill; on Windows (spawn, not fork) the worker re-imports by
+    NAME and dies with `ModuleNotFoundError: No module named 'redecode'`, even at
+    num_proc=1, because the fallback to a pool happens when the function is not
+    picklable in-process.
+
+    Registering `sys.modules['redecode']` would not fix it: a spawned interpreter
+    starts clean and re-runs the import machinery, so the injected entry is not
+    there. The fix is to need no subprocess at all. This class holds only picklable
+    plain data, loads one utterance at a time in `__getitem__`, and is consumed with
+    `dataloader_num_workers=0`, so nothing is ever serialised.
+
+    Equivalent to 07's `.map` step by construction: same `librosa.load` at the same
+    rate, same feature-extractor call, same field names. Arrow round-tripped its
+    float32 arrays through Python floats and back to float32 tensors; this hands the
+    float32 array straight to `fe.pad`, which produces the same tensor. The
+    token-for-token control is what proves it rather than this note.
+    """
+
+    def __init__(self, rows, feature_extractor, sampling_rate):
+        self.rows = rows
+        self.fe = feature_extractor
+        self.sr = sampling_rate
+
+    def __len__(self):
+        return len(self.rows)
+
+    def __getitem__(self, i):
+        import librosa
+        r = self.rows[i]
+        wav, _ = librosa.load(r["audio_path"], sr=self.sr)
+        iv = self.fe(wav, sampling_rate=self.sr).input_values[0]
+        return {"input_values": iv, "labels": r["labels"], "n_syllables": r["n_syllables"]}
+
+
+class _HubertCollator:
+    """Byte-for-byte the collate in 07's run_hubert, as a closure-free callable.
+
+    Kept a class rather than a nested function for the same reason as the dataset
+    above: with num_workers=0 it is never pickled, and if that ever changes it will
+    still survive spawn.
+    """
+
+    def __init__(self, feature_extractor):
+        self.fe = feature_extractor
+
+    def __call__(self, features):
+        import torch
+        inputs = [{"input_values": f["input_values"]} for f in features]
+        audio_lens = torch.tensor([len(f["input_values"]) for f in features],
+                                  dtype=torch.long)
+        batch = self.fe.pad(inputs, padding=True, return_tensors="pt")
+        batch["audio_lens"] = audio_lens
+        maxN = max(len(f["labels"]) for f in features)
+        labels = torch.full((len(features), maxN), -100, dtype=torch.long)
+        for i, f in enumerate(features):
+            labels[i, : len(f["labels"])] = torch.tensor(f["labels"], dtype=torch.long)
+        batch["labels"] = labels
+        batch["n_syllables"] = torch.tensor([f["n_syllables"] for f in features],
+                                            dtype=torch.long)
+        return batch
 
 
 def self_test():
@@ -448,8 +524,95 @@ def self_test():
     else:
         print("  PASS  estimator distinguishes the two hypotheses")
 
+    # The ML estimator is the SAME estimator, not a second opinion -- assert the
+    # identity so nobody later reads their agreement as corroboration. Here pi_t is
+    # passed as the exact empirical mean of y, which is the condition that makes them
+    # coincide (in the fixtures above y was sampled, so they differ by sampling noise).
+    pi_y = float(y.mean())
+    id_gap = abs(solve_pi_mean(q_A, pi_y) - solve_pi_ml(q_A, y, pi_y)[0])
+    ok_id = id_gap < 1e-5
+    print(f"  {'PASS' if ok_id else 'FAIL'}  pi_hat_ml IS pi_hat_mean when pi_t = mean(y) "
+          f"(gap {id_gap:.2e}) -- not independent evidence")
+    if not ok_id:
+        fails.append("ML/mean identity")
+
+    fails += _self_test_plumbing()
     print("\n" + ("SELF-TEST PASS" if not fails else f"SELF-TEST FAIL: {fails}"))
     return 1 if fails else 0
+
+
+def _self_test_plumbing():
+    """Exercise the HuBERT data path that crashed, without librosa or a GPU.
+
+    The 2026-08-22 failure was not in the mathematics -- it was that the eval feed
+    spawned a worker process. These checks cover the two structural properties the
+    rewrite depends on: that a duck-typed map-style dataset is accepted by DataLoader
+    at num_workers=0, and that the closure-free collator pads and masks exactly as
+    07's nested one did. Neither was covered before, which is why the break reached
+    the user's GPU run.
+    """
+    fails = []
+    try:
+        import torch
+        from torch.utils.data import DataLoader
+    except Exception as e:
+        print(f"\nplumbing: SKIP (torch unavailable: {e})")
+        return []
+
+    print("\nplumbing checks (no librosa, no GPU)")
+
+    class _StubFE:
+        """Minimal stand-in for Wav2Vec2FeatureExtractor.pad: right-pad with zeros."""
+        def pad(self, inputs, padding=True, return_tensors="pt"):
+            m = max(len(f["input_values"]) for f in inputs)
+            out = torch.zeros(len(inputs), m, dtype=torch.float32)
+            for i, f in enumerate(inputs):
+                v = torch.as_tensor(np.asarray(f["input_values"], dtype=np.float32))
+                out[i, : len(v)] = v
+            return {"input_values": out}
+
+    feats = [
+        {"input_values": np.arange(5, dtype=np.float32), "labels": [1, 0], "n_syllables": 2},
+        {"input_values": np.arange(3, dtype=np.float32), "labels": [0, 1, 1], "n_syllables": 3},
+    ]
+    batch = _HubertCollator(_StubFE())(feats)
+
+    def chk(name, cond):
+        print(f"  {'PASS' if cond else 'FAIL'}  {name}")
+        if not cond:
+            fails.append(name)
+
+    chk("collator pads audio to the longest item", tuple(batch["input_values"].shape) == (2, 5))
+    chk("collator records TRUE pre-pad audio_lens",
+        batch["audio_lens"].tolist() == [5, 3])
+    chk("collator pads labels with -100, not 0",
+        batch["labels"].tolist() == [[1, 0, -100], [0, 1, 1]])
+    chk("collator carries n_syllables", batch["n_syllables"].tolist() == [2, 3])
+    chk("collator is closure-free (no __closure__)",
+        getattr(_HubertCollator.__call__, "__closure__", None) is None)
+
+    # The duck-typed dataset must be accepted as map-style by DataLoader. This is the
+    # exact structural change: 07 handed Trainer a datasets.Dataset, this hands it a
+    # plain object with __len__/__getitem__.
+    class _StubDS(_HubertEvalDataset):
+        def __getitem__(self, i):        # bypass librosa; the plumbing is the subject
+            return {"input_values": np.zeros(4 + i, dtype=np.float32),
+                    "labels": self.rows[i]["labels"],
+                    "n_syllables": self.rows[i]["n_syllables"]}
+
+    ds = _StubDS([{"audio_path": "x", "labels": [1], "n_syllables": 1},
+                  {"audio_path": "y", "labels": [0, 1], "n_syllables": 2}],
+                 _StubFE(), 16000)
+    chk("dataset reports __len__", len(ds) == 2)
+    dl = DataLoader(ds, batch_size=1, shuffle=False, num_workers=0,
+                    collate_fn=_HubertCollator(_StubFE()))
+    got = list(dl)
+    chk("DataLoader accepts the duck-typed dataset at num_workers=0", len(got) == 2)
+    chk("batch 1 means no cross-utterance padding",
+        all(b["input_values"].shape[0] == 1 for b in got))
+    chk("sequential order preserved (shuffle=False)",
+        [int(b["n_syllables"][0]) for b in got] == [1, 2])
+    return fails
 
 
 def main():

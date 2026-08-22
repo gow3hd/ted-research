@@ -3641,8 +3641,14 @@ the user; **not yet run**.
   **So a reading anywhere in ~0.42–0.48 is consistent with π_eff = 0.50 and the recorded
   "≈0.50 vs ≈0.30" test has an undecidable middle.** Two estimators that invert the distortion are
   reported alongside it (`pi_eff_hat_mean`, a monotone root-solve; `pi_eff_hat_ml`, the ML prior
-  shift), both validated in BOTH directions — they recover 0.50 on a case-A fixture and 0.30 on a
+  shift), validated in BOTH directions — they recover 0.50 on a case-A fixture and 0.30 on a
   case-B fixture, with 0.20 separation. `--self-test` re-runs this without a GPU.
+  **CORRECTION 2026-08-22: the two are NOT independent estimators.** A prior shift is an INTERCEPT
+  shift in logit space, and the ML score equation for an intercept is Σ(y−p̂)=0, i.e. mean(p̂)=mean(y)
+  — the same equation `pi_eff_hat_mean` solves, since π_t is the empirical label mean. They coincide
+  provably (measured 4e-9 apart on the Baseline). **Do not cite their agreement as corroboration.**
+  The genuinely independent check is ECE/Brier deweighted at 0.30 vs at π_eff, which are functionals
+  of the whole reliability curve rather than its first moment. Asserted in `--self-test`.
 - **The real-LATIC ≈0.477 from LP-6 is NOT the falsifier and is reported nowhere in this tool.**
   A mean predicted probability is a functional of the input distribution; those folds are real
   speech under the domain shift the paper exists to study.
