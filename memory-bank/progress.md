@@ -229,3 +229,17 @@ edited. Next: apply roadmap, R1, R2, refs 31→45). Prior: 2026-08-16 (**STAGE 2
   `$LASTEXITCODE` per fold. The 📊 emoji in `Step_2/01_train_baseline_model.py` had crashed the
   Baseline arm under cp1252 when PowerShell captured stdout, silently. **20 non-venv scripts carry
   156 emoji — set `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=1` in every emitted PowerShell block.**
+- **DONE 2026-08-22: SUPPLEMENTARY SPLIT EXECUTED — R6 OVERSHOOT SETTLED AT 1.47×, NOT AN OPEN
+  ITEM.** `paper/Supplementary_Material_TED.docx` created (S1–S11, 2,234 words, 14 equation
+  objects, built by cloning the manuscript package so styles/bullets/OMML survive). Body
+  **14,215 → 13,498**; paragraphs 327 → 301; oMath 29 → 15. Gate **PASS 6/6**, citations
+  **47/47** with the arm falsified in both directions on this document. The three audit-mandated
+  disclosures (pre-registration, π=0.50 sensitivity, Coverage note) each keep their **statement**
+  in the body with an explicit pointer naming what moved; only elaboration went to S9/S10/S11.
+  **M4 answered without recreating it** — §3's new pointer describes what the supplementary
+  actually contains, rather than restoring the deleted promise of Source-Filter/STFT derivations
+  that exist nowhere. Every before/after in `Supplementary_Split_Diffs.md`; spec and one-shot tool
+  tracked at `tools/supplementary_split_spec.py` + `tools/apply_supplementary_split.py`.
+  **The projection was 2.4× optimistic** (scoped −1,741, achieved −717) and wrong in the same
+  direction on all 16 blocks — cost a block by writing its replacement sentence, never by
+  estimating a keep-fraction. **Only refs 31→~45 (now 47/47 cited) and R1/R2 remain of R1–R7.**

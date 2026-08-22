@@ -422,7 +422,13 @@ never folded in), title/author/abstract/keywords EXCLUDED. Tokenizer `str.split(
 | **Song et al. 2024** (benchmark, `1. Introduction`..`CRediT`, running headers stripped, captions kept) | **9,185** | — |
 | **v4.3** (the version R6 signed off) | **9,232** | +47, **1.01×** |
 | v4.4 pre-LP (end of 08-19) | 12,648 | +3,463, 1.38× |
-| **v4.4 CURRENT** | **14,153** | **+4,968, 1.54×** |
+| v4.4 after LP remediation + EDIT 9 (08-21) | 14,153 | +4,968, 1.54× |
+| v4.4 after the Finding 3 upgrade (08-22) | 14,215 | +5,030, 1.55× |
+| **v4.4 CURRENT — after the supplementary split (08-22)** | **13,498** | **+4,313, 1.47×** |
+
+**The supplementary split is DONE and the residual overshoot is SETTLED at 1.47×** — see
+`activeContext.md` § "SUPPLEMENTARY SPLIT EXECUTED". `paper/Supplementary_Material_TED.docx`
+(2,234 words, 14 equation objects) holds S1–S11. Do not re-raise the overshoot as an open item.
 
 **THE REAL R6 OVERSHOOT IS ≈4,970 WORDS (+54%), NOT the +1,327 the memory bank has been tracking.**
 The delta-tracking was correct and the absolute was never checked against the benchmark, so the

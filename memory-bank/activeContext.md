@@ -3709,3 +3709,74 @@ sensitivity passage and the artifact-control pre-registration are **audit-mandat
 disclosures**. They may be relocated with an explicit in-body pointer; they may **not** be dropped
 or softened. Moving a negative result out of sight is the failure mode this project has guarded
 against since 2026-08-15.
+
+## ADDENDUM — 2026-08-22 (later still): SUPPLEMENTARY SPLIT EXECUTED · OVERSHOOT SETTLED
+
+### What was done
+
+The corrected scope was executed under the constraint the user set — **nothing load-bearing
+moves**. Backup `..._v4.4.pre-supplementary-split.bak.docx`. Every before/after is in
+`Supplementary_Split_Diffs.md` (repo root); the edit spec and the one-shot tool are tracked at
+`tools/supplementary_split_spec.py` and `tools/apply_supplementary_split.py`.
+
+- **Body 14,215 → 13,498** by `tools/measure_body_words.py` (the pinned method — use nothing else).
+- Paragraphs 327 → 301; 26 removed. `<m:oMath>` 29 → 15.
+- **`paper/Supplementary_Material_TED.docx` created** — S1–S11, 2,234 words, 14 equation objects,
+  built by cloning the manuscript package so styles, bullet numbering and OMML survive intact.
+- **M4 is answered without recreating it.** The deleted sentence promised derivations of the
+  Source-Filter model and the STFT which exist nowhere in the repo; §3 now carries a pointer
+  describing what the supplementary actually contains.
+- **Integrity gate PASS 6/6**, citations **47 listed / 47 cited / 0 dangling / 0 uncited**.
+
+### The three mandated disclosures — kept in the body, elaboration moved
+
+| disclosure | body keeps | S-section |
+|---|---|---|
+| artifact-control pre-registration [137] | the three thresholds, the weakest-verdict rule, the no-pooling rule, the primary outcome | S9, full pre-registration verbatim |
+| π=0.50 sensitivity [182] | the excess figures (+0.001/+0.002 vs +0.025/+0.032), "three of eight cells at error-class F1 exactly zero", the fold-0011 structure | S10, the per-cell breakdown |
+| Coverage note [189] | grids, sign test **with** the non-independence caveat, the HuBERT cancellation, the cross-architecture SD warning | S11, per-fold win rates + weighting arithmetic |
+
+### THE OVERSHOOT IS SETTLED AT 1.47× — DO NOT RE-RAISE IT
+
+**Accepted, with the reasoning, so no future session reopens it:** the residual excess over the
+9,185-word benchmark is **disclosure and results content**, and the supervisor's instruction (R6)
+concerned **style parity with the model paper, not a venue word limit** — Applied Acoustics
+imposes none. Closing the remaining ~1,000 words would require cutting §5 (concessions), §4.1
+(results), §2 (positioning), or the disclosure statements themselves. All four were ruled out.
+
+### The projection was wrong twice, in the same direction — record why
+
+Scoped **−1,741** (→ 12,474, 1.36×); achieved **−717** (→ 13,498, 1.47×). Per-block table in
+`Supplementary_Split_Diffs.md` § "Scoped vs achieved". The `keep` column was estimated by judging
+how much of each block was *detail*; sentence by sentence the irreducible remainder is larger
+every time, for three recurring reasons:
+
+1. **A claim needs its antecedent.** [60] cannot reach keep-250: the LP-mandated sentences alone
+   ([10, 43] machine-detectable cues, the vocoded-vs-synthesized distinction, the "mechanistic
+   hypothesis rather than a finding" hedge, the Hilmes [42] passage that cuts both ways) are 248
+   words, and the hypothesis sentence needs its handcrafted-vs-raw-waveform antecedent to parse.
+2. **Method identity is not detail.** Inverse-frequency class weighting, the 1.0/2.33 weights and
+   the objective alignment, 100% token coverage, the frozen-encoder statement and the
+   252-dimensional token vector are all load-bearing elsewhere — three of them for the
+   effective-prior finding.
+3. **A disclosure survives relocation as a statement, not as a pointer.** Keep-90 on [189] would
+   have left the sign test without its non-independence caveat.
+
+**Rule for the next word-budget estimate:** cost a block by writing its replacement sentence, not
+by estimating a keep-fraction. The estimate was 2.4× optimistic in aggregate and wrong in the same
+direction on all 16 blocks.
+
+### A defect I introduced and caught before it shipped
+
+The first application rewrote [99]'s text layer while its three OMML symbols (F0, Δ, ΔΔ) stayed in
+place as orphans, and the supplementary received the text-layer capture — `"the Fundamental
+Frequency ()"`, empty parentheses, the exact trap systemPatterns records. Fixed by copying the
+**original paragraph element** into the supplementary for every whole-paragraph rewrite and
+stripping the math from the rewritten body copy. **Generalised: a text-level rewrite cannot see
+OMML, so any paragraph carrying equations must be moved as an element, never as text.**
+
+### Residual, not fixed here (out of scope)
+
+`[80]`'s bullet, now in S2, still says "see Experimental Setup" — a name-based cross-reference to
+a heading that does not exist (the section is `3.6. Datasets and implementation`). It is a
+pre-existing R4 residual, carried verbatim into the supplementary rather than silently rewritten.
