@@ -3,29 +3,37 @@
 
 Dry run by default; --apply writes the docx files.
 
-Design constraints honoured:
+Run with an interpreter that has lxml (~/ted-cpu/bin/python).
+
+WHY lxml AND NOT xml.etree
+--------------------------
+`word/document.xml` declares 35 namespaces on its root, ten of which are named by
+`mc:Ignorable`. ElementTree drops any namespace declaration that no element or
+attribute in the tree actually uses, which leaves `mc:Ignorable` pointing at
+undeclared prefixes -- a file Word can refuse as unreadable. lxml keeps the
+whole nsmap and emits the same `<?xml version='1.0' ...?>` header python-docx
+writes, so a round trip stays faithful. Caught 2026-08-22, after an ElementTree
+version of this script had cut the manuscript's 35 declarations to 9.
+
+OTHER DESIGN CONSTRAINTS
+------------------------
   * Reference-list entries are moved as whole <w:p> ELEMENTS, so their title
-    hyperlink r:id travels with them (no document.xml.rels rewrite needed, and
-    no OMML text-layer rewrite).
+    hyperlink r:id travels with them (word/_rels/document.xml.rels needs no
+    rewrite), and no OMML text layer is touched.
   * Every body citation marker was verified to sit inside a single <w:t>, so the
     body rewrite is a pure in-node text substitution.
-  * The supplementary material cites 5 references and is renumbered in lockstep.
+  * The supplementary material cites references too and is renumbered in
+    lockstep. Nothing in the integrity gate reads it.
 """
-import argparse, re, shutil, zipfile
-from xml.etree import ElementTree as ET
+import argparse, hashlib, re, shutil, zipfile
+
+from lxml import etree as ET
 
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 R = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
-NS = {
-    'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
-    'r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
-}
 MAIN = 'paper/Leveraging_Synthetic_Mandarin_Speech_TED_v4.4.docx'
 SUPP = 'paper/Supplementary_Material_TED.docx'
 MARKER = re.compile(r'\[\s*\d+(?:\s*,\s*\d+)*\s*\]')
-
-for p, u in NS.items():
-    ET.register_namespace(p, u)
 
 
 def text_of(el):
@@ -35,12 +43,31 @@ def text_of(el):
 def load(path):
     z = zipfile.ZipFile(path)
     parts = {n: z.read(n) for n in z.namelist()}
-    root = ET.fromstring(parts['word/document.xml'].decode('utf-8'))
-    return parts, root
+    return parts, ET.fromstring(parts['word/document.xml'])
+
+
+def save(path, parts, root, bak_suffix):
+    bak = path.replace('.docx', bak_suffix)
+    shutil.copy2(path, bak)
+    before = {n: hashlib.sha256(d).hexdigest() for n, d in parts.items()}
+    ns_before = len(root.nsmap)
+    parts['word/document.xml'] = ET.tostring(
+        root, xml_declaration=True, encoding='UTF-8', standalone=True)
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as out:
+        for name, data in parts.items():
+            out.writestr(name, data)
+    rz = zipfile.ZipFile(path)
+    drift = [n for n in rz.namelist()
+             if n != 'word/document.xml'
+             and hashlib.sha256(rz.read(n)).hexdigest() != before[n]]
+    ns_after = len(ET.fromstring(rz.read('word/document.xml')).nsmap)
+    print(f'wrote {path} (backup {bak}); parts={len(rz.namelist())} '
+          f'drifted={drift} nsmap {ns_before}->{ns_after}')
+    if drift or ns_after != ns_before:
+        raise SystemExit('PART DRIFT or NAMESPACE LOSS — aborting')
 
 
 def split_body(root):
-    """Return (children, index of References heading)."""
     body = root.find(W + 'body')
     kids = list(body)
     hits = [i for i, k in enumerate(kids)
@@ -51,11 +78,9 @@ def split_body(root):
 
 
 def ref_paragraphs(kids, start):
-    """Reference entries: direct children after the heading that open with [n]."""
     out = []
     for i in range(start + 1, len(kids)):
-        t = text_of(kids[i])
-        m = re.match(r'\s*\[(\d+)\]', t)
+        m = re.match(r'\s*\[(\d+)\]', text_of(kids[i]))
         if m:
             out.append((i, int(m.group(1)), kids[i]))
     return out
@@ -81,8 +106,6 @@ def inversions(seq):
 
 
 def rewrite_markers(kids, mapping, upto, log, tag):
-    """In-place marker rewrite across the given children. Returns change count."""
-    changed = 0
     for pi, k in enumerate(kids[:upto]):
         for tnode in k.iter(W + 't'):
             src = tnode.text
@@ -97,10 +120,8 @@ def rewrite_markers(kids, mapping, upto, log, tag):
 
             new = MARKER.sub(sub, src)
             if new != src:
-                changed += 1
                 log.append((tag, pi, src.strip()[:150], new.strip()[:150]))
                 tnode.text = new
-    return changed
 
 
 def main():
@@ -113,13 +134,12 @@ def main():
     body, kids, refstart = split_body(root)
     refs = ref_paragraphs(kids, refstart)
     nrefs = len(refs)
-    old_nums = [n for _, n, _ in refs]
-    if old_nums != list(range(1, nrefs + 1)):
-        raise SystemExit(f'reference list is not 1..{nrefs}: {old_nums}')
+    if [n for _, n, _ in refs] != list(range(1, nrefs + 1)):
+        raise SystemExit(f'reference list is not 1..{nrefs}')
 
     order = first_citation_order(kids, refstart, nrefs)
     if sorted(order) != list(range(1, nrefs + 1)):
-        raise SystemExit(f'not every reference is cited: missing '
+        raise SystemExit('not every reference is cited: missing '
                          f'{sorted(set(range(1, nrefs + 1)) - set(order))}')
 
     mapping = {old: new for new, old in enumerate(order, start=1)}
@@ -128,20 +148,18 @@ def main():
     log = []
     rewrite_markers(kids, mapping, refstart, log, 'body')
 
-    # Reference list: move whole paragraph elements into the new order.
     by_old = {n: el for _, n, el in refs}
-    new_seq = [by_old[old] for old in order]          # order[i] is the old number now ranked i+1
-    # The leading label sits in its own run for 32 entries and is merged into the
-    # first text run for the other 15, so rewrite only the "[n]" prefix. Entries
-    # [40]-[47] carry no space after the bracket; the separator is normalised to
-    # "[n] " so the sweep does not scatter that inconsistency to new positions.
+    new_seq = [by_old[old] for old in order]
+    # The label sits in its own run for 32 entries and is merged into the first
+    # text run for 15, so rewrite only the "[n]" prefix. Entries [40]-[47] carry
+    # no space after the bracket; normalise to "[n] " so the reorder does not
+    # scatter that inconsistency to new positions.
     labels = []
     for rank, el in enumerate(new_seq, start=1):
         for tnode in el.iter(W + 't'):
             m = re.match(r'(\s*)\[(\d+)\](\s*)(.*)$', tnode.text or '', re.S)
             if m:
-                old = int(m.group(2))
-                labels.append((old, rank, tnode.text[:40]))
+                labels.append((int(m.group(2)), rank, (tnode.text or '')[:40]))
                 tnode.text = f'{m.group(1)}[{rank}] {m.group(4)}'
                 break
         else:
@@ -153,58 +171,48 @@ def main():
     for off, el in enumerate(new_seq):
         body.insert(insert_at + off, el)
 
-    # Supplementary material, same mapping.
     sparts, sroot = load(SUPP)
     skids = list(sroot.find(W + 'body'))
     slog = []
     rewrite_markers(skids, mapping, len(skids), slog, 'supp')
 
-    # ---- verification on the rewritten tree ----
     kids2 = list(body)
     refstart2 = [i for i, k in enumerate(kids2)
                  if k.tag == W + 'p' and text_of(k).strip().lower() == 'references'][0]
     order2 = first_citation_order(kids2, refstart2, nrefs)
-    after_inv = inversions(order2)
     listed = [int(re.match(r'\s*\[(\d+)\]', text_of(k)).group(1))
               for k in kids2[refstart2 + 1:] if re.match(r'\s*\[(\d+)\]', text_of(k))]
 
     print(f'references: {nrefs}')
     print(f'inversions before: {before_inv} / {nrefs*(nrefs-1)//2} pairs')
-    print(f'inversions after:  {after_inv}')
-    print(f'first-citation order after: {order2[:12]}... monotone={order2 == sorted(order2)}')
+    print(f'inversions after:  {inversions(order2)}')
+    print(f'first-citation order after monotone: {order2 == sorted(order2)}')
     print(f'reference list after: 1..{nrefs} in order = {listed == list(range(1, nrefs+1))}')
     print(f'body marker <w:t> nodes changed: {len(log)}')
     print(f'supplementary marker nodes changed: {len(slog)}')
 
-    # ---- diff document ----
     lines = ['# Reference-Order Sweep — diffs', '',
              f'Renumbering all {nrefs} references into first-citation order.', '',
              f'- inversions before: **{before_inv} / {nrefs*(nrefs-1)//2} pairs**',
-             f'- inversions after: **{after_inv}**',
+             f'- inversions after: **{inversions(order2)}**',
              f'- reference list after the sweep is 1..{nrefs} in order: '
              f'**{listed == list(range(1, nrefs+1))}**',
              f'- body `<w:t>` nodes rewritten: **{len(log)}**; '
              f'supplementary: **{len(slog)}**', '',
-             '## Mapping (old -> new)', '',
-             '| old | new | entry |', '|---|---|---|']
+             '## Mapping (old -> new)', '', '| old | new | entry |', '|---|---|---|']
     for old in sorted(mapping):
-        entry = text_of(by_old[old])
-        entry = re.sub(r'^\s*\[\d+\]\s*', '', entry)[:105]
+        entry = re.sub(r'^\s*\[\d+\]\s*', '', text_of(by_old[old]))[:105]
         lines.append(f'| [{old}] | [{mapping[old]}] | {entry} |')
-    lines += ['', '## New reference list order (new -> old)', '',
-              '| new | old |', '|---|---|']
+    lines += ['', '## New reference list order (new -> old)', '', '| new | old |', '|---|---|']
     for rank, old in enumerate(order, start=1):
         lines.append(f'| [{rank}] | [{old}] |')
-    lines += ['', '## Body marker rewrites', '',
-              '| # | para | before | after |', '|---|---|---|---|']
-    for i, (tag, pi, a, b) in enumerate(log, 1):
+    lines += ['', '## Body marker rewrites', '', '| # | para | before | after |', '|---|---|---|---|']
+    for i, (_, pi, a, b) in enumerate(log, 1):
         lines.append(f'| {i} | {pi} | `{a}` | `{b}` |')
-    lines += ['', '## Supplementary marker rewrites', '',
-              '| # | para | before | after |', '|---|---|---|---|']
-    for i, (tag, pi, a, b) in enumerate(slog, 1):
+    lines += ['', '## Supplementary marker rewrites', '', '| # | para | before | after |', '|---|---|---|---|']
+    for i, (_, pi, a, b) in enumerate(slog, 1):
         lines.append(f'| {i} | {pi} | `{a}` | `{b}` |')
-    lines += ['', '## Reference-list label rewrites', '',
-              '| old label | new label |', '|---|---|']
+    lines += ['', '## Reference-list label rewrites', '', '| old label | new label |', '|---|---|']
     for old, rank, orig in labels:
         lines.append(f'| `{orig.strip()}` | `[{rank}]` |')
     open(args.diff_out, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
@@ -213,27 +221,8 @@ def main():
     if not args.apply:
         print('DRY RUN — no docx written. Re-run with --apply.')
         return
-
-    import hashlib
-    DECL = b"<?xml version='1.0' encoding='UTF-8' standalone='yes'?>\n"
-    for path, prts, rt in ((MAIN, parts, root), (SUPP, sparts, sroot)):
-        bak = path.replace('.docx', '.pre-refsweep.bak.docx')
-        shutil.copy2(path, bak)
-        before = {n: hashlib.sha256(d).hexdigest() for n, d in prts.items()}
-        prts['word/document.xml'] = DECL + ET.tostring(rt, encoding='UTF-8')
-        with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as out:
-            for name, data in prts.items():
-                out.writestr(name, data)
-        # every part except document.xml must survive byte-identical (images included)
-        rz = zipfile.ZipFile(path)
-        drift = [n for n in rz.namelist()
-                 if n != 'word/document.xml'
-                 and hashlib.sha256(rz.read(n)).hexdigest() != before[n]]
-        missing = set(before) - set(rz.namelist())
-        print(f'wrote {path} (backup {bak}); parts={len(rz.namelist())} '
-              f'drifted={drift} missing={sorted(missing)}')
-        if drift or missing:
-            raise SystemExit('PART DRIFT — aborting')
+    save(MAIN, parts, root, '.pre-refsweep.bak.docx')
+    save(SUPP, sparts, sroot, '.pre-refsweep.bak.docx')
 
 
 if __name__ == '__main__':
