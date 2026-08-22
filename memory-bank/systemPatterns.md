@@ -630,3 +630,24 @@ body child except `sectPr`, then appending cloned template paragraphs (`Title`, 
 `StyleIOP2`, `StyleIOPpar` picked from the live document) and `deepcopy`s of the moved paragraphs.
 Styles, bullet numbering, fonts and OMML all resolve because `styles.xml` and `numbering.xml` came
 along unchanged. Unused `word/media/` entries stay in the package and are harmless.
+
+## THE ZOTERO ADAPTER: NO PDF IS NOT A REJECTION (added 2026-08-22)
+
+`tools/zotero_to_passport.py` builds `source_pointer` by preferring the first attachment path,
+then falling back to the item's `url`, then to `https://doi.org/<DOI>`. **An entry with no PDF
+is therefore accepted as long as it carries a URL or DOI.** `zhangLATICNonnativePrelabelled2021b`
+(itemType `dataset`, the LATIC corpus on IEEE DataPort) has no file attachment by design — it is
+a dataset, not a paper — and it is accepted with its DataPort URL as the pointer. **Do not
+re-raise it as a defect and do not "fix" it by attaching a PDF.**
+
+What the adapter DOES reject is a record missing `citation_key`, `authors`, `year`, `title` or
+any resolvable pointer. In practice that means:
+
+- **Zotero web captures** (`itemType: webpage`, saved from Semantic Scholar or a publisher page)
+  carry a title and nothing else, so they are rejected with `['authors', 'year']`. Three exist in
+  the current library, two of them duplicates of properly-typed records.
+- **A real reference with an incomplete record is rejected the same way and silently drops out of
+  the corpus.** On 2026-08-22 `alexandariMaximumLikelihoodBiasCorrected` ([44], ICML 2020) was
+  rejected for a missing `year`, and the FMFCC-A record ([10]) had been replaced in Zotero by a
+  web capture, so both references lost their passport entries while the manuscript still cited
+  them. **Read `rejection_log.yaml` after every rebuild — a rejection is not always junk.**

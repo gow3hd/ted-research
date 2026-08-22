@@ -424,7 +424,8 @@ never folded in), title/author/abstract/keywords EXCLUDED. Tokenizer `str.split(
 | v4.4 pre-LP (end of 08-19) | 12,648 | +3,463, 1.38× |
 | v4.4 after LP remediation + EDIT 9 (08-21) | 14,153 | +4,968, 1.54× |
 | v4.4 after the Finding 3 upgrade (08-22) | 14,215 | +5,030, 1.55× |
-| **v4.4 CURRENT — after the supplementary split (08-22)** | **13,498** | **+4,313, 1.47×** |
+| v4.4 after the supplementary split (08-22) | 13,498 | +4,313, 1.47× |
+| **v4.4 CURRENT — after the [22] preprint swap (08-22)** | **13,522** | **+4,337, 1.47×** |
 
 **The supplementary split is DONE and the residual overshoot is SETTLED at 1.47×** — see
 `activeContext.md` § "SUPPLEMENTARY SPLIT EXECUTED". `paper/Supplementary_Material_TED.docx`

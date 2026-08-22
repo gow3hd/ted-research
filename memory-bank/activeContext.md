@@ -3780,3 +3780,73 @@ OMML, so any paragraph carrying equations must be moved as an element, never as 
 `[80]`'s bullet, now in S2, still says "see Experimental Setup" — a name-based cross-reference to
 a heading that does not exist (the section is `3.6. Datasets and implementation`). It is a
 pre-existing R4 residual, carried verbatim into the supplementary rather than silently rewritten.
+
+## ADDENDUM — 2026-08-22 (fourth): SOURCE POLICY · [22] SWAPPED · PASSPORT REBUILT
+
+### Standing constraint, now in CLAUDE.md § Source policy
+
+**Peer-reviewed sources only, no preprints.** arXiv postings, OpenReview submissions and
+technical reports may be read but must not be cited; a preprint later published is cited in its
+published form. Two carve-outs are written into the rule so a future session does not
+over-apply it: **absence from DBLP is not evidence of non-publication** (DBLP does not index
+every ISCA workshop), and **artifacts are not literature** ([11] LATIC on IEEE DataPort, [29]
+Piper on GitHub are the things the work uses). Mirrored to auto memory as
+`project-peer-reviewed-sources-only` in case CLAUDE.md is ever reset.
+
+### [22] ToneUnit REMOVED — replaced by a peer-reviewed source, full text verified
+
+`VERIFIED-BY-EXECUTION`: DBLP lists ToneUnit as **CoRR only**, and the Interspeech 2024 index in
+the ISCA Archive does not contain it. (A web-search summary claimed it was "accepted at
+Interspeech 2024" — it is not. Another instance of the standing rule that a search summary is
+not evidence.)
+
+**Replacement: Zhu J 2020, Speech Prosody 2020, Tokyo, pp 930–4, doi 10.21437/SpeechProsody.
+2020-190.** The PDF was downloaded and read; the quotes that carry the claim are in
+`Preprint_Audit_Diffs.md`. It probes Tacotron 2 with controlled Mandarin stimuli and finds
+surface tonal coarticulation reproduced closely but the context-dependent Tone-3 sandhi rule
+applied wrongly on novel phrases — 0.92 (BERT) and 1.31 (baseline) tonal errors per phrase,
+"mistakes unlikely to be made by native speakers", most of them tone changes at the wrong
+syntactic boundary. **It says nothing about MDD or CAPT**, so the "required for MDD training"
+inference the old sentence attributed to the cited work is now stated in our own voice.
+
+**A hyperlink hid inside the reference entry.** Reference titles are hyperlinks; rewriting only
+the visible text would have left `rId28` pointing at `doi.org/10.48550/ARXIV.2406.08989` — a
+correct-looking entry linking to the removed paper. The relationship target was rewritten with
+the text. **Check `document.xml.rels` whenever a reference entry changes.**
+
+Body 13,498 → 13,522 (+24). Gate PASS 6/6, citations 47/47, structure counts unchanged
+(hyperlink 17). Backup `..._v4.4.pre-ref22-swap.bak.docx`.
+
+### Audit of the other 46 — no other preprint-only entry
+
+[9] Tran (DBLP: ICASSP 2025 pp 1–5 **and** a CoRR copy) is published. **[42] Hilmes stays** —
+the ISCA Archive lists it under SynData4GenAI 2024 (Kos, 31 Aug 2024); DBLP shows only its CoRR
+copy because it does not index that workshop. Zotero item types over all 46 exported records
+give exactly one `preprint` (ToneUnit). Full evidence tiers in `Preprint_Audit_Diffs.md`.
+
+### Passport rebuilt — declarations survived, but the corpus lost ground
+
+`accepted: 42  rejected: 4`. `experiment_intake_declaration` and `experiment_provenance` (5
+entries) both **byte-equal** before and after; schema check exit 0; `merge_declarations.py
+--check` exit 0.
+
+**The LATIC dataset entry lacking a PDF is CORRECT BY DESIGN — never re-raise it.**
+`zhangLATICNonnativePrelabelled2021b` is `itemType: dataset`; the adapter falls back from
+attachment path to URL, so it is accepted with its IEEE DataPort pointer. Mechanism recorded in
+`systemPatterns.md`.
+
+**Open, and it needs the user's Zotero, not code — corpus covers 41 of 47 references:**
+
+| ref | why it is missing |
+|---|---|
+| [44] Alexandari | Zotero record has **no year** → rejected. Add the year (2020). |
+| [10] FMFCC-A | the good record was replaced by a **web capture** (no authors/year) → rejected |
+| [22] Zhu 2020 | not in Zotero yet — added to the manuscript this session |
+| [29] Piper, [30] librosa, [47] L2-GEN | never had Zotero records |
+
+`taoToneUnitSpeechDiscretization2024` is now a **stale corpus entry** — still in the passport,
+cited by nothing. It disappears on the next rebuild once removed from Zotero.
+
+Two other Zotero web captures (`PDFToneRecognition`, `LoRAWhisperParameterEfficientExtensible`)
+are duplicates of properly-typed records and were correctly rejected; no reference lost by them.
+The user reported the library as 47 items; the export contains **46**.

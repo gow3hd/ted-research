@@ -243,3 +243,17 @@ edited. Next: apply roadmap, R1, R2, refs 31→45). Prior: 2026-08-16 (**STAGE 2
   **The projection was 2.4× optimistic** (scoped −1,741, achieved −717) and wrong in the same
   direction on all 16 blocks — cost a block by writing its replacement sentence, never by
   estimating a keep-fraction. **Only refs 31→~45 (now 47/47 cited) and R1/R2 remain of R1–R7.**
+- **DONE 2026-08-22: SOURCE POLICY ADDED (peer-reviewed only, no preprints) + [22] SWAPPED +
+  PASSPORT REBUILT.** `CLAUDE.md` § Source policy is the standing constraint, mirrored to auto
+  memory. **[22] ToneUnit removed** — DBLP shows CoRR only and it is absent from the ISCA
+  Interspeech 2024 index — and replaced by **Zhu J 2020, Speech Prosody 2020 pp 930–4**
+  (doi 10.21437/SpeechProsody.2020-190), verified against the downloaded full text: Tacotron 2
+  reproduces surface tonal coarticulation but misapplies the context-dependent Tone-3 sandhi
+  rule, 0.92–1.31 tonal errors per phrase. The paper says nothing about MDD, so that inference
+  is now in our own voice. The reference entry's **hyperlink target** was rewritten too
+  (rId28 → the new DOI) — rewriting visible text alone would have linked to the removed paper.
+  Body 13,498 → 13,522; gate PASS 6/6; citations 47/47. **Audit of the other 46: no further
+  preprint-only entry**; [42] Hilmes verified as an ISCA workshop paper (SynData4GenAI 2024)
+  and stays. **Passport: accepted 42, rejected 4**, declarations byte-equal, both validators
+  exit 0. Corpus now covers **41 of 47** references — [44] (no year in Zotero), [10] (replaced
+  by a web capture), [22] (new), [29]/[30]/[47] (never present). Needs Zotero fixes, not code.

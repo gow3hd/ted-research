@@ -24,7 +24,7 @@ A computer science research paper with accompanying implementation. Diagnostic s
 
 ## Working rules
 - Figures must be regenerated from the code/data (`regenerate_figures_v2.py`, `script_X/`), never hand-edited.
-- Citations: numbered style ([n], Elsevier numeric). Verify every claim against a real source; do not invent or assume references. Reference expansion 31 → ~45 is a pending task — every added citation must be real and checked.
+- Citations: numbered style ([n], Elsevier numeric). Verify every claim against a real source; do not invent or assume references. **Peer-reviewed sources only — see § Source policy under Supervisor requirements.** Reference expansion is DONE: 47 references, 47/47 cited (2026-08-22).
 - Code is ground truth over paper text. When reviewing results, check the paper's claims against the results JSONs / script outputs — flag any mismatch rather than smoothing over it. Canonical verified numbers are in `memory-bank/techContext.md`; never cite legacy HuBERT-CTC numbers (0.41 @ 28.5% coverage) as current.
 - Seeds: 42 canonical; multi-seed = {42, 123, 456}; non-42 outputs carry `_seed{S}` suffixes. Splits are sentence-level (anti-leakage invariant — preserve in any resplit).
 - Fragile: Step_4 imports Step_2/Step_3 modules by file path — do not rename/move those scripts; run Step_4 from `code/scripts/Step_4/`.
@@ -52,6 +52,31 @@ Status as of 2026-07-19:
 **Model paper for style throughout** (title, abstract, structure): Song, Y., Guo, L., Man, M., & Wu, Y. (2024). *The spiking neural network based on fMRI for speech recognition.* Pattern Recognition, 155, 110672. Supervisor: 你按照他的写法去改你的论文.
 
 **The full PDF is at `paper/model_paper_Song2024_PatternRecognition.pdf`** — read it directly for R2 (title) and R3 (abstract) rather than working from summaries. Measured properties: title 10 words, single clause, no colon, "X based on Y for Z"; abstract 137 words, one paragraph, no citations, implementing the supervisor's 5-part arc sentence by sentence; 6 top-level sections, 11 subsections, ~8 subsubsections; 18 figures, 8 tables, 58 references, 15 pages two-column. It is a style model, NOT a citation — do not add it to the reference list unless it is genuinely cited.
+
+### Source policy — PEER-REVIEWED ONLY, NO PREPRINTS (standing, added 2026-08-22)
+
+Every citation must be to a **peer-reviewed** publication: a journal article, a conference or
+workshop paper with published proceedings, or a book/chapter. **No preprints.** arXiv postings,
+OpenReview submissions, technical reports and unrefereed manuscripts may be read, but must not
+appear in the reference list.
+
+- **A preprint later published is fine — cite the published version**, with venue and pages,
+  not the arXiv identifier.
+- **When only a preprint exists:** find a peer-reviewed source that makes the same observation
+  and verify it against that source's **full text** — never a search summary or an abstract —
+  or reword the claim to stand without attribution. Do not substitute a paper that only
+  gestures at the point.
+- **Absence from DBLP is not evidence of non-publication.** DBLP does not index every ISCA
+  workshop. Check the venue's own archive (isca-archive.org, ACL Anthology, IEEE Xplore, PMLR)
+  before declaring anything preprint-only. Precedent 2026-08-22: [42] Hilmes is in the ISCA
+  Archive under SynData4GenAI 2024 while DBLP lists only its CoRR copy — it is a workshop
+  paper and it stays.
+- **Exception — artifacts, not literature.** The software and datasets the work itself uses
+  ([11] LATIC on IEEE DataPort, [29] Piper on GitHub) are cited as the artifacts they are and
+  are outside this rule.
+- **The reference list is clean as of 2026-08-22.** [22] ToneUnit (arXiv-only) was replaced by
+  Zhu J 2020 Speech Prosody pp 930–4; an audit of all 47 found no other preprint-only entry.
+  Record in `Preprint_Audit_Diffs.md`.
 
 ## Evidence standard for findings — mandatory
 
