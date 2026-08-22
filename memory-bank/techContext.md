@@ -346,3 +346,62 @@ Baseline win rates 9/15, 8/15, 4/15, 11/15 — balanced. HuBERT 15/15, 1/13, 1/5
 reversal**; the aggregate 22/38 is a cancellation, not a null. **State the parity claim for the
 Baseline arm only.** A naive paired t on the 38 HuBERT pairs gives p = 0.0061 (false positive);
 the speaker-level test gives p = 0.515 — the published sign test avoided this.
+
+## R6 body length — THE MEASUREMENT WAS THE PROBLEM (resolved 2026-08-22, `VERIFIED-BY-EXECUTION`)
+
+Eleven mutually incomparable body-word counts had accumulated across sessions (9,700 / 10,947 /
+11,212 / 11,455 / 11,608 / 11,727 / 11,926 / 12,402 / 12,631 / 12,877 / 15,879), each annotated
+"not comparable, different method" and none recording what its method counted. The absolute
+number was therefore never anchored to the benchmark R6 was signed off against, so **R6 could not
+be judged at all** — only its deltas were being tracked.
+
+**Diagnosis.** The 3,000-word "gap" between the last two figures is not a gain and not a tokenizer
+difference:
+
+| figure | what it actually counted |
+|---|---|
+| **15,879** | the **WHOLE DOCUMENT** — title block, provisional-title marker, abstract, keywords, body, back matter, the `References` heading and all 47 reference entries. Literally `sum(len(p.text.split()) for p in Document(...).paragraphs)`. **Not a body count.** |
+| **~12,877** | roughly abstract..pre-References, reference list excluded. Exact tokenizer **unrecoverable** — the two nearest reconstructions land at 12,871 and 12,880. |
+
+**THE PINNED METHOD — `tools/measure_body_words.py`, use nothing else.**
+`body` = paragraphs from the `Introduction` heading to the LAST `References` heading, figure/table
+captions INCLUDED (they sit in that range), table CELL contents EXCLUDED (reported separately,
+never folded in), title/author/abstract/keywords EXCLUDED. Tokenizer `str.split()`.
+
+**Why it is the R6-comparable instrument, by demonstration rather than assertion:**
+1. it reproduces the 2026-08-21 session's own recorded increments from its backups — §5.1
+   compression **−152** and EDIT 9 **+401**, both exact;
+2. it independently reproduces **the R6 sign-off verdict**: v4.3 scores **9,232** against the model
+   paper's **9,185** — the "body words ≈ parity" that R6 was closed on in 2026-07-12.
+
+### Canonical numbers (one method, all sides counted alike)
+
+| document | body | vs benchmark |
+|---|---|---|
+| **Song et al. 2024** (benchmark, `1. Introduction`..`CRediT`, running headers stripped, captions kept) | **9,185** | — |
+| **v4.3** (the version R6 signed off) | **9,232** | +47, **1.01×** |
+| v4.4 pre-LP (end of 08-19) | 12,648 | +3,463, 1.38× |
+| **v4.4 CURRENT** | **14,153** | **+4,968, 1.54×** |
+
+**THE REAL R6 OVERSHOOT IS ≈4,970 WORDS (+54%), NOT the +1,327 the memory bank has been tracking.**
+The delta-tracking was correct and the absolute was never checked against the benchmark, so the
+overshoot compounded unnoticed across six sessions. **v4.4 is 1.54× the model paper.**
+
+### Where the words are (v4.4, same method)
+
+| section | v4.4 | Song | Δ |
+|---|---|---|---|
+| 1. Introduction | 1,354 | 1,760 | **−406** |
+| 2. Related Work | 1,617 | 1,454 | +163 |
+| 3. Method | 3,871 | 2,316 | **+1,555** |
+| 4. Results | 3,766 | 1,671 | **+2,095** |
+| 5. Discussion | 2,802 | 1,584 | **+1,218** |
+| 6. Conclusion | 743 | 400 | +343 |
+
+Worst single subsections: **§4.3 = 1,874 words — larger than Song's ENTIRE Results section (1,671)**;
+§5.1 = 1,400 (already compressed from 1,552); §4.1 = 1,192; §3.3 = 905; §2.2 = 959. The Introduction
+is the one section already UNDER benchmark — do not cut there.
+
+**Rule that generalises: a word count recorded without its method is not a measurement.** Every
+future count goes through `tools/measure_body_words.py`, and any figure quoted from before
+2026-08-22 is void unless it is one of the two in the table above.

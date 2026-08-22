@@ -3594,3 +3594,60 @@ open writing item and is now materially worse; still flagged, not resolved.**
 - R1 author block, R2 title, Elsevier package (+ strip 156 emoji from 20 released scripts).
 - Statistics-audit findings 6, 8, 9, 10 — accepted, unremediated, precision-level.
 - The Finding 3 falsifier, now cheap (see above).
+
+## ADDENDUM — 2026-08-22: R6 MEASUREMENT RESOLVED · FINDING 3 FALSIFIER BUILT (run pending)
+
+Appends to the 2026-08-21 blocks above; nothing in them is retracted.
+
+### R6 — the 3,000-word "gap" was a measurement artifact, and R6 is much worse than tracked
+
+Full diagnosis, the pinned method and the canonical table are in `techContext.md`
+§ "R6 body length — THE MEASUREMENT WAS THE PROBLEM". Headlines:
+
+- **15,879 was the WHOLE DOCUMENT** (title block, abstract, keywords, body, back matter, the
+  `References` heading and all 47 reference entries). It is not a body count. **~12,877** spanned
+  roughly abstract..pre-References; its exact tokenizer is unrecoverable.
+- **`tools/measure_body_words.py` pins ONE method** and is validated two ways: it reproduces this
+  project's own recorded increments (−152 compression, +401 EDIT 9) AND reproduces the **R6
+  sign-off verdict** (v4.3 = 9,232 vs the model paper's 9,185 — "≈ parity").
+- **v4.4 body = 14,153 vs benchmark 9,185 → +4,968 words, 1.54×.** The true overshoot is
+  **≈4,970 words**, not the +1,327 that had been tracked. Deltas were tracked correctly; the
+  absolute was never re-anchored to the benchmark, so the overshoot compounded across six sessions.
+- Worst offenders: **§4.3 = 1,874 w, larger than Song's entire Results section (1,671)**;
+  §5.1 = 1,400; §4.1 = 1,192. **§1 Introduction (1,354) is already 406 words UNDER benchmark —
+  do not cut there.**
+- **DECISION OWED BY THE USER:** a ~4,970-word cut is a structural revision, not a tightening pass.
+  Not started; no prose touched this session.
+
+### Finding 3 falsifier — instrument built and CPU-validated, GPU run pending
+
+`tools/falsify_effective_prior.py` points the `recover_scores.py` mechanism at the **synthetic test
+split**, which is where `techContext.md` specifies the falsifier. Emitted as a PowerShell block for
+the user; **not yet run**.
+
+- **Control is stronger than LP-6's.** LP-6 required published metrics to 1e-6; this requires the
+  re-derived hard predictions to match the canonical dumps **token for token on all 24,965
+  tokens** (`predicted_labels_baseline_utt_b1.json`, `predicted_labels_hubert_binary_utt.json`).
+  Aggregates can coincide across different token populations; 24,965 individual verdicts cannot.
+- **Verified from the training code, not assumed:** Step_2/01 lines 159-160 set
+  w0 = N/(2·N_correct), w1 = N/(2·N_error), so **π_eff = 0.500000 EXACTLY for any corpus rate** —
+  a structural property of inverse-frequency weighting, not a coincidence of TER = 0.30.
+  Step_2/03 hard-codes 1.0/2.33 → **π_eff = 0.499688** at the measured train TER **0.300038**
+  (35,691/118,955). Synthetic test prevalence re-verified at **0.300220** (7,495/24,965).
+- **THE RAW MEAN DOES NOT DECIDE THE QUESTION — established by fixture, not argument.** Under the
+  weighted-CE optimum the per-token map r → w1·r/(w1·r + w0(1−r)) is **concave**, so by Jensen
+  E[p] ≤ 0.50 with equality only for constant r. The CPU self-test builds scores whose embedded
+  prior is 0.50 **by construction** and measures the mean at **0.4263** — a shortfall of 0.074.
+  **So a reading anywhere in ~0.42–0.48 is consistent with π_eff = 0.50 and the recorded
+  "≈0.50 vs ≈0.30" test has an undecidable middle.** Two estimators that invert the distortion are
+  reported alongside it (`pi_eff_hat_mean`, a monotone root-solve; `pi_eff_hat_ml`, the ML prior
+  shift), both validated in BOTH directions — they recover 0.50 on a case-A fixture and 0.30 on a
+  case-B fixture, with 0.20 separation. `--self-test` re-runs this without a GPU.
+- **The real-LATIC ≈0.477 from LP-6 is NOT the falsifier and is reported nowhere in this tool.**
+  A mean predicted probability is a functional of the input distribution; those folds are real
+  speech under the domain shift the paper exists to study.
+- W2V2 correctly out of scope: CTC loss, no weighted CE, no per-token binary posterior.
+
+**Disposition on the result, agreed in advance:** ≈0.50 → upgrade §3.4's "implies" plus the
+matching entries in `Statistics_Audit_Report.md` and `techContext.md` to `VERIFIED-BY-EXECUTION`.
+≈0.30 → Finding 3's premise is wrong and the §4.3 sensitivity passage needs revisiting.
