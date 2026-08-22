@@ -595,3 +595,38 @@ same fact — resolve the referent before calling it a discrepancy.
 assert that each anchor occurs exactly once in the paragraph AND lies wholly within ONE run, and
 `sys.exit` otherwise. Anchors that straddled runs were split into per-run edits rather than forced.
 This caught two would-be corruptions in §5.1 before anything was written to disk.
+
+## A TEXT-LEVEL REWRITE CANNOT SEE OMML — MOVE EQUATION-BEARING PARAGRAPHS AS ELEMENTS (2026-08-22)
+
+The section above records that *deleting* a paragraph can change the `oMath` count. The
+supplementary split found the other half of the same trap: **rewriting** one cannot.
+
+Equations live in `<m:oMath>`/`<m:t>`, not `<w:t>`. A whole-paragraph rewrite that blanks every
+`<w:t>` and writes new text into the first one therefore leaves the equations **in place, as
+orphans inside the new sentence** — and a text-layer capture of that paragraph (for a
+supplementary document, a diff, an audit quote) reads `"the Fundamental Frequency ()"`, the empty
+parentheses the character-traps section warns about. Both failures are silent, and the
+per-paragraph `oMath` diff *passes*: the count did not change, which is exactly the problem.
+
+**The rule.** Any paragraph carrying OMML must be relocated as an **element**
+(`copy.deepcopy(p)`), never as text. If the body copy is being rewritten, strip its `<m:oMath>`
+elements explicitly after the rewrite and record the count as a deliberate move, so the
+paragraph-level proof still distinguishes intent from corruption:
+
+```
+oMath removed with deleted paragraphs: 11 in [87, 92, 93, 101, 109, 118]
+oMath deliberately moved out of rewritten paragraphs: {99: 3}
+oMath changes in SURVIVING paragraphs: NONE (required)
+```
+
+Caught before shipping only because the supplementary was dumped and read back. **Dump and read
+the artifact you produced — the check that proves the move is reading the moved text, not counting
+it.**
+
+### Building a second .docx from the manuscript: clone the package, empty the body
+
+`paper/Supplementary_Material_TED.docx` was built by copying the manuscript zip, deleting every
+body child except `sectPr`, then appending cloned template paragraphs (`Title`, `StyleIOP1`,
+`StyleIOP2`, `StyleIOPpar` picked from the live document) and `deepcopy`s of the moved paragraphs.
+Styles, bullet numbering, fonts and OMML all resolve because `styles.xml` and `numbering.xml` came
+along unchanged. Unused `word/media/` entries stay in the package and are harmless.
