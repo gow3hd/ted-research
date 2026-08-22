@@ -686,3 +686,37 @@ checkout.
 **`check_literature_corpus_schema.py` needs `ruamel.yaml`**, which system `python3` does not have.
 Run it with `~/ted-cpu/bin/python`. It also exits 0 on some errors — judge by stdout, not only by
 the exit code.
+
+## NEVER ROUND-TRIP document.xml THROUGH xml.etree — USE lxml (added 2026-08-22)
+
+`word/document.xml` declares **35 namespaces** on its root, ten of which `mc:Ignorable` names.
+**`xml.etree.ElementTree` drops every namespace declaration that no element or attribute in the
+tree actually uses**, so a round trip cuts the root nsmap to 9 and leaves `mc:Ignorable` pointing
+at undeclared prefixes. Word can refuse such a file as unreadable. ET also renames prefixes it
+does keep (`m:` → `ns2:`), which silently breaks any prefix-based search.
+
+**Use `lxml.etree`.** It preserves the whole nsmap and emits
+`<?xml version='1.0' encoding='UTF-8' standalone='yes'?>` — the same header python-docx writes,
+which is why every previously-edited copy in `paper/` carries it. `~/ted-cpu/bin/python` has lxml.
+
+```python
+from lxml import etree as ET
+root = ET.fromstring(zipfile.ZipFile(p).read('word/document.xml'))   # bytes, not str
+data = ET.tostring(root, xml_declaration=True, encoding='UTF-8', standalone=True)
+```
+
+**Assert `len(root.nsmap)` before and after every write.** `tools/reference_order_sweep.py` does,
+and refuses to write on any loss.
+
+**The integrity gate cannot catch this.** It counts `w:p`/`tbl`/`drawing` and hashes media — none
+of which an ET round trip changes. The only visible symptom was its `oMath` count reading **0
+instead of 15**, because the `m:` prefix had been renamed. **A structural counter that reports a
+plausible number is not evidence the package is sound**; check the namespace map directly.
+Caught only because the deliverables were re-checked before hand-off. 6th instance of the checker
+being blind to the defect.
+
+Two things that are NOT defects, and were each mistaken for one during that check:
+
+- **`xml:` needs no declaration** — it is implicitly bound by the XML spec (`xml:space`).
+- **`a:` and `pic:` are declared locally on the drawing elements**, not at the root (14 and 7
+  declarations). A root-only namespace check reports them as undeclared and is wrong.
