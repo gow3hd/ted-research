@@ -1,0 +1,70 @@
+{
+  "purpose": "Finding 3 falsifier, measured on the synthetic test split.",
+  "falsifier_as_recorded": "mean predicted error probability ~0.30 rather than ~0.50 would show the network embeds the corpus rate, not the weighted-CE effective prior.",
+  "why_not_the_real_folds": "a mean predicted probability is a functional of the input distribution; the LOSO folds are real speech under the domain shift the paper studies, so only the synthetic split isolates the embedded prior.",
+  "jensen_caveat": "under the weighted-CE optimum the per-token map r -> w1 r/(w1 r + w0(1-r)) is concave, so E[p] <= 0.50 with equality only for constant r. The mean is therefore a lower bound on the embedded prior; pi_eff_hat_mean and pi_eff_hat_ml invert the distortion.",
+  "per_model": {
+    "baseline": {
+      "model": "baseline",
+      "split": "synthetic test",
+      "n_tokens": 24965,
+      "n_utterances": 1935,
+      "batch_size": 1,
+      "control": "hard predictions identical to predicted_labels_baseline_utt_b1.json on all 24,965 tokens",
+      "pi_true_test": 0.30022030843180453,
+      "pi_train": 0.30003782943129753,
+      "mean_predicted_p": 0.4740911040297675,
+      "median_predicted_p": 0.45833635330200195,
+      "flag_rate_at_0.5": 0.39090727017824956,
+      "pi_eff_analytic": 0.5,
+      "pi_eff_hat_mean": 0.4950745569948224,
+      "pi_eff_hat_ml": 0.4950745611404781,
+      "ml_nll": 0.566165436118544,
+      "ece_raw": 0.17392448767954014,
+      "ece_deweighted_at_0.30": 0.17416012813030438,
+      "ece_deweighted_at_pi_eff": 0.01139308924865613,
+      "brier_raw": 0.2225805634806111,
+      "brier_deweighted_at_0.30": 0.22266490525123217,
+      "brier_deweighted_at_pi_eff": 0.19066708296081236
+    },
+    "hubert": {
+      "model": "hubert",
+      "split": "synthetic test",
+      "n_tokens": 24965,
+      "n_utterances": 1935,
+      "batch_size": 1,
+      "control": "hard predictions identical to predicted_labels_hubert_binary_utt.json on all 24,965 tokens",
+      "pi_true_test": 0.30022030843180453,
+      "pi_train": 0.30003782943129753,
+      "mean_predicted_p": 0.43998909455226226,
+      "median_predicted_p": 0.3840455114841461,
+      "flag_rate_at_0.5": 0.3454436210694973,
+      "pi_eff_analytic": 0.49968763525315424,
+      "pi_eff_hat_mean": 0.4996659587689013,
+      "pi_eff_hat_ml": 0.49966596437305266,
+      "ml_nll": 0.46185689541500063,
+      "ece_raw": 0.1397687861204577,
+      "ece_deweighted_at_0.30": 0.13995921123455193,
+      "ece_deweighted_at_pi_eff": 0.015658471906458048,
+      "brier_raw": 0.17295071343934082,
+      "brier_deweighted_at_0.30": 0.17301182478015392,
+      "brier_deweighted_at_pi_eff": 0.14914293580395807
+    }
+  },
+  "train_ter": 0.30003782943129753,
+  "ece_bins": 15,
+  "_provenance": {
+    "script": "falsify_effective_prior.py",
+    "git_commit": "e48d516ebdf9b2a006adbaa02e6cdc9957494a44",
+    "timestamp": "2026-08-22T11:32:55",
+    "device": "cuda:0 (NVIDIA GeForce RTX 4060 Laptop GPU)",
+    "batch_size": 1,
+    "group_by_length": false,
+    "extra": {
+      "model": "both",
+      "purpose": "git-tracked summary of the Finding 3 falsifier measurement",
+      "sampler_note": "inference only; see the per-model artifacts for the scores.",
+      "seed_note": "no seed: inference is deterministic."
+    }
+  }
+}

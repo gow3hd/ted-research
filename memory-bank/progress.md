@@ -216,6 +216,15 @@ edited. Next: apply roadmap, R1, R2, refs 31→45). Prior: 2026-08-16 (**STAGE 2
   or overwrites canonical results. **`tools/integrity_gate.py` (NEW)** — the 6-check gate was
   previously throwaway scratch scripts and could not actually be re-run; it is now committed and
   reusable at packaging. `tools/compare_calibration_prior.py` deleted (superseded).
+- **DONE 2026-08-22: FINDING 3'S FALSIFIER RUN — THE AUDIT IS NOW CLOSED ENTIRELY.**
+  `tools/falsify_effective_prior.py` recovered the posteriors on the SYNTHETIC test split (the
+  population the falsifier is specified on). Both controls passed 24,965/24,965 tokens.
+  π̂_eff 0.4951/0.4997 against analytic 0.5000/0.49969. **Load-bearing evidence is calibration:**
+  deweighting at 0.30 leaves ECE at/above raw (+0.0002 both arms); at π_eff it improves 15.3× and
+  8.9×. §3.4's "implies" and §4.3's "implied by the training objective" upgraded to measured
+  claims; gate PASS 6/6; body 14,153→14,215. **`pi_eff_hat_mean` and `pi_eff_hat_ml` are the same
+  estimator — never cite their agreement as corroboration.** The raw mean alone could not have
+  decided it (Jensen: a fixture at embedded prior 0.50 measures 0.4263).
 - **DONE:** `tools/measure_effective_prior.ps1` now forces UTF-8 on child processes and checks
   `$LASTEXITCODE` per fold. The 📊 emoji in `Step_2/01_train_baseline_model.py` had crashed the
   Baseline arm under cp1252 when PowerShell captured stdout, silently. **20 non-venv scripts carry

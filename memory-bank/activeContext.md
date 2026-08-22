@@ -3657,3 +3657,55 @@ the user; **not yet run**.
 **Disposition on the result, agreed in advance:** ≈0.50 → upgrade §3.4's "implies" plus the
 matching entries in `Statistics_Audit_Report.md` and `techContext.md` to `VERIFIED-BY-EXECUTION`.
 ≈0.30 → Finding 3's premise is wrong and the §4.3 sensitivity passage needs revisiting.
+
+## ADDENDUM — 2026-08-22 (later): FINDING 3 CLOSED · STATISTICS AUDIT CLOSED ENTIRELY
+
+### Finding 3's falsifier was RUN and is SATISFIED on both arms
+
+Full numbers in `techContext.md` § "Finding 3 falsifier". Both controls passed
+**24,965/24,965 tokens** against the canonical dumps before any new quantity was computed.
+π̂_eff **0.4951** (Baseline, analytic 0.5000) and **0.4997** (HuBERT, analytic 0.49969).
+
+**The load-bearing evidence is CALIBRATION, not the point estimates** — deweighting at 0.30 leaves
+ECE at or slightly ABOVE raw on both arms (+0.00024/+0.00019, i.e. it does nothing), while
+deweighting at π_eff improves it **15.3×** (0.1739→0.0114) and **8.9×** (0.1398→0.0157). Brier
+moves the same way. That limb is a functional of the whole reliability curve, not its first moment.
+
+**Two things never to re-derive:**
+1. **`pi_eff_hat_mean` and `pi_eff_hat_ml` are the SAME estimator** (intercept shift in logit
+   space; ML score equation Σ(y−p̂)=0 IS the moment condition). Gap 4e-9/6e-9. Their agreement is
+   **not** corroboration and must never be cited as such.
+2. **The raw mean could never have decided it.** Jensen puts E[p] below 0.50 under the optimum; a
+   fixture with embedded prior exactly 0.50 measures 0.4263. The observed 0.4741/0.4400 sit where
+   the prediction says. The recorded "≈0.50 vs ≈0.30" test had an undecidable middle.
+
+### Manuscript upgraded — 2 sites, both re-grepped rather than taken from a list
+
+| site | before | after |
+|---|---|---|
+| §3.4 [132] | "…optimum q(y\|x) ∝ w_y·p(y\|x) **implies** an embedded prior of 0.50" | "…**gives** an embedded prior of 0.50 … **We verified this directly** by recovering the detectors' posteriors on the synthetic test split: dividing out 0.50 reduces ECE from 0.174 to 0.011 (Baseline) and 0.140 to 0.016 (HuBERT), whereas dividing out 0.30 leaves it unchanged…" |
+| §4.3 [182] | "at the effective prior **implied by the training objective**, 0.50" | "at 0.50, the effective prior **verified there**" |
+
+Backup `..._v4.4.pre-finding3-upgrade.bak.docx`. Paragraph count 435 unchanged, XML well-formed,
+**integrity gate PASS 6/6**. Body **14,153 → 14,215 (+62)** by `tools/measure_body_words.py`.
+
+### THE STATISTICS AUDIT IS CLOSED ENTIRELY
+
+All 10 findings settled. Findings 1/2/4 + the McNemar caveat remediated 2026-08-18; Finding 3's
+**magnitude** closed 2026-08-19 (Disposition A+) and its **premise** closed 2026-08-22 by the
+falsifier. Findings 6, 8, 9, 10 remain accepted-unremediated by choice (precision-level).
+`Statistics_Audit_Report.md` carries the resolution inline.
+
+### Supplementary split — SCOPED ONLY, NOTHING MOVED
+
+Costed against the pinned method. §3 whole-block moves **−1,234**, §4.3 whole-block moves **−426**,
+partial extractions from the four long paragraphs **−470** → body **14,215 → ~12,085, 1.32×**.
+**IT DOES NOT REACH PARITY — +2,900 remains.** A §3+§4.3 split is ~42% of the required cut; the
+rest must come from §5 (2,802), §4.1 (1,192) and §2 (1,617). Itemised table in the session
+response; **user decision owed before anything moves**.
+
+**INTEGRITY CONSTRAINT ON ANY SPLIT:** the Coverage note (unbalanced HuBERT grid), the π=0.50
+sensitivity passage and the artifact-control pre-registration are **audit-mandated honesty
+disclosures**. They may be relocated with an explicit in-body pointer; they may **not** be dropped
+or softened. Moving a negative result out of sight is the failure mode this project has guarded
+against since 2026-08-15.

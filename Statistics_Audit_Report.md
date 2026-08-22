@@ -350,9 +350,10 @@ cheap one — no retraining, only re-scoring.
 - **§3.4** — the misdescription is fixed. The paper cited [37] (Saerens) for a procedure the code
   does not perform: Saerens divides by the prior embedded in the classifier, the implementation
   divides by the corpus injection rate λ = 0.30. §3.4 now states the distinction, that the two
-  coincide only under unweighted training, that inverse-frequency weighting *implies* an embedded
-  prior of 0.50, and that what is reported is a fixed-prior threshold shift under an assumed 0.30
-  which under-corrects by an odds factor of 2.33.
+  coincide only under unweighted training, that inverse-frequency weighting **gives** an embedded
+  prior of 0.50 (the verb was *implies* until 2026-08-22 — see the falsifier resolution below),
+  and that what is reported is a fixed-prior threshold shift under an assumed 0.30 which
+  under-corrects by an odds factor of 2.33.
 - **§4.3** — a sensitivity passage reports the excess-over-null collapse (+0.006→+0.001 Baseline,
   +0.007→+0.002 HuBERT, against +0.025/+0.032 for the oracle), the three exactly-zero cells, and
   states plainly that π = 0.30 is retained as published because it is what the canonical pipeline
@@ -362,6 +363,52 @@ cheap one — no retraining, only re-scoring.
   stamped `diagnostic: true`, `device: cuda`) + git-tracked
   `tools/finding3_pi050_measurement.json`. The canonical π = 0.30 set was never touched.
 - **Gate re-run after the edits: PASS**, 6/6 (`tools/integrity_gate.py`).
+
+### FALSIFIER RESOLVED — 2026-08-22, `VERIFIED-BY-EXECUTION` (Windows/CUDA)
+
+The falsifier stated above ("mean predicted error probability on the synthetic test set ≈0.30
+rather than ≈0.50") was recorded as un-runnable because every prediction dump stores hard labels
+only. `tools/falsify_effective_prior.py` recovers the posteriors by re-running inference on the
+**synthetic test split**, which is the population the falsifier is specified on.
+
+**Control — stronger than LP-6's.** Both arms reproduced the canonical utterance-keyed dumps
+**token for token, 24,965/24,965**, before any new quantity was computed. Aggregates can coincide
+across different token populations; 24,965 individual verdicts cannot.
+
+| arm | mean predicted p | π̂_eff | analytic π_eff | ECE raw | ECE ÷0.30 | ECE ÷π_eff |
+|---|---|---|---|---|---|---|
+| Baseline | 0.4741 | **0.4951** | 0.5000 | 0.1739 | 0.1742 | **0.0114** (15.3×) |
+| HuBERT-Binary | 0.4400 | **0.4997** | 0.49969 | 0.1398 | 0.1400 | **0.0157** (8.9×) |
+
+**THE LOAD-BEARING EVIDENCE IS THE CALIBRATION COMPARISON, NOT THE POINT ESTIMATES.** Deweighting
+at 0.30 leaves ECE *at or slightly above* raw on both arms (+0.00024, +0.00019 — it does nothing);
+deweighting at π_eff improves it 15.3× and 8.9×. Brier moves the same way (0.2226→0.1907;
+0.1730→0.1491). That limb is a functional of the whole reliability curve rather than of its first
+moment, which is what makes it independent of the estimator below.
+
+**`pi_eff_hat_mean` and `pi_eff_hat_ml` ARE THE SAME ESTIMATOR — their agreement is NOT
+corroboration.** A prior shift is an intercept shift in logit space, and the ML score equation for
+an intercept is Σ(y−p̂)=0, i.e. mean(p̂)=mean(y); since π_t is the empirical label mean, that is the
+identical equation the moment estimator solves. Measured gap 4×10⁻⁹ (Baseline) and 6×10⁻⁹
+(HuBERT) — solver tolerance. Asserted in the tool's `--self-test`.
+
+**The raw mean does not decide the question, and was never going to.** Under the weighted-CE
+optimum the map r → w₁r/(w₁r + w₀(1−r)) is concave, so Jensen puts E[p] *below* 0.50 with equality
+only for constant r. A CPU fixture with an embedded prior of exactly 0.50 by construction measures
+its mean at **0.4263**. The observed 0.4741/0.4400 therefore sit exactly where the analytic
+prediction says they should, and the ≈0.50-vs-≈0.30 test as originally written had an undecidable
+middle. This is why the resolution rests on calibration.
+
+**Residual, stated rather than smoothed:** the Baseline's π̂_eff is 0.4951 against an analytic
+0.5000 — a 1.0% relative shortfall, consistent with the caveat that a validation-selected
+checkpoint need not sit exactly at the population optimum. HuBERT's agrees to 2.2×10⁻⁵.
+
+**Consequence:** §3.4's *implies* is upgraded to a measured claim, and §4.3's "effective prior
+implied by the training objective" to "the effective prior verified there". Artifacts:
+`synthetic_dataset/results/efficiency/scores_synthetic/` (posteriors persisted, so no future
+question needs a GPU) + git-tracked `tools/finding3_falsifier_measurement.json`.
+
+**FINDING 3 IS CLOSED IN BOTH LIMBS — magnitude (2026-08-19) and premise (2026-08-22).**
 
 ---
 

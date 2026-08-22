@@ -303,15 +303,56 @@ macro-F1 equal (1−π) and (1−π)/(2−π) to 1e-9); `baseline/spk0012` flags
 false positives** (TP=0). Two flag nothing; the third flags a little and hits nothing. **Do not say
 "flags nothing whatsoever" of all three** — it is true of the two HuBERT cells only.
 
-**THE LIMIT — quote it whenever these numbers are used.** The sweep is MECHANICAL: it shows what
-the fold means become when the constant changes. It does NOT confirm the trained networks embed
-π_eff ≈ 0.50 — that is an analytic consequence of the weighted-CE optimum `q(y|x) ∝ w_y·p(y|x)`,
-which a validation-selected checkpoint need not satisfy exactly. **Falsifier: mean predicted error
-probability ≈0.30 rather than ≈0.50. It CANNOT be run on existing artifacts — every prediction dump
-stores hard labels only (`pred_binary`).** Corroboration is DIRECTIONAL ONLY: Baseline flag rate
-0.3909 (b1) / 0.3815 (b32) vs true prevalence 0.3002 — the right direction for π_eff > π, but it
-does not pin the value. The manuscript therefore says the weighting **"implies"** 0.50; do not
-upgrade that verb.
+~~**THE LIMIT — quote it whenever these numbers are used.**~~ **SUPERSEDED 2026-08-22 — the
+falsifier has been RUN and the premise is MEASURED. See § "Finding 3 falsifier" below.** The
+original text, kept because the reasoning still bounds what the π=0.50 *sweep* alone shows: the
+sweep is MECHANICAL — it shows what the fold means become when the constant changes, and does NOT
+by itself confirm the trained networks embed π_eff ≈ 0.50, that being an analytic consequence of
+the weighted-CE optimum `q(y|x) ∝ w_y·p(y|x)` which a validation-selected checkpoint need not
+satisfy exactly. The falsifier was "mean predicted error probability ≈0.30 rather than ≈0.50",
+recorded as un-runnable because every dump stores hard labels only. **That is now false — the
+posteriors are recoverable by re-running inference, and have been.** The old directional-only
+corroboration (Baseline flag rate 0.3909/0.3815 vs prevalence 0.3002) is retired as superfluous.
+**The manuscript's "implies" HAS been upgraded; the instruction not to upgrade it is void.**
+
+## Finding 3 falsifier — RUN AND SATISFIED, 2026-08-22, `VERIFIED-BY-EXECUTION` (Windows/CUDA)
+
+`tools/falsify_effective_prior.py` recovers the posteriors on the **synthetic test split** — the
+population the falsifier is specified on, not the real LOSO folds. Git-tracked summary at
+`tools/finding3_falsifier_measurement.json`; posteriors persisted at
+`results/efficiency/scores_synthetic/`, so no future question about them needs a GPU.
+
+**Control:** both arms reproduced the canonical dumps **token for token, 24,965/24,965**, before
+any new quantity was computed — strictly stronger than LP-6's 1e-6 agreement on aggregates.
+
+| arm | mean predicted p | π̂_eff | analytic | ECE raw | ECE ÷0.30 | ECE ÷π_eff | Brier raw → ÷π_eff |
+|---|---|---|---|---|---|---|---|
+| Baseline | 0.4741 | **0.4951** | 0.5000 | 0.1739 | 0.1742 | **0.0114** (15.3×) | 0.2226 → 0.1907 |
+| HuBERT-Binary | 0.4400 | **0.4997** | 0.49969 | 0.1398 | 0.1400 | **0.0157** (8.9×) | 0.1730 → 0.1491 |
+
+**QUOTE THE CALIBRATION COMPARISON, NOT THE POINT ESTIMATES.** Deweighting at 0.30 leaves ECE *at
+or above* raw on both arms (+0.00024 / +0.00019 — it does nothing); deweighting at π_eff improves
+it 15.3× and 8.9×. That limb uses the whole reliability curve rather than its first moment, which
+is what makes it independent.
+
+**`pi_eff_hat_mean` and `pi_eff_hat_ml` ARE THE SAME ESTIMATOR.** A prior shift is an intercept
+shift in logit space; the ML score equation for an intercept is Σ(y−p̂)=0, i.e. mean(p̂)=mean(y),
+and π_t is the empirical label mean — the identical equation. Measured gap 4e-9 / 6e-9. **Never
+cite their agreement as corroboration.**
+
+**The raw mean never could have decided it.** The map r → w₁r/(w₁r+w₀(1−r)) is concave, so Jensen
+puts E[p] BELOW 0.50 with equality only for constant r; a fixture with an embedded prior of exactly
+0.50 by construction measures its mean at **0.4263**. So 0.4741/0.4400 sit where the prediction
+says, and the recorded "≈0.50 vs ≈0.30" test had an undecidable middle.
+
+**Residual:** Baseline π̂_eff 0.4951 vs analytic 0.5000 — a 1.0% shortfall, consistent with a
+validation-selected checkpoint not sitting exactly at the population optimum. HuBERT agrees to
+2.2e-5.
+
+**Inputs re-verified this session:** train TER **0.300038** (35,691/118,955); synthetic test
+prevalence **0.300220** (7,495/24,965); Baseline w1/w0 = N₀/N₁ makes π_eff **exactly 0.500000 for
+any corpus rate** (structural to inverse-frequency weighting, not a coincidence of TER = 0.30);
+HuBERT 1.0/2.33 gives **0.499688**.
 
 **The π=0.30 artifacts remain the canonical ones on disk** — they are what the canonical pipeline
 produced, and the manuscript keeps them as the reported values. The π=0.50 set is a permanent,
