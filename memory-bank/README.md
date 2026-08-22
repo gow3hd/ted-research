@@ -15,9 +15,41 @@ Sources: originally audited from the STALE `paper/` docx + repo scripts (2026-07
 
 ---
 
-## Where things stand — 2026-08-22 (read this before anything else)
+## Where things stand — 2026-08-22, LATE (read this before anything else)
 
-**THREE THINGS CLOSED TODAY. None of them should be reopened.**
+### ⚠ REFERENCE NUMBERS CHANGED TODAY — everything written earlier uses the OLD numbering
+
+The reference-order sweep ran. All 47 references were renumbered into first-citation order
+(**245 inversions → 0**). **Every `[n]` in this repo's memory-bank entries, audit reports and
+diff documents dated on or before 2026-08-22 refers to the OLD numbering.** The translation table
+is in `activeContext.md` § ADDENDUM — 2026-08-22 (fifth). Translate before acting; do not rewrite
+older entries to match — they are records of what was true when written.
+
+Frequently-referenced moves: LATIC [11]→**[7]**, ToneUnit-replacement Zhu [22]→**[25]**,
+wav2vec2 [26]→**[28]**, HuBERT [27]→**[29]**, Piper [29]→**[37]**, librosa [30]→**[38]**,
+Hilmes [42]→**[34]**, OMPAL [40]→**[11]**, Korzekwa [41]→**[26]**, FMFCC-A [10]→**[35]**,
+Alexandari [44]→**[45]**, Saerens [37]→**[40]**, L2-GEN [47]→[47] (unchanged).
+
+### Three more things closed, none to be reopened
+
+1. **The reference-order sweep is DONE and CLOSED.** 47 refs in first-citation order, 0
+   inversions, list 1..47. **The supplementary was renumbered in lockstep — no gate reads it, so
+   any future citation edit must touch BOTH documents.** Body words unchanged at 13,522;
+   `word/document.xml` the only altered part in either file. `tools/reference_order_sweep.py` is
+   idempotent and now serves as a standing checker. Mechanics in `systemPatterns.md`.
+2. **Passport rebuilt: accepted 44 / rejected 0** — `rejection_log.yaml` empty for the first time,
+   declarations byte-equal, both validators exit 0, and the stale ToneUnit corpus entry is gone.
+3. **The preprint audit HOLDS.** Zero `preprint` itemTypes across all 44 records; the single
+   arXiv-DOI record (wav2vec 2.0) is cited in the manuscript as the published NeurIPS version.
+   **Corpus accounting is complete and must not be re-raised: 44 in corpus + [37] Piper and
+   [38] librosa exempt as software artifacts + [47] L2-GEN, a known missing Zotero record = 47.**
+   **[7] LATIC is INSIDE the corpus** (accepted via its DataPort URL) — a claim that it sits
+   outside is wrong. One residual is OPEN: **[34] Hilmes still cites `arXiv:2407.17997` as its
+   locator** where the published ISCA pages 46–50 now exist; proposed diff drafted, not applied.
+
+_The 2026-08-22 earlier block follows._
+
+**THREE THINGS CLOSED EARLIER TODAY. None of them should be reopened.**
 
 1. **The supplementary split is DONE and the R6 overshoot is SETTLED at 1.47×.**
    `paper/Supplementary_Material_TED.docx` (S1–S11, 2,234 words, 14 equation objects) now holds

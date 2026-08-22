@@ -3850,3 +3850,144 @@ cited by nothing. It disappears on the next rebuild once removed from Zotero.
 Two other Zotero web captures (`PDFToneRecognition`, `LoRAWhisperParameterEfficientExtensible`)
 are duplicates of properly-typed records and were correctly rejected; no reference lost by them.
 The user reported the library as 47 items; the export contains **46**.
+
+## ADDENDUM — 2026-08-22 (fifth): PASSPORT 44/0 · PREPRINT AUDIT HOLDS · REFERENCE-ORDER SWEEP DONE
+
+### ⚠ EVERY REFERENCE NUMBER ABOVE THIS LINE IS STALE
+
+The reference-order sweep ran today. **Any `[n]` written in this file, in `progress.md`,
+`techContext.md`, `Preprint_Audit_Diffs.md`, `LP_Remediation_Diffs.md`, `Stage3_Review_Report.md`,
+`Stage45_Review_Report.md` or any audit report dated on or before 2026-08-22 refers to the OLD
+numbering.** Translate through this table before acting on any of it. Do not "correct" an older
+entry to the new numbering — it is a record of what was true when written.
+
+| old | new | entry | | old | new | entry |
+|---|---|---|---|---|---|---|
+| [1] | **[27]** | Bu X 2025 | | [25] | **[32]** | Hu E J 2022 |
+| [2] | **[16]** | Lugosch L 2018 | | [26] | **[28]** | Baevski A 2020 |
+| [3] | **[1]** | Laméris T J 2023 | | [27] | **[29]** | Hsu W-N 2021 |
+| [4] | **[4]** | Li W 2019 | | [28] | **[46]** | Geirhos R 2020 |
+| [5] | **[5]** | Hu W 2015 | | [29] | **[37]** | Hansen M 2023 |
+| [6] | **[6]** | Bu H 2017 | | [30] | **[38]** | McFee B 2015 |
+| [7] | **[9]** | Wang X 2024 | | [31] | **[39]** | Conneau A 2021 |
+| [8] | **[12]** | Ding K 2024 | | [32] | **[33]** | Song Z 2024 |
+| [9] | **[13]** | Tran M 2025 | | [33] | **[10]** | Zhang J 2021 |
+| [10] | **[35]** | Zhang Z 2022 | | [34] | **[14]** | Tobin J 2017 |
+| [11] | **[7]** | Zhang X 2021 | | [35] | **[19]** | Witt S M 2000 |
+| [12] | **[17]** | Chen J-C 2004 | | [36] | **[23]** | Rosenberg A 2019 |
+| [13] | **[18]** | He Y 2016 | | [37] | **[40]** | Saerens M 2002 |
+| [14] | **[8]** | Chen N F 2016 | | [38] | **[41]** | Lipton Z C 2018 |
+| [15] | **[2]** | So C K 2010 | | [39] | **[42]** | Guo C 2017 |
+| [16] | **[3]** | Chen M Y 2000 | | [40] | **[11]** | Hsieh W-W 2025 |
+| [17] | **[20]** | Liu Q 2023 | | [41] | **[26]** | Korzekwa D 2022 |
+| [18] | **[21]** | Yang X-Y 2023 | | [42] | **[34]** | Hilmes B 2024 |
+| [19] | **[31]** | Guo S 2023 | | [43] | **[36]** | Todisco M, Wang X, Vestman V, Sahi |
+| [20] | **[22]** | Thai B 2019 | | [44] | **[45]** | Alexandari A 2020 |
+| [21] | **[24]** | Moslem Y 2024 | | [45] | **[43]** | He H 2009 |
+| [22] | **[25]** | Zhu J 2020 | | [46] | **[44]** | Davis J 2006 |
+| [23] | **[15]** | Morise M 2016 | | [47] | **[47]** | Zhang D 2022 |
+| [24] | **[30]** | Shen G 2024 | | | | |
+
+### The sweep itself — 245 inversions, not 181, and it is CLOSED
+
+**Re-measured before acting: 245 inversions / 1081 pairs.** The recorded 181/741 was measured at
+39 references; there are now 47. (The recorded 86/465 before that was measured at 31. Every
+figure in this file was correct for its own reference count — the lesson is that an inversion
+count is only meaningful with its N, not that any earlier session was wrong.)
+
+After the sweep: **0 inversions, first-citation order is exactly 1..47, reference list is 1..47 in
+order.** Mechanics and the four safety rules are in `systemPatterns.md` § THE REFERENCE-ORDER
+SWEEP. Full mapping and every rewrite: `Reference_Order_Sweep_Diffs.md`. Backups
+`paper/*.pre-refsweep.bak.docx`. Commit `9e011935`.
+
+**The supplementary material was renumbered in lockstep** — it carried 5 markers
+([23]→[15], [37]→[40], [39]→[42], [44]→[45], [38]→[41]). Nothing in the gate reads it, so
+renumbering the body alone would have left S1–S11 silently citing the wrong works. **Any future
+citation edit must touch both documents.**
+
+Verification: 47/47 cited, no dangling, no uncited (gate arm 3 PASS); body words **unchanged at
+13,522** with caps/cells/whole all identical; `word/document.xml` the only changed part in either
+file, all 7 media parts and the rels byte-identical; every reference entry kept its own hyperlink
+`r:id`. The sweep is idempotent, so `tools/reference_order_sweep.py` is now a standing checker.
+
+Cosmetic fix absorbed: entries [40]–[47] had no space after the bracket. The labels are
+normalised to `[n] ` so the reorder did not scatter that inconsistency to new positions.
+
+### Passport rebuilt against the cleaned 44-item export — accepted 44 / rejected 0
+
+`rejection_log.yaml` is empty for the first time. `experiment_intake_declaration` and
+`experiment_provenance` (5 entries: STEP1..STEP5) are **byte-equal** before and after
+(sha256 `30522e0a…` / `f0efcfc2…`); `merge_declarations.py --check` exit 0; the ARS schema check
+exit 0. Corpus delta vs the previous rebuild: **+`alexandariMaximumLikelihoodBiasCorrected`,
++`zhangFMFCCAChallengingMandarin2022e`, +`zhuProbingPhoneticPhonological2020a`,
+−`taoToneUnitSpeechDiscretization2024`.** The stale ToneUnit entry is gone; no stale entry remains.
+
+All three new records were checked against the manuscript entries and agree exactly: FMFCC-A is
+`bookSection`, Springer LNCS 13180, pp 117–131, doi 10.1007/978-3-030-95398-0_9, authors Zhang,
+Gu, Yi, Zhao; Zhu is `conferencePaper`, Speech Prosody 2020, pp 930–934,
+doi 10.21437/SpeechProsody.2020-190; Alexandari now carries its 2020 date.
+
+### WHICH REFERENCES SIT OUTSIDE THE CORPUS — settled, do not re-raise
+
+The corpus covers **44 of 47** references, and all 44 map 1:1 onto a manuscript reference with no
+leftovers. **The three outside it are, in the NEW numbering:**
+
+| ref (new) | old | what it is | why it is outside |
+|---|---|---|---|
+| **[37]** | [29] | Piper TTS (GitHub) | software artifact the work uses — CLAUDE.md § Source policy exempts artifacts |
+| **[38]** | [30] | librosa (SciPy 2015) | software artifact the work uses — same exemption |
+| **[47]** | [47] | L2-GEN (Interspeech 2022) | **a genuine gap, NOT by design** — no Zotero record exists |
+
+**Correction to a claim in circulation: [7] LATIC (old [11]) is INSIDE the corpus, not outside.**
+`zhangLATICNonnativePrelabelled2021b` is accepted with its IEEE DataPort URL as `source_pointer`.
+Its lack of a PDF is correct by design (itemType `dataset`) — that is a separate settled point, and
+it does not put the entry outside the corpus. See `systemPatterns.md` § THE ZOTERO ADAPTER.
+
+So the only action left on the corpus is **[47] L2-GEN**: add a Zotero record (Zhang D, Ganesan A,
+Campbell S, Korzekwa D 2022, Interspeech 2022, pp 4317–21) and rebuild. Piper and librosa need no
+record. **Nobody should re-raise the corpus-versus-citation gap as a defect** — 44 + 2 exempt
+artifacts + 1 known gap = 47, and that accounting is complete.
+
+### The preprint audit HOLDS against this export — with one residual to fix
+
+`VERIFIED-BY-EXECUTION` over all 44 records: itemTypes are 21 `journalArticle`, 19
+`conferencePaper`, 2 `book`, 1 `bookSection`, 1 `dataset`. **Zero `preprint`.** All 44 carry
+authors and a parsable date; only the LATIC dataset lacks an attachment path, by design.
+*Falsifier: a record whose venue is an arXiv/OpenReview/tech-report identifier with no published
+counterpart, or a manuscript entry citing one.*
+
+A scan for arXiv / 10.48550 / OpenReview / preprint / tech-report strings across every record's
+venue, DOI, URL and publisher fields returned **exactly one hit**, and it is not a violation:
+
+- **[28] wav2vec 2.0 (old [26])** — the Zotero record is mistyped `book`, dated to the arXiv
+  posting (2020-06-19), with DOI `10.48550/arXiv.2006.11477` and libraryCatalog ResearchGate.
+  **But the manuscript cites the published version** — "Advances in Neural Information Processing
+  Systems (NeurIPS) 33 12449–60". Policy asks for the published version in the reference list, and
+  that is what is there. The record is a metadata blemish, not a citation defect. Tidying the
+  Zotero item is optional; it changes nothing in the passport, which stores no DOI.
+- Also mistyped but harmless the same way: **[45] Alexandari** is `journalArticle` while the
+  manuscript correctly cites ICML 2020, PMLR 119, pp 222–32; **[32] Hu (LoRA)** is
+  `journalArticle` while the manuscript correctly cites ICLR 2022. **ICLR-on-OpenReview is a
+  peer-reviewed proceedings, not an OpenReview submission** — do not flag it under the preprint
+  rule.
+
+**OPEN — one real residual. [34] Hilmes (old [42]) still carries an arXiv identifier as its
+locator.** The manuscript entry reads "Proc. SynData4GenAI 2024 **arXiv:2407.17997**". The paper
+is published and stays (settled 2026-08-22), but the source policy says to cite the published
+version *with venue and pages, not the arXiv identifier* — and the Zotero record now supplies
+exactly that: **doi 10.21437/SynData4GenAI.2024-10, pp 46–50**, ISCA archive
+`isca-archive.org/syndata4genai_2024/hilmes24_syndata4genai.html`. Proposed edit, **not applied**
+(manuscript prose changes get an approved diff first):
+
+> before: `[34]Hilmes B, Rossenbach N and Schlüter R 2024 On the effect of purely synthetic training data for different automatic speech recognition architectures Proc. SynData4GenAI 2024 arXiv:2407.17997`
+> after:  `[34] Hilmes B, Rossenbach N and Schlüter R 2024 On the effect of purely synthetic training data for different automatic speech recognition architectures Proc. SynData4GenAI 2024 (Kos, Greece: ISCA) pp 46–50`
+
+Note the entry's title is a hyperlink: if it is retargeted from the arXiv URL, rewrite the
+relationship target in `word/_rels/document.xml.rels`, not just the visible text — the same trap
+that the [22] swap hit.
+
+### Still open before submission
+
+**R1** (author block — supervisor's email/ORCID) · **R2** (final title; the provisional marker
+paragraph must be deleted when his pick lands) · the Hilmes locator above · **[47] L2-GEN** Zotero
+record · Elsevier package · lab confirmation that no lab paper went to Applied Acoustics since 2023.

@@ -651,3 +651,38 @@ any resolvable pointer. In practice that means:
   rejected for a missing `year`, and the FMFCC-A record ([10]) had been replaced in Zotero by a
   web capture, so both references lost their passport entries while the manuscript still cited
   them. **Read `rejection_log.yaml` after every rebuild — a rejection is not always junk.**
+
+## THE REFERENCE-ORDER SWEEP — done once, 2026-08-22, and pinned in a tool
+
+`tools/reference_order_sweep.py` renumbers every `[n]` into first-citation order;
+`tools/verify_reference_order.py` checks the written files independently. **The sweep is
+idempotent** — a dry run on a swept document reports 0 inversions and 0 rewrites — so the tool
+doubles as a standing checker. Re-run it after any edit that adds or moves a citation.
+
+Four mechanics that made it safe, and that any future docx surgery should copy:
+
+1. **Move reference entries as whole `<w:p>` ELEMENTS, never as text.** Each entry's title is a
+   hyperlink; moving the element carries its `r:id` with it, so `word/_rels/document.xml.rels`
+   needs no edit and comes out byte-identical. This is the same rule as the OMML trap above —
+   a text-level rewrite cannot see what a paragraph carries.
+2. **Verify markers do not span runs before substituting.** All 82 body markers sat inside a
+   single `<w:t>`, which reduced the body rewrite to in-node text substitution with no run
+   splicing. Had any marker straddled two runs, a naive substitution would have silently dropped
+   half of it.
+3. **Prove the blast radius by hashing every part.** After the rewrite, `word/document.xml` was
+   the ONLY differing part in either docx; all 7 `word/media/` entries and the rels were
+   byte-identical. That is what licenses the claim that the integrity gate's figure-hash verdict
+   is unaffected — it is measured, not assumed.
+4. **The supplementary material cites references too.** `Supplementary_Material_TED.docx` carried
+   5 markers and was renumbered in lockstep. Renumbering the body alone would have left S1–S11
+   silently pointing at the wrong works, and no gate reads the supplementary.
+
+**The gate's `figures` and `passport` arms FAIL in a git worktree and that is not a defect.**
+Figures 1 and 3 are declared `None` in `FIGURE_SOURCES` (no canonical source in the repo, by
+design), Figure 7's source lives under gitignored `synthetic_dataset/`, and `passport.yaml` is
+gitignored too — so all three are absent from any worktree. Judge those arms only in the main
+checkout.
+
+**`check_literature_corpus_schema.py` needs `ruamel.yaml`**, which system `python3` does not have.
+Run it with `~/ted-cpu/bin/python`. It also exits 0 on some errors — judge by stdout, not only by
+the exit code.
