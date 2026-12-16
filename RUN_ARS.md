@@ -12,7 +12,7 @@ Set environment variables, then **open a new terminal**:
 
 ```
 setx ARS_OPENAI_COMPAT_BASE_URL "https://api.deepseek.com/v1"
-setx ARS_OPENAI_COMPAT_API_KEY "sk-95127994e2a743c1813e17771d929472"
+setx ARS_OPENAI_COMPAT_API_KEY "<YOUR_API_KEY>"
 setx ARS_CROSS_MODEL "deepseek-v4-pro"
 setx ARS_CLAIM_AUDIT 1
 setx ARS_CACHE_REVALIDATE 1
