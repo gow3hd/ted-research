@@ -14,7 +14,7 @@ This project implements a **Mandarin Tone Error Detection (TED)** system that:
 2. Synthesises a large labelled training corpus by deliberately mis-pitching Mandarin TTS output using the WORLD vocoder to simulate learner tone errors.
 3. Trains and evaluates three models — a CNN-LSTM baseline, Wav2Vec2 XLSR-53 (with LoRA), and Tencent-HuBERT (with LoRA) — on binary tone error detection.
 
-All final figures (SVG + PNG) are in `figures/`, and the final submitted paper is in `paper/`.
+Project figures (SVG and PNG) are in `figures/`. This repository is a research project companion.
 
 ---
 
@@ -22,8 +22,6 @@ All final figures (SVG + PNG) are in `figures/`, and the final submitted paper i
 
 ```
 TED_Project_Submission/
-├── paper/
-│   └── Leveraging_Synthetic_Mandarin_Speech_TED.docx   # Final manuscript
 ├── figures/
 │   ├── figure1_pipeline.svg / .png      # Data pipeline overview
 │   ├── figure1_spectrogram.svg / .png   # Sim-to-real spectrogram gap
